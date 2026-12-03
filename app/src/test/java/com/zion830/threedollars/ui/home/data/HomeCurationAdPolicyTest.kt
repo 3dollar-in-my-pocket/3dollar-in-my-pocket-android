@@ -1,7 +1,7 @@
 package com.zion830.threedollars.ui.home.data
 
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -12,7 +12,7 @@ class HomeCurationAdPolicyTest {
     @Test
     fun `TH1401_TC7_실응답의_50dp섹션광고는_320x50배너로_표시한다`() {
         // Given
-        val card = HomeCurationTestFixtures.section().items.filterIsInstance<SDHomeCurationItemModel.AdMob>().single().card
+        val card = HomeCurationTestFixtures.section().items.filterIsInstance<SDHomeSectionItemModel.AdMob>().single().card
 
         // When
         val dimensions = HomeCurationAdPolicy.dimensions(serverHeightDp = card.height, availableWidthDp = 360)

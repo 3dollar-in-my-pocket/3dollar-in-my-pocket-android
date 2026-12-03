@@ -2,6 +2,7 @@ package com.threedollar.data.screen
 
 import com.google.gson.Gson
 import com.google.gson.JsonParser
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.serverdriven.model.SDSectionModel
 import com.threedollar.network.data.screen.HomeFilterScreenResponse
@@ -42,7 +43,7 @@ class SDUILogMapperTest {
         val response = loadData<HomeListSectionResponse>("HomeListEmptyCard.json")
 
         // When
-        val card = response.asModel().cards.single() as HomeListCardModel.EmptyCard
+        val card = (response.asModel().cards.single() as SDHomeSectionItemModel.EmptyCard).card
 
         // Then
         assertEquals("home", card.impressionLog?.screenName)

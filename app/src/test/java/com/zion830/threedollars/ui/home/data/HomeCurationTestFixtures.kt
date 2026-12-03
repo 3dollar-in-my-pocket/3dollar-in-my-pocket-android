@@ -4,7 +4,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 import com.threedollar.common.serverdriven.model.HomeScreenSection
 import com.threedollar.data.screen.asCurationCardsModel
@@ -40,8 +40,8 @@ object HomeCurationTestFixtures {
         HomeCurationCardsResponse::class.java,
     ).asCurationCardsModel()
 
-    fun carousel(section: SDHomeCurationSectionModel, carouselId: String): SDHomeCurationItemModel.Carousel =
-        section.items.filterIsInstance<SDHomeCurationItemModel.Carousel>().single { it.carouselId == carouselId }
+    fun carousel(section: SDHomeCurationSectionModel, carouselId: String): SDHomeSectionItemModel.Carousel =
+        section.items.filterIsInstance<SDHomeSectionItemModel.Carousel>().single { it.carouselId == carouselId }
 
     fun loadedState(): HomeCurationUiState {
         val section = section()
@@ -49,15 +49,10 @@ object HomeCurationTestFixtures {
             tabs = tabs().tabs,
             selectedTabId = "CURATION",
             section = section,
-            carousels = section.items.filterIsInstance<SDHomeCurationItemModel.Carousel>().associate { carousel ->
-                carousel.carouselId to HomeCurationCarouselState(
-                    selectedCategoryId = carousel.defaultCategoryId,
-                    cards = SDHomeCurationCardsModel(carousel.cards),
-                )
-            },
-            sectionRequestId = 1L,
-            sectionTabId = "CURATION",
-            requestLocation = location,
+            carouselState = HomeCarouselsReducer.replace(
+                HomeCarouselsUiState(tabId = "CURATION", location = location, sectionRequestId = 1L),
+                section.items,
+            ),
         )
     }
 

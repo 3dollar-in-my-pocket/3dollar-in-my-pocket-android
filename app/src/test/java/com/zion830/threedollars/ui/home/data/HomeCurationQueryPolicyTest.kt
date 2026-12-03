@@ -124,8 +124,7 @@ class HomeCurationQueryPolicyTest {
         // Given
         val snapshot = HomeCurationQuerySnapshot(HomeCurationTestFixtures.location, 1L)
         val initial = HomeCurationUiState(
-            sectionTabId = "CURATION",
-            requestLocation = snapshot.location,
+            carouselState = HomeCarouselsUiState(tabId = "CURATION", location = snapshot.location),
         )
 
         // When

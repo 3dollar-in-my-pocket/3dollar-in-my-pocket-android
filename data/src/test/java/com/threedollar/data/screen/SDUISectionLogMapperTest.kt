@@ -2,7 +2,7 @@ package com.threedollar.data.screen
 
 import com.google.gson.Gson
 import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
@@ -76,7 +76,7 @@ class SDUISectionLogMapperTest {
 
         // When
         val sectionCard = section.asCurationModel().items
-            .filterIsInstance<SDHomeCurationItemModel.Carousel>().first()
+            .filterIsInstance<SDHomeSectionItemModel.Carousel>().first()
             .cards.filterIsInstance<ImagePreviewCardModel>().first()
         val categoryCard = cards.asCurationCardsModel().cards.filterIsInstance<ImagePreviewCardModel>().first()
 
@@ -96,7 +96,7 @@ class SDUISectionLogMapperTest {
 
         // When
         val card = response.asCurationModel().items
-            .filterIsInstance<SDHomeCurationItemModel.Carousel>().first()
+            .filterIsInstance<SDHomeSectionItemModel.Carousel>().first()
             .cards.filterIsInstance<ImagePreviewCardModel>().first()
 
         // Then
