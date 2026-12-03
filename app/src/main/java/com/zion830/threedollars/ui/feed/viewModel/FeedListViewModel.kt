@@ -4,6 +4,7 @@ import com.threedollar.common.analytics.SDLogSender
 import com.threedollar.common.base.UdfViewModel
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.domain.feed.repository.FeedRepository
 import com.threedollar.domain.screen.repository.ScreenRepository
@@ -15,6 +16,12 @@ import com.zion830.threedollars.ui.feed.model.FeedListUiState
 import kotlinx.coroutines.CancellationException
 import com.zion830.threedollars.ui.feed.model.FeedLocation
 import com.zion830.threedollars.ui.feed.model.FeedSectionImpressionGate
+import com.zion830.threedollars.ui.feed.model.carouselLocation
+import com.zion830.threedollars.ui.home.data.HomeCarouselsReducer
+import com.zion830.threedollars.ui.home.data.HomeListCardFavorite
+import com.zion830.threedollars.ui.home.data.HomeSectionItemLogs
+import com.zion830.threedollars.ui.home.viewModel.HomeCarouselController
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -44,11 +51,18 @@ class FeedListViewModel @Inject constructor(
     private var latestJob: Job? = null
     private var listLocation: FeedLocation? = null
     private var failedPageCursor: String? = null
+    private var carouselSectionSerial = 0L
     private val cardImpressionDedup = FeedCardImpressionDedup()
     private val sectionImpression = FeedSectionImpressionGate<SDLogModel>()
 
     private val stateStore = MutableStateFlow(FeedListUiState(lastSeenFeedId = sharedPrefUtils.getLastSeenLocalNewsFeedId()))
     override val state: StateFlow<FeedListUiState> = stateStore.asStateFlow()
+    private val carouselController = HomeCarouselController(
+        scope = viewModelScope,
+        screenRepository = screenRepository,
+        readState = { stateStore.value.carouselState },
+        updateState = { transform -> updateState { it.copy(carouselState = transform(it.carouselState)) } },
+    )
 
     private val _effect = Channel<FeedListUiEffect>(
         capacity = 64,
@@ -62,11 +76,17 @@ class FeedListViewModel @Inject constructor(
             is FeedListUiIntent.OnTabSelectionChanged -> onTabSelectionChanged(intent.selected, intent.newsTabId)
             FeedListUiIntent.OnLoadNextPage -> loadNextPage()
             FeedListUiIntent.OnRetry -> reload()
-            is FeedListUiIntent.OnCardVisible -> onCardVisible(intent.cardId)
-            is FeedListUiIntent.OnContentCardClick -> onContentCardClick(intent.cardId)
+            is FeedListUiIntent.OnItemVisible -> onItemVisible(intent.item)
+            is FeedListUiIntent.OnContentCardClick -> onContentCardClick(intent.card)
             is FeedListUiIntent.OnImageClick -> onImageClick(intent)
-            is FeedListUiIntent.OnAdMobClick -> SDLogSender.sendClick(stateStore.value.adMobCard(intent.cardId)?.card?.clickLog)
             is FeedListUiIntent.OnAdMobLoadFailed -> updateState { it.hideAdCard(intent.cardId) }
+            is FeedListUiIntent.OnStoreFavoriteChanged -> updateState { state ->
+                state.copy(items = HomeListCardFavorite.withFavorite(state.items, intent.storeId, intent.isFavorite))
+            }
+            is FeedListUiIntent.OnCarouselCategoryClick -> carouselController.selectCategory(intent.carousel, intent.category)
+            is FeedListUiIntent.OnCarouselRetry -> carouselController.retry(intent.carousel)
+            is FeedListUiIntent.OnCarouselCardVisible ->
+                carouselController.onCardVisible(intent.carouselId, intent.cardId, intent.impressionLog)
         }
     }
 
@@ -97,15 +117,20 @@ class FeedListViewModel @Inject constructor(
         listLocation = location
         cardImpressionDedup.reset()
         sectionImpression.reset()
+        carouselController.cancelAll()
         updateState { it.startReload() }
         val revision = stateStore.value.listRevision
+        val carouselSectionId = ++carouselSectionSerial
+        updateState {
+            it.copy(carouselState = HomeCarouselsReducer.startSectionLoad(it.carouselState, newsTabId, location.carouselLocation(), carouselSectionId))
+        }
         fetchLatestFeedId()
         listJob = launch {
             val result = fetchPage(newsTabId, location, cursor = null)
             if (!isActive || stateStore.value.listRevision != revision) return@launch
             result
                 .onSuccess { page ->
-                    updateState { it.appendPage(page) }
+                    updateState { it.appendPage(page).copy(carouselState = HomeCarouselsReducer.replace(it.carouselState, page.items)) }
                     SDLogSender.sendImpression(sectionImpression.onFirstPage(page.impressionLog, stateStore.value.isTabSelected))
                 }
                 .onFailure { updateState { it.failPage() } }
@@ -124,7 +149,9 @@ class FeedListViewModel @Inject constructor(
             val result = fetchPage(newsTabId, location, cursor)
             if (!isActive || stateStore.value.listRevision != revision) return@launch
             result
-                .onSuccess { page -> updateState { it.appendPage(page) } }
+                .onSuccess { page ->
+                    updateState { it.appendPage(page).copy(carouselState = HomeCarouselsReducer.append(it.carouselState, page.items)) }
+                }
                 .onFailure {
                     failedPageCursor = cursor
                     updateState { it.failPage() }
@@ -132,21 +159,22 @@ class FeedListViewModel @Inject constructor(
         }
     }
 
-    private fun onCardVisible(cardId: String) {
-        val impressionLog = stateStore.value.items.firstOrNull { it.cardId == cardId }?.impressionLog ?: return
-        if (!cardImpressionDedup.shouldSend(cardId)) return
-        SDLogSender.sendImpression(impressionLog)
+    /**
+     * 캐러셀은 다른 탭과 같이 화면에 다시 들어올 때마다 보낸다(트래커가 들어온 순간만 넘겨준다).
+     * 기존 소식 모듈(소식·광고 카드)은 TH-1559 규칙대로 목록을 새로 불러오기 전까지 한 번만 보낸다.
+     */
+    private fun onItemVisible(item: SDHomeSectionItemModel) {
+        if (item !is SDHomeSectionItemModel.Carousel && !cardImpressionDedup.shouldSend(item.key)) return
+        HomeSectionItemLogs.sendImpression(item)
     }
 
-    private fun onContentCardClick(cardId: String) {
-        val card = stateStore.value.contentCard(cardId) ?: return
+    private fun onContentCardClick(card: SDHomeSectionItemModel.ContentCard) {
         SDLogSender.sendClick(card.clickLog)
         card.link?.let { _effect.trySend(FeedListUiEffect.OpenLink(it)) }
     }
 
     private fun onImageClick(intent: FeedListUiIntent.OnImageClick) {
-        val card = stateStore.value.contentCard(intent.cardId) ?: return
-        FeedImageViewerRequest.of(card, intent.blockIndex, intent.imageIndex)?.let { _effect.trySend(it) }
+        FeedImageViewerRequest.of(intent.card, intent.blockIndex, intent.imageIndex)?.let { _effect.trySend(it) }
     }
 
     private fun fetchLatestFeedId() {

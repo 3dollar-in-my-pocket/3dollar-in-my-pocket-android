@@ -4,20 +4,28 @@ import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 
 data class HomeCurationUiState(
     val tabs: List<SDHomeBottomSheetTabModel> = emptyList(),
     val selectedTabId: String? = null,
     val section: SDHomeCurationSectionModel? = null,
-    val carousels: Map<String, HomeCurationCarouselState> = emptyMap(),
+    val carouselState: HomeCarouselsUiState = HomeCarouselsUiState(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val sectionRequestId: Long = 0L,
-    val sectionTabId: String? = null,
-    val requestLocation: HomeCurationRequestLocation? = null,
 ) {
+    val carousels: Map<String, HomeCurationCarouselState>
+        get() = carouselState.carousels
+
+    val sectionRequestId: Long
+        get() = carouselState.sectionRequestId
+
+    val sectionTabId: String?
+        get() = carouselState.tabId
+
+    val requestLocation: HomeCurationRequestLocation?
+        get() = carouselState.location
+
     val selectedViewType: String?
         get() = tabs.firstOrNull { it.tabId == selectedTabId }?.viewType
 
@@ -75,24 +83,14 @@ object HomeCurationStateReducer {
     ): HomeCurationUiState = state.copy(
         isLoading = true,
         errorMessage = null,
-        sectionRequestId = requestId,
-        sectionTabId = tabId,
-        requestLocation = location,
-        carousels = state.carousels.mapValues { (_, carousel) ->
-            carousel.copy(isLoading = false, errorMessage = null, pendingCategoryId = null)
-        },
+        carouselState = HomeCarouselsReducer.startSectionLoad(state.carouselState, tabId, location, requestId),
     )
 
     fun applySection(state: HomeCurationUiState, section: SDHomeCurationSectionModel, requestId: Long): HomeCurationUiState {
         if (state.sectionRequestId != requestId || !state.isLoading) return state
         return state.copy(
             section = section,
-            carousels = section.items.filterIsInstance<SDHomeCurationItemModel.Carousel>().associate { carousel ->
-                carousel.carouselId to HomeCurationCarouselState(
-                    selectedCategoryId = carousel.defaultCategoryId,
-                    cards = SDHomeCurationCardsModel(cards = carousel.cards),
-                )
-            },
+            carouselState = HomeCarouselsReducer.replace(state.carouselState, section.items),
             isLoading = false,
             errorMessage = null,
         )
@@ -108,17 +106,7 @@ object HomeCurationStateReducer {
         carouselId: String,
         categoryId: String,
         requestId: Long,
-    ): HomeCurationUiState {
-        val carousel = state.carousels[carouselId] ?: return state
-        return state.copy(
-            carousels = state.carousels + (carouselId to carousel.copy(
-                isLoading = true,
-                errorMessage = null,
-                requestId = requestId,
-                pendingCategoryId = categoryId,
-            )),
-        )
-    }
+    ): HomeCurationUiState = state.withCarousels(HomeCarouselsReducer.startCategoryLoad(state.carouselState, carouselId, categoryId, requestId))
 
     fun applyCategory(
         state: HomeCurationUiState,
@@ -126,20 +114,7 @@ object HomeCurationStateReducer {
         requestId: Long,
         sectionRequestId: Long,
         cards: SDHomeCurationCardsModel,
-    ): HomeCurationUiState {
-        val carousel = state.carousels[carouselId] ?: return state
-        if (state.sectionRequestId != sectionRequestId || carousel.requestId != requestId || !carousel.isLoading) return state
-        val categoryId = carousel.pendingCategoryId ?: return state
-        return state.copy(
-            carousels = state.carousels + (carouselId to carousel.copy(
-                selectedCategoryId = categoryId,
-                cards = cards,
-                isLoading = false,
-                errorMessage = null,
-                pendingCategoryId = null,
-            )),
-        )
-    }
+    ): HomeCurationUiState = state.withCarousels(HomeCarouselsReducer.applyCategory(state.carouselState, carouselId, requestId, sectionRequestId, cards))
 
     fun failCategory(
         state: HomeCurationUiState,
@@ -147,14 +122,9 @@ object HomeCurationStateReducer {
         requestId: Long,
         sectionRequestId: Long,
         message: String,
-    ): HomeCurationUiState {
-        val carousel = state.carousels[carouselId] ?: return state
-        if (state.sectionRequestId != sectionRequestId || carousel.requestId != requestId || !carousel.isLoading) return state
-        return state.copy(
-            carousels = state.carousels + (carouselId to carousel.copy(
-                isLoading = false,
-                errorMessage = message,
-            )),
-        )
-    }
+    ): HomeCurationUiState = state.withCarousels(HomeCarouselsReducer.failCategory(state.carouselState, carouselId, requestId, sectionRequestId, message))
+
+    /** 캐러셀 상태가 그대로면 같은 인스턴스를 돌려줘 늦은 응답이 recomposition 을 만들지 않게 한다. */
+    private fun HomeCurationUiState.withCarousels(next: HomeCarouselsUiState): HomeCurationUiState =
+        if (next === carouselState) this else copy(carouselState = next)
 }

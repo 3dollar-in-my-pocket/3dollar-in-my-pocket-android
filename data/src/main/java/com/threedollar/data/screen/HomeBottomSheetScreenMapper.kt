@@ -1,7 +1,6 @@
 package com.threedollar.data.screen
 
 import com.google.gson.JsonElement
-import com.threedollar.common.sdui.model.section.SDAdMobSlotHeight
 import com.threedollar.common.serverdriven.model.HomeListCardHeaderModel
 import com.threedollar.common.serverdriven.model.HomeListCardMetadataModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
@@ -30,7 +29,7 @@ import com.threedollar.common.serverdriven.model.StoreSectionAdditionalInfosMode
 import com.threedollar.common.serverdriven.model.StoreSectionModel
 import com.threedollar.network.data.screen.HomeListCardHeaderResponse
 import com.threedollar.network.data.screen.HomeListCardMetadataResponse
-import com.threedollar.network.data.screen.HomeListCardResponse
+import com.threedollar.network.data.screen.HomeSectionItemResponse
 import com.threedollar.network.data.screen.HomeListMarkerResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
 import com.threedollar.network.data.screen.SDBorderResponse
@@ -54,7 +53,7 @@ import com.threedollar.network.data.screen.StoreSectionAdditionalInfosResponse
 import com.threedollar.network.data.screen.StoreSectionResponse
 
 fun HomeListSectionResponse.asModel(): HomeListSectionModel = HomeListSectionModel(
-    cards = cards.orEmpty().mapNotNull { it.asHomeListCardModelOrNull() },
+    cards = cards.asHomeSectionItems(),
     cursor = cursor?.asModel(),
     focusBounds = focusBounds?.asModelOrNull(),
     impressionLog = impressionLog?.asModel(),
@@ -74,67 +73,35 @@ fun StoreScreenResponse.asModel(): StoreScreenModel = StoreScreenModel(
     viewLog = viewLog?.asModelOrNull(),
 )
 
-private fun HomeListCardResponse.asHomeListCardModelOrNull(): HomeListCardModel? {
-    val normalizedType = type.orEmpty().uppercase()
-    return when {
-        normalizedType == "BASIC_CARD" || normalizedType == "BASIC" || hasBasicCardShape() -> {
-            val markerModel = marker?.asModelOrNull() ?: return null
-            HomeListCardModel.BasicCard(
-                type = type.orEmpty(),
-                cardId = cardId.orEmpty(),
-                header = header.asModel(),
-                metadata = metadata.asModel(),
-                images = images.orEmpty().mapNotNull { it.asModelOrNull() },
-                bodies = bodies.orEmpty().map { it.asModel() },
-                marker = markerModel,
-                link = link?.takeIf { !it.link.isNullOrBlank() }?.asModel(),
-                style = style?.asModel(),
-                clickLog = clickLog?.asModel(),
-                impressionLog = impressionLog?.asModel(),
-                storeInfo = additionalInfos.asHomeListCardStoreInfoOrNull(),
-            )
-        }
-
-        normalizedType == "EMPTY_CARD" -> HomeListCardModel.EmptyCard(
-            type = type.orEmpty(),
-            cardId = cardId.orEmpty(),
-            header = header?.asModel(),
-            bodies = bodies.orEmpty().map { it.asModel() },
-            style = style?.asModel(),
-            impressionLog = impressionLog?.asModel(),
-        )
-
-        normalizedType == "ADMOB_CARD" || normalizedType == "AD_MOB" -> HomeListCardModel.AdMobCard(
-            type = type.orEmpty(),
-            cardId = cardId.orEmpty(),
-            clickLog = clickLog?.asModel(),
-            impressionLog = impressionLog?.asModel(),
-            heightDp = SDAdMobSlotHeight.resolve(height),
-            adUnitId = adUnitId,
-        )
-
-        normalizedType == "AD_CARD" -> HomeListCardModel.AdCard(
-            type = type.orEmpty(),
-            cardId = cardId.orEmpty(),
-            card = sduiAdCardModel(
-                cardId = cardId,
-                title = title,
-                subTitle = subTitle,
-                labels = labels,
-                image = image,
-                trailingIcon = trailingIcon,
-                link = link,
-                clickLog = clickLog,
-                impressionLog = impressionLog,
-            ),
-        )
-
-        else -> null
-    }
+internal fun HomeSectionItemResponse.asHomeBasicCardOrNull(): HomeListCardModel.BasicCard? {
+    val markerModel = marker?.asModelOrNull() ?: return null
+    return HomeListCardModel.BasicCard(
+        type = type.orEmpty(),
+        cardId = cardId.orEmpty(),
+        header = headerAs(HomeListCardHeaderResponse::class.java).asModel(),
+        metadata = metadata.asModel(),
+        images = images.orEmpty().mapNotNull { it.asModelOrNull() },
+        bodies = bodies.orEmpty().map { it.asModel() },
+        marker = markerModel,
+        link = link?.takeIf { !it.link.isNullOrBlank() }?.asModel(),
+        style = style?.asModel(),
+        clickLog = clickLog?.asModel(),
+        impressionLog = impressionLog?.asModel(),
+        storeInfo = additionalInfos.asHomeListCardStoreInfoOrNull(),
+    )
 }
 
-private fun HomeListCardResponse.hasBasicCardShape(): Boolean {
-    return header != null && metadata != null && marker != null
+internal fun HomeSectionItemResponse.asHomeEmptyCard(): HomeListCardModel.EmptyCard = HomeListCardModel.EmptyCard(
+    type = type.orEmpty(),
+    cardId = cardId.orEmpty(),
+    header = headerAs(HomeListCardHeaderResponse::class.java)?.asModel(),
+    bodies = bodies.orEmpty().map { it.asModel() },
+    style = style?.asModel(),
+    impressionLog = impressionLog?.asModel(),
+)
+
+internal fun HomeSectionItemResponse.hasBasicCardShape(): Boolean {
+    return header?.isJsonObject == true && metadata != null && marker != null
 }
 
 private fun StoreSectionResponse.asStoreSectionModelOrNull(): StoreSectionModel? {

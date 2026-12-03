@@ -1,7 +1,6 @@
 package com.threedollar.common.serverdriven.model
 
-import com.threedollar.common.sdui.model.component.SDAdCardModel
-import com.threedollar.common.sdui.model.section.SDAdMobSlotHeight
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 
 data class SDScreenModel(
     val sections: List<SDSectionModel> = emptyList(),
@@ -177,7 +176,7 @@ data class SDLocationBoundsModel(
 )
 
 data class HomeListSectionModel(
-    val cards: List<HomeListCardModel> = emptyList(),
+    val cards: List<SDHomeSectionItemModel> = emptyList(),
     val cursor: SDCursorModel? = null,
     val focusBounds: SDLocationBoundsModel? = null,
     val impressionLog: SDImpressionLogModel? = null,
@@ -209,21 +208,6 @@ sealed interface HomeListCardModel {
         val bodies: List<SDTextModel> = emptyList(),
         val style: SDSurfaceStyleModel? = null,
         val impressionLog: SDImpressionLogModel? = null,
-    ) : HomeListCardModel
-
-    data class AdMobCard(
-        override val type: String,
-        override val cardId: String,
-        val clickLog: SDClickLogModel? = null,
-        val impressionLog: SDImpressionLogModel? = null,
-        val heightDp: Int = SDAdMobSlotHeight.MIN_DP,
-        val adUnitId: String? = null,
-    ) : HomeListCardModel
-
-    data class AdCard(
-        override val type: String,
-        override val cardId: String,
-        val card: SDAdCardModel,
     ) : HomeListCardModel
 }
 

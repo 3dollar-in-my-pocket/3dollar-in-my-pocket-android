@@ -1,10 +1,8 @@
 package com.threedollar.common.sdui.model.section.home
 
-import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.component.SDHeaderModel
-import com.threedollar.common.sdui.model.element.SDChipModel
 import com.threedollar.common.sdui.model.element.SDImageModel
-import com.threedollar.common.sdui.model.element.SDLink
+import com.threedollar.common.sdui.model.element.SDChipModel
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
 import com.threedollar.common.sdui.model.element.SDTextModel
@@ -15,34 +13,13 @@ import com.threedollar.common.sdui.model.element.SDTextModel
  */
 data class SDHomeNewsSectionModel(
     val header: SDHeaderModel? = null,
-    val items: List<SDHomeNewsItemModel> = emptyList(),
+    val items: List<SDHomeSectionItemModel> = emptyList(),
     val nextCursor: String? = null,
     val hasMore: Boolean = false,
     val impressionLog: SDLogModel? = null
 ) {
     val nextPageCursor: String?
         get() = nextCursor?.takeIf { hasMore && it.isNotBlank() }
-}
-
-sealed interface SDHomeNewsItemModel {
-    val cardId: String
-    val impressionLog: SDLogModel?
-
-    data class ContentCard(
-        override val cardId: String,
-        val badge: SDChipModel?,
-        val trailingText: SDTextModel?,
-        val summary: SDHomeNewsSummaryModel?,
-        val bodyBlocks: List<SDHomeNewsBodyBlockModel> = emptyList(),
-        val link: SDLink?,
-        val clickLog: SDLogModel? = null,
-        override val impressionLog: SDLogModel? = null
-    ) : SDHomeNewsItemModel
-
-    data class AdMob(val card: SDAdMobCardModel) : SDHomeNewsItemModel {
-        override val cardId: String get() = card.cardId
-        override val impressionLog: SDLogModel? get() = card.impressionLog
-    }
 }
 
 data class SDHomeNewsSummaryModel(

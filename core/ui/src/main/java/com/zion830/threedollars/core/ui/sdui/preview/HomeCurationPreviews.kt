@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,8 +25,9 @@ import base.compose.AppTheme
 import base.compose.ColorWhite
 import base.compose.Gray20
 import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
+import com.threedollar.common.sdui.model.section.home.carousels
 import com.zion830.threedollars.core.ui.sdui.component.SDHomeBottomSheetTabs
 import com.zion830.threedollars.core.ui.sdui.component.SDHomeCurationCategoryChip
 import com.zion830.threedollars.core.ui.sdui.component.card.SDImagePreviewCard
@@ -34,7 +37,7 @@ import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationView
 @Preview(name = "Category selected", group = "home-curation/element", showBackground = true)
 @Composable
 private fun CategoryPreview() {
-    val carousel = HomeCurationPreviewFixtures.section.items.first() as SDHomeCurationItemModel.Carousel
+    val carousel = HomeCurationPreviewFixtures.section.items.first() as SDHomeSectionItemModel.Carousel
     AppTheme { SDHomeCurationCategoryChip(carousel.categoryFilters.first(), selected = true, onCategoryClick = {}) }
 }
 
@@ -55,7 +58,7 @@ private fun TabsPreview() {
 @Preview(name = "Carousel", group = "home-curation/section", showBackground = true, widthDp = 393)
 @Composable
 private fun CarouselPreview() {
-    val carousel = HomeCurationPreviewFixtures.section.items.first() as SDHomeCurationItemModel.Carousel
+    val carousel = HomeCurationPreviewFixtures.section.items.first() as SDHomeSectionItemModel.Carousel
     var selected by remember { mutableStateOf(carousel.defaultCategoryId) }
     AppTheme {
         SDHomeCurationCarousel(
@@ -70,7 +73,7 @@ private fun CarouselPreview() {
 @Preview(name = "Carousel without categories", group = "home-curation/section", showBackground = true, widthDp = 393)
 @Composable
 private fun CarouselWithoutCategoriesPreview() {
-    val carousel = (HomeCurationPreviewFixtures.section.items.first() as SDHomeCurationItemModel.Carousel)
+    val carousel = (HomeCurationPreviewFixtures.section.items.first() as SDHomeSectionItemModel.Carousel)
         .copy(defaultCategoryId = "", categoryFilters = emptyList())
     AppTheme { SDHomeCurationCarousel(carousel, null, {}, {}) }
 }
@@ -96,14 +99,22 @@ private fun CurationSheetPreview(section: SDHomeCurationSectionModel = HomeCurat
             SDHomeCurationView(
                 tabs = HomeCurationPreviewFixtures.tabs,
                 selectedTabId = selectedTab,
-                section = section,
-                selectedCategoryIds = categories,
                 onTabClick = { selectedTab = it.tabId },
-                onCategoryClick = { carousel, category -> categories = categories + (carousel.carouselId to category.categoryId) },
-                onCardClick = {},
                 modifier = Modifier.fillMaxSize(),
-                cardImageContentScale = { card ->
-                    if ((card.image?.style?.width ?: 100f) < 100f) ContentScale.Fit else ContentScale.Crop
+                curationContent = {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(section.items.carousels(), key = { it.key }) { carousel ->
+                            SDHomeCurationCarousel(
+                                model = carousel,
+                                selectedCategoryId = categories[carousel.carouselId] ?: carousel.defaultCategoryId,
+                                onCategoryClick = { category -> categories = categories + (carousel.carouselId to category.categoryId) },
+                                onCardClick = {},
+                                cardImageContentScale = { card ->
+                                    if ((card.image?.style?.width ?: 100f) < 100f) ContentScale.Fit else ContentScale.Crop
+                                },
+                            )
+                        }
+                    }
                 },
             )
         }

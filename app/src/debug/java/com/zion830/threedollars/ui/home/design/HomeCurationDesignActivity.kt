@@ -45,7 +45,13 @@ import com.threedollar.common.sdui.model.component.SDUnknownCardModel
 import com.threedollar.common.sdui.model.element.SDChipModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationCarousel
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 import com.zion830.threedollars.R
 import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationView
@@ -84,26 +90,40 @@ class HomeCurationDesignActivity : ComponentActivity() {
                     SDHomeCurationView(
                         tabs = tabs,
                         selectedTabId = selectedTabId,
-                        section = fixture.section,
-                        cardsByCarousel = fixture.cardsByCarousel,
-                        selectedCategoryIds = selectedCategoryIds,
                         onTabClick = { tab ->
                             selectedTabId = tab.tabId
                             Log.d(TAG, "tab=${tab.tabId}")
                         },
-                        onCategoryClick = { carousel, category ->
-                            selectedCategoryIds = selectedCategoryIds + (carousel.carouselId to category.categoryId)
-                            Log.d(TAG, "carousel=${carousel.carouselId}, category=${category.categoryId}")
-                        },
-                        onCardClick = { card ->
-                            Log.d(TAG, "card=${card.cardId}")
-                            Toast.makeText(this@HomeCurationDesignActivity, "UI 확인용 카드 클릭: ${card.cardId}", Toast.LENGTH_SHORT).show()
-                        },
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         nearbyContent = { NearbyDesignFixture() },
-                        adMobContent = { AdMobDesignFixture() },
-                        cardImageContentScale = { card ->
-                            if ((card.image?.style?.width ?: 100f) < 100f) ContentScale.Fit else ContentScale.Crop
+                        curationContent = {
+                            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                                items(fixture.section.items, key = { it.key }) { item ->
+                                    when (item) {
+                                        is SDHomeSectionItemModel.Carousel -> SDHomeCurationCarousel(
+                                            model = item,
+                                            cards = fixture.cardsByCarousel[item.carouselId]?.cards ?: item.cards,
+                                            selectedCategoryId = selectedCategoryIds[item.carouselId] ?: item.defaultCategoryId,
+                                            onCategoryClick = { category ->
+                                                selectedCategoryIds = selectedCategoryIds + (item.carouselId to category.categoryId)
+                                                Log.d(TAG, "carousel=${item.carouselId}, category=${category.categoryId}")
+                                            },
+                                            onCardClick = { card ->
+                                                Log.d(TAG, "card=${card.cardId}")
+                                                Toast.makeText(this@HomeCurationDesignActivity, "UI 확인용 카드 클릭: ${card.cardId}", Toast.LENGTH_SHORT).show()
+                                            },
+                                            adMobContent = { AdMobDesignFixture() },
+                                            cardImageContentScale = { card ->
+                                                if ((card.image?.style?.width ?: 100f) < 100f) ContentScale.Fit else ContentScale.Crop
+                                            },
+                                        )
+                                        is SDHomeSectionItemModel.AdMob -> Box(Modifier.fillMaxWidth().height(item.card.height.dp)) {
+                                            AdMobDesignFixture()
+                                        }
+                                        else -> Unit
+                                    }
+                                }
+                            }
                         },
                     )
                 }
@@ -164,28 +184,27 @@ private fun Context.designFixture(scenario: String): HomeCurationDesignFixture {
         "empty_cards" -> HomeCurationDesignFixture(section, cards.mapValues { (_, value) -> value.copy(cards = emptyList()) })
         "empty_categories" -> HomeCurationDesignFixture(
             section.copy(items = section.items.mapIndexed { index, item ->
-                if (index == 0 && item is SDHomeCurationItemModel.Carousel) {
+                if (index == 0 && item is SDHomeSectionItemModel.Carousel) {
                     item.copy(defaultCategoryId = "", categoryFilters = emptyList())
                 } else item
             }),
             cards,
         )
         "admob" -> HomeCurationDesignFixture(
-            section.copy(items = section.items + SDHomeCurationItemModel.AdMob(SDAdMobCardModel(cardId = "design-section-ad", height = 80))),
+            section.copy(items = section.items + SDHomeSectionItemModel.AdMob(SDAdMobCardModel(cardId = "design-section-ad", height = 80))),
             cards.mapValues { (carouselId, _) ->
                 SDHomeCurationCardsModel(cards = listOf(SDAdMobCardModel(cardId = "design-$carouselId-ad", height = 100)))
             },
         )
         "unknown" -> HomeCurationDesignFixture(
-            section.copy(items = section.items + SDHomeCurationItemModel.Unknown(rawType = "DESIGN_UNKNOWN_SECTION")),
+            section,
             cards.mapValues { (carouselId, value) ->
                 value.copy(cards = value.cards + SDUnknownCardModel(cardId = "design-$carouselId-unknown"))
             },
         )
         "mixed" -> HomeCurationDesignFixture(
-            section.copy(items = listOf(SDHomeCurationItemModel.Unknown(rawType = "DESIGN_UNKNOWN_SECTION")) +
-                section.items.flatMapIndexed { index, item ->
-                    if (index == 0) listOf(item, SDHomeCurationItemModel.AdMob(SDAdMobCardModel(cardId = "design-section-ad", height = 80))) else listOf(item)
+            section.copy(items = section.items.flatMapIndexed { index, item ->
+                    if (index == 0) listOf(item, SDHomeSectionItemModel.AdMob(SDAdMobCardModel(cardId = "design-section-ad", height = 80))) else listOf(item)
                 }),
             cards.mapValues { (carouselId, value) ->
                 value.copy(cards = listOf(SDUnknownCardModel(cardId = "design-$carouselId-unknown")) +
@@ -196,7 +215,7 @@ private fun Context.designFixture(scenario: String): HomeCurationDesignFixture {
         )
         "long_text" -> HomeCurationDesignFixture(
             section.copy(items = section.items.map { item ->
-                if (item is SDHomeCurationItemModel.Carousel) {
+                if (item is SDHomeSectionItemModel.Carousel) {
                     item.copy(header = item.header?.let { header ->
                         header.copy(title = header.title?.copy(
                             text = "<span style=\"font-size:20px; font-weight:700\">아주 긴 큐레이션 제목으로 작은 화면에서도 레이아웃 확인하기</span>",

@@ -1,8 +1,6 @@
 package com.threedollar.common.sdui.model.section.home
 
-import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.component.SDCardModel
-import com.threedollar.common.sdui.model.component.SDHeaderModel
 import com.threedollar.common.sdui.model.element.SDChipModel
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
@@ -35,23 +33,9 @@ data class SDHomeTabAppearanceModel(
 )
 
 data class SDHomeCurationSectionModel(
-    val items: List<SDHomeCurationItemModel> = emptyList(),
+    val items: List<SDHomeSectionItemModel> = emptyList(),
     val impressionLog: SDLogModel? = null
 )
-
-sealed interface SDHomeCurationItemModel {
-    data class Carousel(
-        val carouselId: String,
-        val header: SDHeaderModel?,
-        val defaultCategoryId: String,
-        val categoryFilters: List<SDHomeCurationCategoryFilterModel>,
-        val cards: List<SDCardModel> = emptyList()
-    ) : SDHomeCurationItemModel
-
-    data class AdMob(val card: SDAdMobCardModel) : SDHomeCurationItemModel
-
-    data class Unknown(val rawType: String?) : SDHomeCurationItemModel
-}
 
 data class SDHomeCurationCategoryFilterModel(
     val categoryId: String,

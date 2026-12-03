@@ -19,7 +19,9 @@ import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.threedollar.common.sdui.model.section.home.basicCards
+import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.common.data.AdAndStoreItem
@@ -70,8 +72,11 @@ import com.zion830.threedollars.ui.home.data.HomeCurationStateReducer
 import com.zion830.threedollars.ui.home.data.HomeCurationRequestLocation
 import com.zion830.threedollars.ui.home.data.HomeCurationQueryPolicy
 import com.zion830.threedollars.ui.home.data.HomeCurationQuerySnapshot
-import com.zion830.threedollars.ui.home.data.HomeCurationCardImpressionDedup
+import com.zion830.threedollars.ui.home.data.HomeCarouselsReducer
+import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
+import com.zion830.threedollars.ui.home.data.HomeSectionItemLogs
 import com.zion830.threedollars.ui.home.data.HomeListCardFavorite
+import com.zion830.threedollars.ui.home.data.StoreFavoriteState
 import com.zion830.threedollars.ui.home.data.HomeListFavoriteRequestGate
 import com.zion830.threedollars.ui.home.data.PendingSectionImpression
 import com.zion830.threedollars.ui.home.data.storePreviewStoreIdOrNull
@@ -151,10 +156,22 @@ class HomeViewModel @Inject constructor(
     private val _curationLink = MutableSharedFlow<SDLink>(extraBufferCapacity = 1)
     val curationLink: SharedFlow<SDLink> = _curationLink.asSharedFlow()
     private var curationSectionJob: Job? = null
-    private val curationCategoryJobs = mutableMapOf<String, Job>()
+    private val curationCarousels = HomeCarouselController(
+        scope = viewModelScope,
+        screenRepository = screenRepository,
+        readState = { _curationState.value.carouselState },
+        updateState = { transform -> _curationState.update { it.copy(carouselState = transform(it.carouselState)) } },
+    )
+    private val _nearbyCarousels = MutableStateFlow(HomeCarouselsUiState())
+    val nearbyCarousels: StateFlow<HomeCarouselsUiState> = _nearbyCarousels.asStateFlow()
+    private val nearbyCarouselController = HomeCarouselController(
+        scope = viewModelScope,
+        screenRepository = screenRepository,
+        readState = { _nearbyCarousels.value },
+        updateState = { transform -> _nearbyCarousels.update(transform) },
+    )
     private val curationSectionImpression = PendingSectionImpression<SDLogModel>()
     private val homeListSectionImpression = PendingSectionImpression<SDImpressionLogModel>()
-    private val curationCardImpressionDedup = HomeCurationCardImpressionDedup()
     private var curationRequestSerial = 0L
     private var curationQuery: HomeCurationQuerySnapshot? = null
     private val _mapQuery = MutableStateFlow<HomeCurationQuerySnapshot?>(null)
@@ -182,6 +199,11 @@ class HomeViewModel @Inject constructor(
 
     /** 홈 리스트 카드 찜 토글 성공 토스트(문자열 리소스). */
     val homeListFavoriteToast: SharedFlow<Int> = _homeListFavoriteToast.asSharedFlow()
+
+    private val _homeListFavoriteChanges = MutableSharedFlow<StoreFavoriteState>(extraBufferCapacity = 8)
+
+    /** 찜 상태가 바뀐 가게. 동네 소식 탭처럼 이 ViewModel 밖에서 목록을 가진 곳이 같은 가게 카드에 반영한다. */
+    internal val homeListFavoriteChanges: SharedFlow<StoreFavoriteState> = _homeListFavoriteChanges.asSharedFlow()
 
     private val homeListFavoriteRequestGate = HomeListFavoriteRequestGate()
 
@@ -341,7 +363,7 @@ class HomeViewModel @Inject constructor(
 
     private fun showStoreLanding(landing: HomeStoreLanding) {
         val card = _homeListSection.value.cards
-            .filterIsInstance<HomeListCardModel.BasicCard>()
+            .basicCards()
             .firstOrNull { it.storePreviewStoreIdOrNull() == landing.storeId }
         if (_selectedStorePreviewStoreId.value != landing.storeId) {
             _isStoreDetailExpanded.value = false
@@ -391,8 +413,7 @@ class HomeViewModel @Inject constructor(
         if (!forceRefresh && HomeCurationQueryPolicy.canReuse(current, snapshot, curationRequestedRevision, tab.tabId)) return
 
         curationSectionJob?.cancel()
-        curationCategoryJobs.values.forEach { it.cancel() }
-        curationCategoryJobs.clear()
+        curationCarousels.cancelAll()
         val requestId = ++curationRequestSerial
         curationRequestedRevision = snapshot.revision
         curationSectionImpression.clear()
@@ -413,7 +434,6 @@ class HomeViewModel @Inject constructor(
                         else HomeCurationStateReducer.failSection(it, response.message.orEmpty(), requestId)
                     }
                     if (response.ok && section != null && _curationState.value.sectionRequestId == requestId) {
-                        curationCardImpressionDedup.resetAll()
                         SDLogSender.sendImpression(curationSectionImpression.offer(section.impressionLog, isCurationTabSelected()))
                     }
                 }
@@ -425,58 +445,41 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun selectCurationCategory(carousel: SDHomeCurationItemModel.Carousel, category: SDHomeCurationCategoryFilterModel) {
-        SDLogSender.sendClick(category.clickLog)
-        requestCurationCategory(carousel.carouselId, category.categoryId)
+    fun selectCurationCategory(carousel: SDHomeSectionItemModel.Carousel, category: SDHomeCurationCategoryFilterModel) {
+        if (_curationState.value.isLoading) return
+        curationCarousels.selectCategory(carousel, category)
     }
 
-    fun retryCurationCarousel(carouselId: String) {
-        val categoryId = _curationState.value.carousels[carouselId]?.pendingCategoryId ?: return
-        requestCurationCategory(carouselId, categoryId)
+    fun retryCurationCarousel(carousel: SDHomeSectionItemModel.Carousel) {
+        if (_curationState.value.isLoading) return
+        curationCarousels.retry(carousel)
     }
 
-    private fun requestCurationCategory(carouselId: String, categoryId: String) {
-        val current = _curationState.value
-        val carousel = current.section?.items?.filterIsInstance<SDHomeCurationItemModel.Carousel>()
-            ?.firstOrNull { it.carouselId == carouselId } ?: return
-        if (current.isLoading || carousel.categoryFilters.none { it.categoryId == categoryId }) return
-        val tabId = current.sectionTabId ?: return
-        val location = current.requestLocation ?: return
-        curationCategoryJobs.remove(carouselId)?.cancel()
-        val requestId = ++curationRequestSerial
-        val sectionRequestId = current.sectionRequestId
-        _curationState.update { HomeCurationStateReducer.startCategoryLoad(it, carouselId, categoryId, requestId) }
-        curationCategoryJobs[carouselId] = viewModelScope.launch {
-            try {
-                screenRepository.getHomeCurationCards(
-                    tabId = tabId,
-                    carouselId = carouselId,
-                    categoryId = categoryId,
-                    mapLatitude = location.mapLatitude,
-                    mapLongitude = location.mapLongitude,
-                    maxDistanceM = location.maxDistanceM,
-                    deviceLatitude = location.deviceLatitude,
-                    deviceLongitude = location.deviceLongitude,
-                ).collect { response ->
-                    val cards = response.data
-                    _curationState.update {
-                        if (response.ok && cards != null) HomeCurationStateReducer.applyCategory(it, carouselId, requestId, sectionRequestId, cards)
-                        else HomeCurationStateReducer.failCategory(it, carouselId, requestId, sectionRequestId, response.message.orEmpty())
-                    }
-                    if (response.ok && cards != null) curationCardImpressionDedup.reset(carouselId)
-                }
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                _curationState.update { HomeCurationStateReducer.failCategory(it, carouselId, requestId, sectionRequestId, "") }
-            }
-        }
+    fun onCurationCarouselCardVisible(carouselId: String, cardId: String, impressionLog: SDLogModel?) {
+        curationCarousels.onCardVisible(carouselId, cardId, impressionLog)
     }
 
-    fun onCurationCardVisible(carouselId: String, card: ImagePreviewCardModel) {
-        val impressionLog = card.impressionLog ?: return
-        if (!curationCardImpressionDedup.shouldSend(carouselId, card.cardId)) return
-        SDLogSender.sendImpression(impressionLog)
+    fun selectNearbyCarouselCategory(carousel: SDHomeSectionItemModel.Carousel, category: SDHomeCurationCategoryFilterModel) {
+        nearbyCarouselController.selectCategory(carousel, category)
+    }
+
+    fun retryNearbyCarousel(carousel: SDHomeSectionItemModel.Carousel) {
+        nearbyCarouselController.retry(carousel)
+    }
+
+    fun onNearbyCarouselCardVisible(carouselId: String, cardId: String, impressionLog: SDLogModel?) {
+        nearbyCarouselController.onCardVisible(carouselId, cardId, impressionLog)
+    }
+
+    /** 바텀시트 모듈이 화면에 새로 들어왔을 때. 주변 가게·요즘 뜨는 탭이 같은 규칙으로 보낸다. */
+    fun onSectionItemVisible(item: SDHomeSectionItemModel) {
+        HomeSectionItemLogs.sendImpression(item)
+    }
+
+    /** 요즘 뜨는 탭 모듈 노출. 섹션 애드몹은 광고가 실제로 뜬 시점에 광고 카드가 직접 보내므로 여기서는 뺀다. */
+    fun onCurationSectionItemVisible(item: SDHomeSectionItemModel) {
+        if (item is SDHomeSectionItemModel.AdMob) return
+        HomeSectionItemLogs.sendImpression(item)
     }
 
     private fun isCurationTabSelected(): Boolean = _curationState.value.isCurationTabSelected
@@ -485,12 +488,6 @@ class HomeViewModel @Inject constructor(
         val state = _curationState.value
         SDLogSender.sendImpression(curationSectionImpression.flush(isVisible = state.isCurationTabSelected))
         homeListSectionImpression.flush(isVisible = state.isStoreListVisible)?.let { SDClickLogger.send(it) }
-    }
-
-    fun onCurationAdCardVisible(carouselId: String, card: SDAdCardModel) {
-        val impressionLog = card.impressionLog ?: return
-        if (!curationCardImpressionDedup.shouldSend(carouselId, card.cardId)) return
-        SDLogSender.sendImpression(impressionLog)
     }
 
     fun openAdCard(card: SDAdCardModel) {
@@ -535,6 +532,24 @@ class HomeViewModel @Inject constructor(
                 bars = allBars(),
                 mapControls = mapControls(),
             )
+            val carouselLocation = HomeCurationRequestLocation(
+                mapLatitude = params.mapLatitude,
+                mapLongitude = params.mapLongitude,
+                deviceLatitude = params.deviceLatitude,
+                deviceLongitude = params.deviceLongitude,
+                maxDistanceM = params.distanceM,
+            )
+            if (!append) {
+                nearbyCarouselController.cancelAll()
+                _nearbyCarousels.update {
+                    HomeCarouselsReducer.startSectionLoad(
+                        state = it,
+                        tabId = nearbyTabId(),
+                        location = it.location,
+                        sectionRequestId = requestSerial,
+                    )
+                }
+            }
 
             screenRepository.getHomeListSection(
                 distanceM = params.distanceM,
@@ -552,17 +567,24 @@ class HomeViewModel @Inject constructor(
                 if (response.ok) {
                     val section = response.data ?: HomeListSectionModel()
                     val nextCards = if (append) {
-                        (_homeListSection.value.cards + section.cards).distinctBy { it.cardId }
+                        (_homeListSection.value.cards + section.cards).distinctBy { it.key }
                     } else {
                         section.cards
                     }
                     _currentLocation.emit(state.mapPosition)
                     _homeListSection.value = section.copy(cards = nextCards)
+                    _nearbyCarousels.update {
+                        if (append) {
+                            HomeCarouselsReducer.append(it, section.cards)
+                        } else {
+                            HomeCarouselsReducer.replace(it.copy(location = carouselLocation), section.cards)
+                        }
+                    }
                     homeListNextCursor = section.cursor?.nextCursor?.takeIf { section.cursor?.hasMore == true }
                     if (!append) {
                         if (!preserveSelectedStore) _nearbyListResetRevision.update { it + 1L }
                         if (landingStoreId == null) section.focusBounds?.let { _focusBounds.tryEmit(it) }
-                        val cards = section.cards.filterIsInstance<HomeListCardModel.BasicCard>()
+                        val cards = section.cards.basicCards()
                         val selectedCardId = when {
                             landingStoreId != null -> cards.firstOrNull { it.storePreviewStoreIdOrNull() == landingStoreId }?.cardId
                             preserveSelectedStore -> cards.selectedCardIdAfterRefresh(
@@ -627,7 +649,7 @@ class HomeViewModel @Inject constructor(
         }
         _selectedStorePreviewStoreId.value = storeId
         val card = fallbackCard ?: _homeListSection.value.cards
-            .filterIsInstance<HomeListCardModel.BasicCard>()
+            .basicCards()
             .firstOrNull { it.storePreviewStoreIdOrNull() == storeId }
         card?.let { updateStorePreviewFromCard(storeId, it) }
     }
@@ -726,6 +748,11 @@ class HomeViewModel @Inject constructor(
         _homeListSection.update { section ->
             section.copy(cards = HomeListCardFavorite.withFavorite(section.cards, storeId, isFavorite))
         }
+        _curationState.update { state ->
+            val section = state.section ?: return@update state
+            state.copy(section = section.copy(items = HomeListCardFavorite.withFavorite(section.items, storeId, isFavorite)))
+        }
+        _homeListFavoriteChanges.tryEmit(StoreFavoriteState(storeId = storeId, isFavorite = isFavorite))
     }
 
     fun updateSelectedStorePreviewFavorite(isFavorite: Boolean) {
@@ -838,17 +865,8 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    fun sendClickAdMobCard(card: HomeListCardModel.AdMobCard) {
-        card.clickLog?.let { SDClickLogger.send(it) }
-    }
-
-    fun onHomeListCardVisible(card: HomeListCardModel) {
-        when (card) {
-            is HomeListCardModel.BasicCard -> card.impressionLog?.let { SDClickLogger.send(it) }
-            is HomeListCardModel.AdMobCard -> card.impressionLog?.let { SDClickLogger.send(it) }
-            is HomeListCardModel.EmptyCard -> card.impressionLog?.let { SDClickLogger.send(it) }
-            is HomeListCardModel.AdCard -> SDLogSender.sendImpression(card.card.impressionLog)
-        }
+    fun sendClickAdMobCard(card: SDAdMobCardModel) {
+        SDLogSender.sendClick(card.clickLog)
     }
 
     fun updateStoreItem(userStore: UserStoreModel) {
@@ -966,6 +984,10 @@ class HomeViewModel @Inject constructor(
             latestSerial = homeDeepLinkSerial,
         )
 
+    /** 주변 가게 탭 id (서버 값, 예: DEFAULT). 서버가 탭을 주지 않았으면 null 이고, 그때는 주변 가게 캐러셀 칩을 재조회하지 않는다. */
+    private fun nearbyTabId(): String? =
+        _curationState.value.tabs.firstOrNull { it.viewType == SDHomeBottomSheetViewType.STORE_LIST }?.tabId
+
     private fun HomeFilterScreenModel.bottomSheetTabs(): SDHomeBottomSheetTabsModel =
         sections.filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>()
             .firstOrNull()?.tabs ?: SDHomeBottomSheetTabsModel()
@@ -973,6 +995,7 @@ class HomeViewModel @Inject constructor(
     private fun applyBottomSheetTabs(screen: HomeFilterScreenModel, resetSelection: Boolean) {
         val tabs = screen.bottomSheetTabs()
         _curationState.update { HomeCurationStateReducer.updateTabs(it, tabs, resetSelection) }
+        _nearbyCarousels.update { it.copy(tabId = nearbyTabId()) }
         requestHomeCurationSection()
         if (resetSelection) flushSectionImpressions()
     }
