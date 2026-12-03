@@ -95,6 +95,7 @@ import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiEffects
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiNavigationBarRoute
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiRoute
 import com.zion830.threedollars.ui.storeDetail.sdui.viewModel.StoreDetailSduiViewModel
+import com.zion830.threedollars.utils.LOCATION_PERMISSIONS
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.SizeUtils
 import com.zion830.threedollars.utils.getCurrentLocationName
@@ -186,9 +187,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
+    ) {
         when {
-            results[Manifest.permission.ACCESS_FINE_LOCATION] == true -> {
+            // "대략적인 위치"만 허용해도 FINE 결과는 false 이므로 권한 상태로 다시 판정한다.
+            isLocationAvailable() -> {
                 onLocationPermissionGranted()
             }
             shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
@@ -204,9 +206,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     // Android 13+ 알림 권한을 따로 요청하면 위치 권한 다이얼로그와 겹쳐 한쪽이 자동 거부될 수 있어 함께 요청한다.
     private val startUpPermissions: Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+        LOCATION_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS
     } else {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        LOCATION_PERMISSIONS
     }
 
     override fun initView() {
