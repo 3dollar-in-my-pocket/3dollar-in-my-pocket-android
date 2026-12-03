@@ -88,6 +88,9 @@ fun showCustomBlackToast(text: String) {
  */
 val LOCATION_PERMISSIONS: Array<String> = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
 
+/**
+ * 앱에서 처음 권한을 확인할 때만 위치 권한(Android 13 이상은 알림 권한 포함)을 요청한다.
+ */
 fun Activity.requestPermissionFirst() {
     if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -98,6 +101,9 @@ fun Activity.requestPermissionFirst() {
     }
 }
 
+/**
+ * 위치 권한이 없으면 다시 요청하고, 더 이상 물을 수 없는 상태면 앱 설정 화면을 연다.
+ */
 fun Activity.requestPermissionIfNeeds() {
     when {
         isLocationAvailable() -> return

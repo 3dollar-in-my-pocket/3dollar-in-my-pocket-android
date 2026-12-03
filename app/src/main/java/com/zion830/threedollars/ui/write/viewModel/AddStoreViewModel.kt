@@ -22,7 +22,7 @@ import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCatego
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
 import com.zion830.threedollars.utils.TimeUtils
 import kotlinx.coroutines.flow.collect
-import com.zion830.threedollars.utils.isLocationAvailable
+import com.zion830.threedollars.utils.isPreciseLocationAvailable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -70,7 +70,7 @@ class AddStoreViewModel @Inject constructor(
 
     @SuppressLint("MissingPermission")
     private fun loadCurrentLocation() {
-        if (isLocationAvailable()) {
+        if (isPreciseLocationAvailable()) {
             fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
                 location?.let {
                     val latLng = LatLng(it.latitude, it.longitude)
