@@ -17,10 +17,6 @@ abstract class SourceModule {
 
     @Singleton
     @Binds
-    abstract fun bindMapDataSource(impl: MapDataSourceImpl): MapDataSource
-
-    @Singleton
-    @Binds
     abstract fun bindStoreDataSource(impl: StoreDataSourceImpl): StoreDataSource
 
     @Singleton

@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.PagingData
+import androidx.recyclerview.widget.RecyclerView
 import base.compose.AppSearchField
 import com.google.android.gms.ads.AdRequest
 import com.naver.maps.geometry.LatLng
@@ -27,9 +28,9 @@ import com.threedollar.common.base.BaseFragment
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.utils.Constants
+import com.threedollar.domain.address.model.AddressPlaceModel
 import com.threedollar.domain.home.data.place.PlaceModel
 import com.threedollar.domain.home.request.PlaceRequest
-import com.threedollar.network.data.kakao.Document
 import com.zion830.threedollars.databinding.FragmentSearchByAddressBinding
 import com.zion830.threedollars.ui.home.adapter.RecentSearchAdapter
 import com.zion830.threedollars.ui.home.adapter.SearchAddressRecyclerAdapter
@@ -101,25 +102,30 @@ class SearchAddressFragment : BaseFragment<FragmentSearchByAddressBinding, HomeV
     }
 
     private fun initAdapter() {
-        searchAddressRecyclerAdapter = SearchAddressRecyclerAdapter(object : OnItemClickListener<Document> {
-            override fun onClick(item: Document) {
+        searchAddressRecyclerAdapter = SearchAddressRecyclerAdapter(object : OnItemClickListener<AddressPlaceModel> {
+            override fun onClick(item: AddressPlaceModel) {
                 searchViewModel.sendClickAddress("SEARCH")
 
-                val location = LatLng(item.y.toDouble(), item.x.toDouble())
+                val location = LatLng(item.latitude, item.longitude)
                 searchViewModel.postPlace(
                     placeRequest = PlaceRequest(
                         location = PlaceRequest.Location(latitude = location.latitude, longitude = location.longitude),
                         placeName = item.placeName,
-                        addressName = item.addressName,
-                        roadAddressName = item.roadAddressName
+                        addressName = item.jibunAddress.orEmpty(),
+                        roadAddressName = item.roadAddress.orEmpty()
                     )
                 )
-                searchViewModel.updateLatLng(location)
+                searchViewModel.selectPlace(location, item.placeName)
                 activity?.supportFragmentManager?.popBackStack()
                 searchViewModel.clear()
             }
         })
         binding.rvSearchResult.adapter = searchAddressRecyclerAdapter
+        binding.rvSearchResult.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 0 && !recyclerView.canScrollVertically(1)) searchViewModel.loadNextPage()
+            }
+        })
 
         recentSearchAdapter = RecentSearchAdapter(searchClickListener = object : OnItemClickListener<PlaceModel> {
             override fun onClick(item: PlaceModel) {
@@ -134,7 +140,7 @@ class SearchAddressFragment : BaseFragment<FragmentSearchByAddressBinding, HomeV
                         roadAddressName = item.roadAddressName
                     )
                 )
-                searchViewModel.updateLatLng(location)
+                searchViewModel.selectPlace(location, item.placeName)
                 activity?.supportFragmentManager?.popBackStack()
                 searchViewModel.clear()
             }
@@ -143,7 +149,6 @@ class SearchAddressFragment : BaseFragment<FragmentSearchByAddressBinding, HomeV
                 override fun onClick(item: PlaceModel) {
                     searchViewModel.deletePlace(item.placeId)
                 }
-
             }
         )
 
@@ -169,8 +174,8 @@ class SearchAddressFragment : BaseFragment<FragmentSearchByAddressBinding, HomeV
                 }
                 launch {
                     searchViewModel.searchResult.collect {
-                        searchAddressRecyclerAdapter.submitList(it?.documents ?: emptyList())
-                        binding.tvEmpty.isVisible = it?.documents.isNullOrEmpty()
+                        searchAddressRecyclerAdapter.submitList(it?.places.orEmpty())
+                        binding.tvEmpty.isVisible = it?.places.isNullOrEmpty()
                     }
                 }
                 launch {

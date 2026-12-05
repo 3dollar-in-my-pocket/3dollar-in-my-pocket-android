@@ -7,7 +7,7 @@
 
         <variable
             name="item"
-            type="com.threedollar.network.data.kakao.Document" />
+            type="com.threedollar.domain.address.model.AddressPlaceModel" />
 
         <variable
             name="listener"
@@ -52,7 +52,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginTop="6dp"
             android:layout_marginBottom="16dp"
-            android:text="@{item.roadAddressName}"
+            android:text="@{item.displayAddress}"
             android:textColor="@color/gray50"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toEndOf="@id/addressResultImageView"

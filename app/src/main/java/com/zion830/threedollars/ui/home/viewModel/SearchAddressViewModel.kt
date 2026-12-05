@@ -4,10 +4,6 @@ import android.util.Log
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.threedollar.domain.home.data.place.PlaceModel
-import com.threedollar.domain.home.repository.HomeRepository
-import com.threedollar.domain.home.request.PlaceRequest
-import com.threedollar.domain.home.request.PlaceType
 import com.naver.maps.geometry.LatLng
 import com.threedollar.common.analytics.ClickEvent
 import com.threedollar.common.analytics.LogManager
@@ -16,11 +12,15 @@ import com.threedollar.common.analytics.LogObjectType
 import com.threedollar.common.analytics.ParameterName
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
-import com.threedollar.network.data.kakao.SearchAddressResponse
-import com.zion830.threedollars.datasource.MapDataSource
-import com.zion830.threedollars.utils.NaverMapUtils
+import com.threedollar.domain.address.repository.AddressRepository
+import com.threedollar.domain.home.data.place.PlaceModel
+import com.threedollar.domain.home.repository.HomeRepository
+import com.threedollar.domain.home.request.PlaceRequest
+import com.threedollar.domain.home.request.PlaceType
+import com.zion830.threedollars.ui.address.AddressSearchResult
+import com.zion830.threedollars.ui.address.SearchedPlace
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,16 +29,16 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SearchAddressViewModel @Inject constructor(private val homeRepository: HomeRepository, private val repository: MapDataSource) :
-    BaseViewModel() {
+class SearchAddressViewModel @Inject constructor(
+    private val homeRepository: HomeRepository,
+    private val addressRepository: AddressRepository,
+) : BaseViewModel() {
 
-    private val _searchResult: MutableStateFlow<SearchAddressResponse?> = MutableStateFlow(null)
-    val searchResult: StateFlow<SearchAddressResponse?> get() = _searchResult
+    private val _searchResult: MutableStateFlow<AddressSearchResult?> = MutableStateFlow(null)
+    val searchResult: StateFlow<AddressSearchResult?> get() = _searchResult
 
-    private var currentLocation: LatLng = NaverMapUtils.DEFAULT_LOCATION
-
-    private val _searchResultLocation = Channel<LatLng>(Channel.BUFFERED)
-    val searchResultLocation = _searchResultLocation.receiveAsFlow()
+    private val _selectedPlace = Channel<SearchedPlace>(Channel.BUFFERED)
+    val selectedPlace = _selectedPlace.receiveAsFlow()
 
     private val _searchAddress = MutableStateFlow("")
     val searchAddress: StateFlow<String> get() = _searchAddress
@@ -46,12 +46,29 @@ class SearchAddressViewModel @Inject constructor(private val homeRepository: Hom
     private val _recentSearchPagingData = MutableStateFlow<PagingData<PlaceModel>?>(null)
     val recentSearchPagingData: StateFlow<PagingData<PlaceModel>?> get() = _recentSearchPagingData
 
+    private var searchJob: Job? = null
+
     fun search(query: String) {
-        viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
-            val searchAddressResponse = repository.searchAddress(query, currentLocation)
-            _searchResult.value = searchAddressResponse
-            if (searchAddressResponse.documents.isNotEmpty()) {
-                searchAddressResponse.documents.first()
+        searchJob?.cancel()
+        if (query.isBlank()) {
+            _searchResult.value = null
+            return
+        }
+        searchJob = viewModelScope.launch(coroutineExceptionHandler) {
+            _searchResult.value = addressRepository.searchByKeyword(query = query, cursor = null).fold(
+                onSuccess = { AddressSearchResult.firstPage(query, it) },
+                onFailure = { AddressSearchResult.empty(query) },
+            )
+        }
+    }
+
+    fun loadNextPage() {
+        val current = _searchResult.value ?: return
+        val cursor = current.nextCursor ?: return
+        if (searchJob?.isActive == true) return
+        searchJob = viewModelScope.launch(coroutineExceptionHandler) {
+            addressRepository.searchByKeyword(query = current.query, cursor = cursor).onSuccess { page ->
+                _searchResult.value = current.append(page)
             }
         }
     }
@@ -60,14 +77,14 @@ class SearchAddressViewModel @Inject constructor(private val homeRepository: Hom
         _searchAddress.value = query
     }
 
-    fun updateLatLng(latlng: LatLng) {
-        currentLocation = latlng
+    fun selectPlace(location: LatLng, placeName: String) {
         viewModelScope.launch {
-            _searchResultLocation.send(latlng)
+            _selectedPlace.send(SearchedPlace(location = location, placeName = placeName))
         }
     }
 
     fun clear() {
+        searchJob?.cancel()
         _searchResult.value = null
     }
 
@@ -106,10 +123,5 @@ class SearchAddressViewModel @Inject constructor(private val homeRepository: Hom
                 )
             )
         )
-    }
-
-    override fun handleError(t: Throwable) {
-        super.handleError(t)
-        _searchResult.value = null
     }
 }
