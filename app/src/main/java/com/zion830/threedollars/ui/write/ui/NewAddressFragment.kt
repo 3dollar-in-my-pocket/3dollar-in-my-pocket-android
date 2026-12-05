@@ -284,6 +284,8 @@ fun TopTitleBar(
     }
 }
 
+private const val WRITE_ADDRESS_MAP_ZOOM = 17.0
+
 @OptIn(ExperimentalNaverMapApi::class)
 @Composable
 fun NaverMapSection(
@@ -296,13 +298,13 @@ fun NaverMapSection(
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition(
             selectedLocation ?: defaultLocation,
-            15.0
+            WRITE_ADDRESS_MAP_ZOOM
         )
     }
 
     LaunchedEffect(selectedLocation) {
-        selectedLocation?.let { location ->
-            cameraPositionState.position = CameraPosition(location, 15.0)
+        selectedLocation?.takeIf { it != cameraPositionState.position.target }?.let { location ->
+            cameraPositionState.position = CameraPosition(location, WRITE_ADDRESS_MAP_ZOOM)
         }
     }
 
