@@ -4,7 +4,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.domain.home.data.store.FavoriteModel
 import com.threedollar.domain.home.data.store.ImageContentModel
 import com.threedollar.domain.home.data.store.ReasonModel
@@ -63,7 +62,6 @@ class StoreDetailViewModel @Inject constructor(
     private val _uploadImageStatus: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val uploadImageStatus: SharedFlow<Boolean> get() = _uploadImageStatus
 
-
     private val _photoDeleted: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val photoDeleted: SharedFlow<Boolean> get() = _photoDeleted
 
@@ -87,7 +85,6 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _reportReasons = MutableStateFlow<List<ReasonModel>?>(null)
     val reportReasons: StateFlow<List<ReasonModel>?> get() = _reportReasons
-
 
     private val _relatedStoreSection = MutableStateFlow<SDRelatedStoresSectionModel?>(null)
     val relatedStoreSection = _relatedStoreSection.asStateFlow()
@@ -169,16 +166,6 @@ class StoreDetailViewModel @Inject constructor(
                         }
                         _serverError.emit(it.message)
                     }
-                }
-            }
-        }
-    }
-
-    fun deleteStore(deleteType: DeleteType) {
-        viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.deleteStore(userStoreDetailModel.value?.store?.storeId ?: -1, deleteType.key).collect {
-                if (!it.ok) {
-                    _serverError.emit(it.message)
                 }
             }
         }
@@ -307,17 +294,6 @@ class StoreDetailViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    fun sendClickReportStore(reportType: String) {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = ScreenName.REPORT_STORE,
-                objectType = LogObjectType.BUTTON,
-                objectId = LogObjectId.REPORT,
-                additionalParams = mapOf(ParameterName.VALUE to reportType)
-            )
-        )
     }
 
     fun sendClickFavorite(isOn: Boolean) {

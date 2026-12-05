@@ -79,9 +79,7 @@ class StoreDetailSduiNavigator(
             is StoreDetailDestination.StorePhotos -> showStorePhotos(destination)
 
             is StoreDetailDestination.EditStore -> editStore(destination.storeId)
-            is StoreDetailDestination.ReportStore -> DeleteStoreDialog.getInstance()
-                .apply { setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.key)) } }
-                .show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
+            is StoreDetailDestination.ReportStore -> reportStore(destination)
 
             is StoreDetailDestination.ReportReview -> reportReview(destination)
             is StoreDetailDestination.ConfirmDeleteReview -> confirm(
@@ -178,6 +176,13 @@ class StoreDetailSduiNavigator(
         activity.supportFragmentManager.addNewFragment(fragmentContainerId, EditStoreFragment.newInstance(id), tag)
     }
 
+    private fun reportStore(destination: StoreDetailDestination.ReportStore) {
+        DeleteStoreDialog.getInstance().apply {
+            setReportReasons(destination.reasons)
+            setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.type)) }
+        }.show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
+    }
+
     private fun reportReview(destination: StoreDetailDestination.ReportReview) {
         val storeId = destination.storeId.toIntOrNull() ?: return
         ReportReviewDialog.getInstance(storeId = storeId, reviewId = destination.reviewId).apply {
@@ -224,7 +229,6 @@ class StoreDetailSduiNavigator(
             .setNegativeButton(CommonR.string.cancel, null)
             .show()
     }
-
 
     private fun Context.startActivitySafely(intent: Intent) {
         try {

@@ -38,6 +38,7 @@ object StoreDetailActionResolver {
         data class LikePost(val storeId: String, val postId: String, val stickerId: String?) : Resolution
         data class IssueCoupon(val storeId: String, val couponId: String) : Resolution
         data class ReportReview(val storeId: String, val reviewId: Long) : Resolution
+        data class ReportStore(val storeId: String) : Resolution
         data object Ignore : Resolution
     }
 
@@ -76,7 +77,7 @@ object StoreDetailActionResolver {
                 navigate(StoreDetailDestination.WriteReview(storeId, action.param(STORE_NAME).orEmpty()))
 
             SDCustomActionType.STORE_EDIT_SECTION_UPDATE -> navigate(StoreDetailDestination.EditStore(storeId))
-            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> navigate(StoreDetailDestination.ReportStore(storeId))
+            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> Resolution.ReportStore(storeId)
             SDCustomActionType.STORE_EDIT_SECTION_COPY_ADDRESS ->
                 action.param(ADDRESS)?.let { navigate(StoreDetailDestination.CopyAddress(it)) }
 

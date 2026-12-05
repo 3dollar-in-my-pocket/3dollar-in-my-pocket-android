@@ -4,26 +4,32 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="20dp">
-
-    <ImageButton
-        android:id="@+id/ib_close"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
-        android:src="@drawable/ic_close"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    android:paddingHorizontal="20dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="20dp">
 
     <TextView
         android:id="@+id/tv_title"
         style="@style/apple_gothic_semi_bold.size_20dp"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="@string/request_delete_title"
         android:textColor="@color/gray100"
+        app:layout_constraintEnd_toStartOf="@id/ib_close"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageButton
+        android:id="@+id/ib_close"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/close"
+        android:src="@drawable/ic_close"
+        app:layout_constraintBottom_toBottomOf="@id/tv_title"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/tv_title"
+        app:tint="@color/gray40" />
 
     <TextView
         android:id="@+id/tv_title2"
@@ -40,42 +46,18 @@
         android:id="@+id/rg_reason"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_title2">
-
-        <RadioButton
-            android:id="@+id/btn_reason1"
-            style="@style/ThreeDollars.SelectRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/request_delete_reason1" />
-
-        <RadioButton
-            android:id="@+id/btn_reason2"
-            style="@style/ThreeDollars.SelectRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/request_delete_reason2" />
-
-        <RadioButton
-            android:id="@+id/btn_reason3"
-            style="@style/ThreeDollars.SelectRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/request_delete_reason3" />
-    </RadioGroup>
+        app:layout_constraintTop_toBottomOf="@id/tv_title2" />
 
     <Button
         android:id="@+id/btn_finish"
         style="@style/apple_gothic_semi_bold.size_14dp"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:layout_marginTop="28dp"
-        android:background="@drawable/selector_btn_radius14"
+        android:background="@drawable/selector_btn_red_radius12"
         android:elevation="@null"
         android:enabled="false"
         android:foreground="?android:attr/selectableItemBackgroundBorderless"
