@@ -9,10 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtClass
 
-/**
- * R5: `*ViewModel` 클래스는 androidx `ViewModel`/`AndroidViewModel` 을 직접 상속하지 않고 프로젝트 베이스를 상속한다.
- * iOS `viewmodel_inherits_base` 와 같다.
- */
 class ViewModelInheritsBase(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

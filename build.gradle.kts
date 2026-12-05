@@ -14,10 +14,6 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
-/**
- * detekt 는 루트 태스크 하나로 모든 모듈의 소스를 검사한다. 안드로이드 variant 설정이 필요 없어 빠르고,
- * baseline 이 `config/detekt/baseline.xml` 한 파일에 모인다. 규칙과 이유는 `config/detekt/detekt.yml`.
- */
 detekt {
     buildUponDefaultConfig = true
     parallel = true
@@ -49,10 +45,6 @@ tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configure
     exclude("**/build/**")
 }
 
-/**
- * ktlint 는 모듈마다 붙인다. 모듈별 baseline 은 `config/ktlint/baseline-<모듈>.xml`.
- * 고치기: `./gradlew ktlintFormat` (자동 수정), 검사: `./gradlew ktlintCheck`.
- */
 val ktlintVersion = libs.versions.ktlint.cli.get()
 
 subprojects {

@@ -10,9 +10,6 @@ import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 
-/**
- * R9: `print`/`println`/`System.out.println` 금지. iOS `no_print` 와 같다.
- */
 class NoPrint(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

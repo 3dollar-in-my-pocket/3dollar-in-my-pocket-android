@@ -14,11 +14,6 @@ import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtPrefixExpression
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
-/**
- * R7: 색을 리터럴로 만들지 않는다. `Color(0xFF...)`, `Color(1f, 0f, 0f)`, `Color.parseColor("#...")`,
- * `Color.rgb(1, 2, 3)` 같은 하드코딩만 잡고, 서버가 준 색을 변수로 넘기는 `parseColor(value)` 는 허용한다.
- * 토큰 정의 위치(core:designsystem)는 `config/detekt/detekt.yml` 의 `excludes` 로 뺀다. iOS `no_uicolor_literal` 과 같다.
- */
 class HardcodedColor(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,
