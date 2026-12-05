@@ -237,11 +237,22 @@ internal fun LazyListScope.menuCategoryEditorItems(
                 onUpdateName = { name -> onUpdateMenu(index, name, menu.price.orEmpty(), menu.count) },
                 onUpdatePrice = { price -> onUpdateMenu(index, menu.name.orEmpty(), price, menu.count) },
                 onUpdateCount = { count -> onUpdateMenu(index, menu.name.orEmpty(), menu.price.orEmpty(), count) },
-                dragHandleModifier = Modifier.menuDragHandle(reorderState, categoryId, rowKey, haptic) { from, to ->
-                    currentOnMoveMenu(from, to)
-                },
+                dragHandleModifier = Modifier
+                    .menuDragHandle(reorderState, categoryId, rowKey, haptic) { from, to -> currentOnMoveMenu(from, to) }
+                    .menuMoveAccessibilityActions(
+                        moveUpLabel = stringResource(CommonR.string.add_store_menu_move_up),
+                        moveDownLabel = stringResource(CommonR.string.add_store_menu_move_down),
+                        canMoveUp = index > 0,
+                        canMoveDown = index < menus.lastIndex,
+                    ) { offset -> reorderState.moveByAccessibility(categoryId, index, index + offset, currentOnMoveMenu) },
                 modifier = Modifier
-                    .then(if (reorderState.isMoving(rowKey)) Modifier.zIndex(1f) else Modifier.animateItem())
+                    .then(
+                        if (reorderState.isMoving(rowKey)) {
+                            Modifier.zIndex(1f)
+                        } else {
+                            Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                        },
+                    )
                     .graphicsLayer { translationY = reorderState.translationOf(rowKey) }
                     .background(ColorWhite)
                     .padding(start = 20.dp, end = 20.dp, top = 24.dp),

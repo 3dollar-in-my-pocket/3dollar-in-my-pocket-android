@@ -22,6 +22,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.threedollar.domain.home.data.store.UserStoreMenuModel
 import kotlinx.coroutines.CoroutineScope
@@ -30,7 +33,7 @@ import kotlinx.coroutines.launch
 
 private val AUTO_SCROLL_EDGE = 48.dp
 private val AUTO_SCROLL_MAX_STEP = 12.dp
-private const val MENU_ROW_KEY_PREFIX = "menu-row"
+private const val FRAME_DURATION_NANOS = 16_666_667f
 internal const val MENU_BOTTOM_KEY_PREFIX = "menu-bottom"
 
 @Composable
@@ -72,6 +75,25 @@ internal fun Modifier.menuDragHandle(
     )
 }
 
+internal fun Modifier.menuMoveAccessibilityActions(
+    moveUpLabel: String,
+    moveDownLabel: String,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onMoveTo: (offset: Int) -> Unit,
+): Modifier = semantics {
+    customActions = listOfNotNull(
+        CustomAccessibilityAction(moveUpLabel) {
+            onMoveTo(-1)
+            true
+        }.takeIf { canMoveUp },
+        CustomAccessibilityAction(moveDownLabel) {
+            onMoveTo(1)
+            true
+        }.takeIf { canMoveDown },
+    )
+}
+
 @Stable
 internal class MenuReorderState(
     private val listState: LazyListState,
@@ -110,12 +132,21 @@ internal class MenuReorderState(
 
     fun startDrag(categoryId: String, rowKey: String, onMove: (Int, Int) -> Unit) {
         val item = visibleItem(rowKey) ?: return
+        val settlingOffset = if (settlingKey == rowKey) settleOffset.value.toInt() else 0
+        settlingKey = null
         draggingKey = rowKey
         draggingCategoryId = categoryId
         this.onMove = onMove
-        dragStartOffset = item.offset
+        dragStartOffset = item.offset + settlingOffset
         dragDistance = 0f
         awaitingMoveFromIndex = null
+    }
+
+    fun moveByAccessibility(categoryId: String, fromIndex: Int, toIndex: Int, onMove: (Int, Int) -> Unit) {
+        val keys = keysByCategory[categoryId] ?: return
+        if (draggingKey != null || !keys.changesOrder(fromIndex, toIndex)) return
+        keys.expectMove(fromIndex, toIndex)
+        onMove(fromIndex, toIndex)
     }
 
     fun dragBy(delta: Float) {
@@ -142,9 +173,14 @@ internal class MenuReorderState(
 
     suspend fun autoScrollWhileDragging() {
         snapshotFlow { draggingKey != null }.collectLatest { isDragging ->
+            var lastFrameNanos = withFrameNanos { it }
             while (isDragging) {
-                withFrameNanos { }
-                val step = autoScrollStep()
+                val frameNanos = withFrameNanos { it }
+                val frameScale = ((frameNanos - lastFrameNanos) / FRAME_DURATION_NANOS).coerceIn(0f, 2f)
+                lastFrameNanos = frameNanos
+                moveIfNeeded()
+                if (awaitingMoveFromIndex != null) continue
+                val step = autoScrollStep() * frameScale
                 if (step != 0f) {
                     listState.scrollBy(step)
                     moveIfNeeded()
@@ -161,11 +197,11 @@ internal class MenuReorderState(
         awaitingMoveFromIndex = null
         val center = dragStartOffset + dragDistance + dragging.size / 2f
         val target = listState.layoutInfo.visibleItemsInfo.firstOrNull { item ->
-            item.key != rowKey && item.key in keys && center >= item.offset && center <= item.offset + item.size
+            item.key != rowKey && item.key in keys && center >= item.offset && center < item.offset + item.size
         } ?: return
         val fromIndex = keys.indexOf(rowKey)
         val toIndex = keys.indexOf(target.key)
-        if (fromIndex < 0 || toIndex < 0) return
+        if (!keys.changesOrder(fromIndex, toIndex)) return
         keepFirstVisibleItem(dragging, target)
         keys.expectMove(fromIndex, toIndex)
         awaitingMoveFromIndex = dragging.index
@@ -204,58 +240,9 @@ internal class MenuReorderState(
 
     private fun LazyListItemInfo.isAboveMenuRows(): Boolean {
         val key = key as? String ?: return true
-        return !key.startsWith(MENU_ROW_KEY_PREFIX) && !key.startsWith(MENU_BOTTOM_KEY_PREFIX)
+        return !key.startsWith(MenuRowKeys.MENU_ROW_KEY_PREFIX) && !key.startsWith(MENU_BOTTOM_KEY_PREFIX)
     }
 
     private fun visibleItem(rowKey: String): LazyListItemInfo? =
         listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == rowKey }
-}
-
-private class MenuRowKeys(
-    private val categoryId: String,
-    private val nextId: () -> Long,
-) {
-    private var keys: List<String> = emptyList()
-    private var syncedMenus: List<UserStoreMenuModel> = emptyList()
-    private var pendingEdit: PendingKeyEdit? = null
-
-    fun sync(menus: List<UserStoreMenuModel>): List<String> {
-        if (menus === syncedMenus && keys.size == menus.size) return keys
-        val edit = pendingEdit
-        pendingEdit = null
-        if (edit != null && edit.expectedMenus == menus) keys = edit.editedKeys
-        keys = if (keys.size < menus.size) {
-            keys + List(menus.size - keys.size) { "$MENU_ROW_KEY_PREFIX-$categoryId-${nextId()}" }
-        } else {
-            keys.take(menus.size)
-        }
-        syncedMenus = menus
-        return keys
-    }
-
-    fun expectMove(fromIndex: Int, toIndex: Int) {
-        pendingEdit = PendingKeyEdit(
-            expectedMenus = syncedMenus.moved(fromIndex, toIndex),
-            editedKeys = keys.moved(fromIndex, toIndex),
-        )
-    }
-
-    fun expectRemove(index: Int) {
-        pendingEdit = PendingKeyEdit(
-            expectedMenus = syncedMenus.filterIndexed { i, _ -> i != index },
-            editedKeys = keys.filterIndexed { i, _ -> i != index },
-        )
-    }
-
-    fun indexOf(key: Any?): Int = keys.indexOf(key)
-
-    operator fun contains(key: Any?): Boolean = key in keys
-
-    private fun <T> List<T>.moved(fromIndex: Int, toIndex: Int): List<T> =
-        toMutableList().apply { add(toIndex, removeAt(fromIndex)) }
-
-    private class PendingKeyEdit(
-        val expectedMenus: List<UserStoreMenuModel>,
-        val editedKeys: List<String>,
-    )
 }
