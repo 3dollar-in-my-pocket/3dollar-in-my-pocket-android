@@ -1,7 +1,9 @@
 name: Test
 
 # 모든 PR에서 실행 (스택 PR처럼 base가 feature 브랜치여도)
-# 결과 요약·TC 커버리지 표는 scripts/test-summary.sh 가 만든다. 기준: docs/process/testing.md
+# 전체 결과·TC 커버리지 표는 scripts/test-summary.sh 가 Job Summary 에 남긴다.
+# PR 코멘트는 실패했을 때와 직전 실패가 다시 통과했을 때만 scripts/test-failure-comment.py 가 새로 단다.
+# 기준: docs/process/testing.md "CI (PR 증거)"
 on:
   pull_request:
 
@@ -12,7 +14,7 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: write   # 결과 코멘트
+  pull-requests: write   # 실패·다시 통과 코멘트
 
 jobs:
   unit-test:
@@ -67,9 +69,10 @@ jobs:
       - name: gradlew 실행 권한
         run: chmod +x gradlew
 
+      # --continue: 한 모듈이 실패해도 나머지 모듈 테스트를 끝까지 돌려 실패 목록을 빠짐없이 남긴다
       - name: testDebugUnitTest
         id: test
-        run: ./gradlew testDebugUnitTest --no-daemon --stacktrace
+        run: ./gradlew testDebugUnitTest --continue --no-daemon --stacktrace
         continue-on-error: true
 
       - name: 결과 요약 (Job Summary)
@@ -79,20 +82,24 @@ jobs:
           scripts/test-summary.sh > build/summary.md
           cat build/summary.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 결과 코멘트 (PR, 갱신형)
-        if: always()
+      - name: 실패 코멘트 (PR, 실패·다시 통과일 때만)
+        if: always() && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
         run: |
-          MARK="<!-- test-evidence -->"
-          { echo "$MARK"; cat build/summary.md; echo; echo "_[워크플로 실행](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})_"; } > build/comment.md
-          ID="$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | startswith(\"$MARK\")) | .id" | head -1)"
-          if [ -n "$ID" ]; then
-            gh api -X PATCH "repos/$REPO/issues/comments/$ID" -F body=@build/comment.md > /dev/null
-          else
+          mkdir -p build
+          gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- test-failures "))) | .body | @base64' \
+            > build/prev-comments.txt
+          scripts/test-failure-comment.py . build/prev-comments.txt "$RUN_URL" "$TEST_OUTCOME" > build/comment.md
+          if [ -s build/comment.md ]; then
             gh pr comment "$PR" --repo "$REPO" --body-file build/comment.md
+          else
+            echo "코멘트 없음 (모두 통과했거나 직전과 같은 실패)"
           fi
 
       - name: 테스트 리포트 아티팩트
@@ -108,6 +115,6 @@ jobs:
         if: always()
         run: |
           if [ "${{ steps.test.outcome }}" != "success" ]; then
-            echo "::error::유닛 테스트가 실패했거나 실행되지 못했습니다. 위 'testDebugUnitTest' 스텝 로그와 결과 코멘트를 확인하세요."
+            echo "::error::유닛 테스트가 실패했거나 실행되지 못했습니다. 위 'testDebugUnitTest' 스텝 로그와 Job Summary·실패 코멘트를 확인하세요."
             exit 1
           fi
