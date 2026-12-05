@@ -7,7 +7,7 @@ import com.naver.maps.geometry.LatLng
 object NaverMapUtils {
     private val SEOUL_CENTER = LatLng(37.56, 126.97)
     val DEFAULT_LOCATION = SEOUL_CENTER
-    val DEFAULT_DISTANCE_M = 100000.0 // CI 실패 확인용 주석, 곧 되돌린다
+    val DEFAULT_DISTANCE_M = 100000.0
     const val LOCATION_PERMISSION_REQUEST_CODE = 1000
     private const val VIEWPORT_DIAGONAL_PER_SEARCH_DISTANCE = 3.0
 
