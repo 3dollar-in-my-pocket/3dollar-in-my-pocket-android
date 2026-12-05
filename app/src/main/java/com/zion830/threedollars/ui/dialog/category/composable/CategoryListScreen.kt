@@ -45,7 +45,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import base.compose.ColorBlack
 import base.compose.ColorWhite
@@ -56,6 +55,7 @@ import base.compose.Pink100
 import base.compose.dpToSp
 import coil3.compose.AsyncImage
 import com.threedollar.common.compose.utils.toColor
+import com.threedollar.common.ext.openUrl
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.core.ui.component.compose.components.FlowWithLifecycleEffect
@@ -520,7 +520,7 @@ private fun Context.routeAd(data: AdvertisementModelV2) {
         }
 
         else -> {
-            startActivity(Intent(Intent.ACTION_VIEW, data.link.url.toUri()))
+            openUrl(data.link.url)
         }
     }
 }

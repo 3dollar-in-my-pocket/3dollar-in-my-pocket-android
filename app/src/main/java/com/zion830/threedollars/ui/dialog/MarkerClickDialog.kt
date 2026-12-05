@@ -2,7 +2,6 @@ package com.zion830.threedollars.ui.dialog
 
 import android.app.Dialog
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -17,6 +16,7 @@ import com.naver.maps.geometry.LatLng
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseDialogFragment
 import com.threedollar.common.ext.isNotNullOrEmpty
+import com.threedollar.common.ext.openUrl
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.DialogMarkerClickBinding
@@ -57,7 +57,7 @@ class MarkerClickDialog(val latLng: LatLng) : BaseDialogFragment<DialogMarkerCli
                             },
                         )
                     } else {
-                        context?.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(advertisementModel.link.url)))
+                        context?.openUrl(advertisementModel.link.url)
                     }
                 }
             }

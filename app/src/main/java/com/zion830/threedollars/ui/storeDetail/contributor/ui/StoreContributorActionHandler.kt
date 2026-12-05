@@ -2,7 +2,7 @@ package com.zion830.threedollars.ui.storeDetail.contributor.ui
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import com.threedollar.common.ext.openUrl
 import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.zion830.threedollars.DynamicLinkActivity
 import javax.inject.Inject
@@ -30,7 +30,7 @@ class StoreContributorActionHandler @Inject constructor() {
             }
 
             "WEB" -> {
-                currentContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(action.link)))
+                currentContext.openUrl(action.link)
             }
         }
     }

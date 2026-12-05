@@ -3,7 +3,6 @@ package com.zion830.threedollars.ui.community
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -22,6 +21,7 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.threedollar.common.base.BaseFragment
+import com.threedollar.common.ext.openUrl
 import com.threedollar.common.listener.ActivityStarter
 import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.utils.SharedPrefUtils
@@ -70,7 +70,7 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
                         },
                     )
                 } else {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url)))
+                    requireContext().openUrl(item.link.url)
                 }
             }
         })
