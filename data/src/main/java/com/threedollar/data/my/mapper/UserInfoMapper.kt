@@ -23,6 +23,7 @@ object UserInfoMapper {
                     introduction = medal.introduction ?: ""
                 )
             },
+            ownedMedalIds = response.ownedMedals.mapNotNull { it.medalId?.toString() },
             activity = UserActivityModel(
                 reviewsCount = response.activities.writeReviewCount,
                 storesCount = response.activities.createStoreCount,

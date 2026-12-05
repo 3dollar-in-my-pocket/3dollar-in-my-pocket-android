@@ -44,15 +44,9 @@
     </file>
     <file name="src/main/java/com/threedollar/data/home/HomeMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="545" column="1" source="standard:indent" />
-        <error line="579" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="677" column="1" source="standard:indent" />
-        <error line="849" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSource.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="112" column="64" source="standard:parameter-list-spacing" />
-        <error line="112" column="65" source="standard:colon-spacing" />
     </file>
     <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSourceImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -74,8 +68,6 @@
     </file>
     <file name="src/main/java/com/threedollar/data/home/repository/HomeRepositoryImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="333" column="116" source="standard:function-start-of-body-spacing" />
-        <error line="333" column="116" source="standard:no-line-break-before-assignment" />
     </file>
     <file name="src/main/java/com/threedollar/data/login/datasource/KakaoLoginDataSource.kt">
         <error line="9" column="1" source="standard:final-newline" />
@@ -129,7 +121,6 @@
     </file>
     <file name="src/main/java/com/threedollar/data/my/mapper/UserInfoMapper.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="48" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/my/mapper/UserPollsMapper.kt">
         <error line="51" column="1" source="standard:final-newline" />

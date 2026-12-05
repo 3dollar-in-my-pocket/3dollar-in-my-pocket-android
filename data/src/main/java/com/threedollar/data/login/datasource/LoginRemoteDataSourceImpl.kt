@@ -18,7 +18,7 @@ class LoginRemoteDataSourceImpl @Inject constructor(private val serverApi: Serve
     }
 
     override fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>> = flow {
-        emit(apiResult(serverApi.putMarketingConsent(MarketingConsentRequest(marketingConsent))))
+        emit(apiResult(serverApi.patchMarketingConsent(MarketingConsentRequest(marketingConsent))))
     }
 
     override fun putPushInformation(pushToken: String): Flow<BaseResponse<String>> = flow {
