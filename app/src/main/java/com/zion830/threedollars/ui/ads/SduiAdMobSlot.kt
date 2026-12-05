@@ -25,16 +25,6 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.LoadAdError
 
-/**
- * 서버(SDUI)가 정한 높이의 애드몹 슬롯.
- *
- * 슬롯은 [heightDp] 로 고정하고, 광고는 슬롯 너비·높이를 최대로 하는 인라인 적응형 배너로 요청해 슬롯 밖으로 넘치지 않게 한다.
- * 광고 WebView 가 포커스를 가져가면 목록이 광고 쪽으로 튀므로 하위 뷰 포커스를 막는다.
- * [adUnitId] 로 실패하면 [fallbackAdUnitId] 로 한 번 더 요청하고, [adListener] 에는 마지막 실패만 알린다.
- * AdView 는 단위 ID 를 한 번만 정할 수 있어서 재시도는 새 AdView 로 한다.
- *
- * @param adVisibility AdView 의 visibility. 미리 요청만 하고 노출은 막아야 하면 [View.INVISIBLE] 로 둔다.
- */
 @Composable
 fun SduiAdMobSlot(
     adUnitId: String,

@@ -30,7 +30,6 @@ class MyCouponsViewModel @Inject constructor(
     private var initialized = false
     private val failedCursors = mutableMapOf<CouponTab, String?>()
 
-    /** 두 탭을 동시에 조회하다 함께 실패해도 얼럿은 한 번만 띄운다. 조회가 성공하면 다시 띄울 수 있다. */
     private var isLoadErrorShown = false
 
     private val stateStore = MutableStateFlow(MyCouponsUiState())

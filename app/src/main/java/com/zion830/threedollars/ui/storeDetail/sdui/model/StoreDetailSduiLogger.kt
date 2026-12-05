@@ -4,9 +4,6 @@ import com.threedollar.common.analytics.SDLogSender
 import com.threedollar.common.sdui.model.element.SDLogModel
 import javax.inject.Inject
 
-/**
- * 가게 상세의 서버 로그 전송. 테스트에서 대체할 수 있도록 인터페이스로 둔다.
- */
 interface StoreDetailSduiLogger {
     fun click(log: SDLogModel?)
     fun impression(log: SDLogModel?)

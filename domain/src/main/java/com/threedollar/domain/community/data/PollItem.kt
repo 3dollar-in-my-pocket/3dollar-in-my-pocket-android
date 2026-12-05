@@ -12,78 +12,78 @@ data class PollItem(
 
     @Parcelize
     data class Meta(
-        val totalCommentsCount: Int, // 0
-        val totalParticipantsCount: Int // 0
+        val totalCommentsCount: Int,
+        val totalParticipantsCount: Int
     ) : Parcelable
 
     @Parcelize
     data class Poll(
         val category: Category,
         val content: Content,
-        val createdAt: String, // 2023-10-14T15:13:29
-        val isOwner: Boolean, // true
+        val createdAt: String,
+        val isOwner: Boolean,
         val options: List<Option>,
         val period: Period,
-        val pollId: String, // string
-        val updatedAt: String // 2023-10-14T15:13:29
+        val pollId: String,
+        val updatedAt: String
     ) : Parcelable {
         @Parcelize
         data class Category(
-            val categoryId: String, // string
-            val content: String, // string
-            val title: String // string
+            val categoryId: String,
+            val content: String,
+            val title: String
         ) : Parcelable
 
         @Parcelize
         data class Content(
-            val title: String // string
+            val title: String
         ) : Parcelable
 
         @Parcelize
         data class Option(
             val choice: Choice,
-            val name: String, // string
-            val optionId: String // string
+            val name: String,
+            val optionId: String
         ) : Parcelable {
             @Parcelize
             data class Choice(
-                val count: Int, // 0
-                val ratio: Double, // 0
-                val selectedByMe: Boolean // true
+                val count: Int,
+                val ratio: Double,
+                val selectedByMe: Boolean
             ) : Parcelable
         }
 
         @Parcelize
         data class Period(
-            val endDateTime: String, // 2023-10-14T15:13:29
-            val startDateTime: String // 2023-10-14T15:13:29
+            val endDateTime: String,
+            val startDateTime: String
         ) : Parcelable
     }
 
     @Parcelize
     data class PollWriter(
-        val createdAt: String, // 2023-10-14T15:13:29
+        val createdAt: String,
         val medal: Medal,
-        val medalsCount: Int, // 0
-        val name: String, // string
-        val socialType: String, // KAKAO
-        val updatedAt: String, // 2023-10-14T15:13:29
-        val userId: Int // 0
+        val medalsCount: Int,
+        val name: String,
+        val socialType: String,
+        val updatedAt: String,
+        val userId: Int
     ) : Parcelable {
         @Parcelize
         data class Medal(
             val acquisition: Acquisition,
-            val createdAt: String, // 2023-10-14T15:13:29
-            val disableIconUrl: String, // string
-            val iconUrl: String, // string
-            val introduction: String, // string
-            val medalId: Int, // 0
-            val name: String, // string
-            val updatedAt: String // 2023-10-14T15:13:29
+            val createdAt: String,
+            val disableIconUrl: String,
+            val iconUrl: String,
+            val introduction: String,
+            val medalId: Int,
+            val name: String,
+            val updatedAt: String
         ) : Parcelable {
             @Parcelize
             data class Acquisition(
-                val description: String // string
+                val description: String
             ) : Parcelable
         }
     }

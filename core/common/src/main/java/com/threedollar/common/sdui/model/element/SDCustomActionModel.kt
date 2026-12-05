@@ -22,17 +22,10 @@ enum class SDCustomActionType {
     STORE_REVIEW_SECTION_CANCEL_LIKE
 }
 
-/**
- * 버튼이 링크 대신 클라이언트 동작을 요청할 때 내려오는 값.
- *
- * [actionType]은 모르는 값이면 null 이다(Gson enum 역직렬화 규칙). 서버는 [extraParams]에 문자열·숫자를 섞어
- * 내려주므로 값은 [param]으로 꺼낸다.
- */
 data class SDCustomActionModel(
     val actionType: SDCustomActionType?,
     val extraParams: Map<String, Any?>?
 ) {
-    /** 숫자로 내려온 값도 문자열로 돌려준다. 정수면 소수점을 붙이지 않는다. */
     fun param(key: String): String? = when (val value = extraParams?.get(key)) {
         null -> null
         is Number -> {
@@ -64,7 +57,6 @@ data class SDCustomActionModel(
         const val COUPON_ID = "COUPON_ID"
         const val COUPON_ISSUED_KEY = "COUPON_ISSUED_KEY"
 
-        /** 계좌 복사 버튼에 클라이언트가 채워 넣는 복사할 계좌 문구. 서버가 주면 서버 값을 쓴다. */
         const val ACCOUNT_NUMBER = "ACCOUNT_NUMBER"
     }
 }

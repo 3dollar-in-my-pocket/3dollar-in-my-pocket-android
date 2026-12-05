@@ -36,10 +36,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import javax.inject.Inject
 
-/**
- * 홈 바텀시트 동네 소식 탭. 목록은 서버 소식 섹션(SDUI)을 그대로 그리고,
- * 새 소식 점은 기존처럼 피드 API 최신 1건의 feedId 로 판단한다.
- */
 @HiltViewModel
 class FeedListViewModel @Inject constructor(
     private val screenRepository: ScreenRepository,
@@ -159,10 +155,6 @@ class FeedListViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 캐러셀은 다른 탭과 같이 화면에 다시 들어올 때마다 보낸다(트래커가 들어온 순간만 넘겨준다).
-     * 기존 소식 모듈(소식·광고 카드)은 TH-1559 규칙대로 목록을 새로 불러오기 전까지 한 번만 보낸다.
-     */
     private fun onItemVisible(item: SDHomeSectionItemModel) {
         if (item !is SDHomeSectionItemModel.Carousel && !cardImpressionDedup.shouldSend(item.key)) return
         HomeSectionItemLogs.sendImpression(item)

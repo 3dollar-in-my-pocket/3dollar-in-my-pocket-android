@@ -23,8 +23,8 @@ abstract class BaseDialogFragment<B : ViewBinding> :
 
     protected lateinit var firebaseAnalytics: FirebaseAnalytics
 
-    private var heightRatio = -1f  // default
-    private var widthRatio = 0.88888889f // default
+    private var heightRatio = -1f
+    private var widthRatio = 0.88888889f
 
     override fun onCreateView(
         inflater: LayoutInflater,

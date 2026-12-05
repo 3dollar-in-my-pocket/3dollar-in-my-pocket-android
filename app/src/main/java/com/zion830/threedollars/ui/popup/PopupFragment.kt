@@ -70,17 +70,17 @@ class PopupFragment : BaseFragment<FragmentPopupBinding, PopupViewModel>() {
             }
             webView.apply {
                 settings.apply {
-                    javaScriptEnabled = true // 웹페이지 자바스크립트 허용 여부
-                    setSupportMultipleWindows(false) // 새창 띄우기 허용 여부
-                    javaScriptCanOpenWindowsAutomatically = false // 자바스크립트 새창 띄우기(멀티뷰) 허용 여부
-                    loadWithOverviewMode = true // 메타태그 허용 여부
-                    useWideViewPort = true // 화면 사이즈 맞추기 허용 여부
-                    setSupportZoom(false) // 화면 줌 허용 여부
-                    builtInZoomControls = false // 화면 확대 축소 허용 여부
-                    displayZoomControls = false // 화면 확대/축소 허용
-                    layoutAlgorithm = WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING // 컨텐츠 사이즈 맞추기
-                    cacheMode = WebSettings.LOAD_NO_CACHE // 브라우저 캐시 허용 여부
-                    domStorageEnabled = true // 로컬저장소 허용 여부
+                    javaScriptEnabled = true
+                    setSupportMultipleWindows(false)
+                    javaScriptCanOpenWindowsAutomatically = false
+                    loadWithOverviewMode = true
+                    useWideViewPort = true
+                    setSupportZoom(false)
+                    builtInZoomControls = false
+                    displayZoomControls = false
+                    layoutAlgorithm = WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING
+                    cacheMode = WebSettings.LOAD_NO_CACHE
+                    domStorageEnabled = true
                     databaseEnabled = true
                     setLayerType(View.LAYER_TYPE_HARDWARE, null)
                     mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
@@ -97,7 +97,7 @@ class PopupFragment : BaseFragment<FragmentPopupBinding, PopupViewModel>() {
 
     inner class WebViewClient : android.webkit.WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-            if (!isAdded || activity == null) return false // Fragment 연결 상태 확인
+            if (!isAdded || activity == null) return false
 
             val intent = parse(url)
             return if (isIntent(url)) {
@@ -113,7 +113,7 @@ class PopupFragment : BaseFragment<FragmentPopupBinding, PopupViewModel>() {
 
         @TargetApi(Build.VERSION_CODES.N)
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-            if (!isAdded || activity == null) return false // Fragment 연결 상태 확인
+            if (!isAdded || activity == null) return false
 
             val url = request.url.toString()
             val intent = parse(url)
@@ -179,7 +179,6 @@ class PopupFragment : BaseFragment<FragmentPopupBinding, PopupViewModel>() {
 
     override fun onDestroyView() {
         binding.webView.apply {
-            // WebView 정리
             stopLoading()
             clearHistory()
             clearCache(true)

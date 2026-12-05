@@ -117,10 +117,6 @@ class StoreContributorViewModel @Inject constructor(
         }
     }
 
-    /**
-     * page_view 는 서버 viewLog(store_id 포함)로 보낸다. 화면을 아직 못 받았으면 받은 뒤에 보내고,
-     * 응답에 viewLog 가 없거나 실패하면 store_id 를 붙인 정적 page_view 로 대신한다.
-     */
     private fun sendPendingPageView() {
         if (!isPageViewPending) return
         val currentState = stateStore.value

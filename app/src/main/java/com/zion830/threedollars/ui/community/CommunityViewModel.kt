@@ -56,10 +56,6 @@ class CommunityViewModel @Inject constructor(private val communityRepository: Co
     private val _advertisements: MutableSharedFlow<List<AdvertisementModelV2>> = MutableSharedFlow()
     val advertisements: SharedFlow<List<AdvertisementModelV2>> get() = _advertisements
 
-    /**
-     * 투표 카드 서버 광고를 조회한 뒤 투표·동네 목록을 불러온다.
-     * 위치를 모르면 위치 없이 조회하고, 실패·빈 응답은 광고 없음으로 보고 AdMob 카드로 대신한다.
-     */
     fun getAdvertisements(deviceLatitude: Double?, deviceLongitude: Double?) {
         viewModelScope.launch(coroutineExceptionHandler) {
             val advertisements = try {
@@ -148,7 +144,6 @@ class CommunityViewModel @Inject constructor(private val communityRepository: Co
         }
     }
 
-    // GA Events - Community
     fun sendClickPoll(pollId: String) {
         LogManager.sendEvent(
             ClickEvent(

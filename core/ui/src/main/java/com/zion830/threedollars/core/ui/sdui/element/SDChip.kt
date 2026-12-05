@@ -14,10 +14,6 @@ import com.threedollar.common.sdui.model.element.SDImageAlignment
 
 private const val DEFAULT_CONTENT_SPACING = 2f
 
-/**
- * 이미지 + 텍스트 + 보조 텍스트 한 줄. 이미지 위치(`imageAlignment`)와 간격(`contentSpacing`)은 서버 값을 따른다.
- * 배경이 필요한 곳은 호출부가 [modifier]로 입힌다.
- */
 @Composable
 fun SDChip(
     model: SDChipModel,

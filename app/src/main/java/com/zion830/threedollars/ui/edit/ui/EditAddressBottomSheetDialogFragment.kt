@@ -90,10 +90,6 @@ class EditAddressBottomSheetDialogFragment : BaseBottomSheetDialogFragment<Fragm
         }
     }
 
-    /**
-     * TH-919: predictive back 에서는 KEYCODE_BACK 키 리스너가 호출되지 않는다.
-     * 뒤로가기는 두 모드 모두 다이얼로그 cancel 로 오므로 여기서 위치 수정을 취소한다.
-     */
     override fun onCancel(dialog: DialogInterface) {
         editStoreViewModel.processIntent(EditStoreContract.Intent.CancelLocationEdit)
         super.onCancel(dialog)

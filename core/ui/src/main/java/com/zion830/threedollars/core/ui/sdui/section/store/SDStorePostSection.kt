@@ -77,11 +77,6 @@ object SDStorePostSectionDefaults {
     const val BODY_SHORTENING = " ... "
 }
 
-/**
- * POST 섹션: 사장님 소식 카드 목록. 본문은 6줄로 접고 ` ... 더보기` 를 탭하면 펼친다(펼침 상태는 카드별로 기억한다).
- *
- * @param onImageClick 사진을 탭하면 그 카드의 사진 목록과 탭한 위치를 넘긴다.
- */
 @Composable
 fun SDStorePostSection(
     model: SDStorePostSectionModel,
@@ -211,10 +206,6 @@ private fun PostImages(
     }
 }
 
-/**
- * 본문. 접힌 상태에서 6줄을 넘으면 6번째 줄 끝을 ` ... 더보기` 로 바꾸고, 그 본문을 탭하면 펼친다.
- * 넘치지 않으면 탭은 카드로 전달된다.
- */
 @Composable
 private fun PostBody(
     body: SDTextModel,
@@ -255,9 +246,6 @@ private fun PostBody(
     }
 }
 
-/**
- * [maxLines] 안에 들어가면 null, 넘치면 마지막 줄을 잘라 [suffix] 를 붙인 문자열을 돌려준다.
- */
 private fun collapseText(
     fullText: AnnotatedString,
     suffix: AnnotatedString,

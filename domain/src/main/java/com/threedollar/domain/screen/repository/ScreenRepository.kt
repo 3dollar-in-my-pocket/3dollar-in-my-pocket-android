@@ -42,7 +42,6 @@ interface ScreenRepository {
         deviceLongitude: Double? = null,
     ): Flow<BaseResponse<SDHomeCurationSectionModel>>
 
-    /** 홈 동네 소식 섹션. 서버가 지도 좌표 없이는 400 을 주므로 좌표는 필수다. 첫 페이지는 [cursor] 를 생략한다. */
     fun getHomeNewsSection(
         newsTabId: String,
         mapLatitude: Double,
@@ -64,6 +63,5 @@ interface ScreenRepository {
         deviceLongitude: Double? = null,
     ): Flow<BaseResponse<SDHomeCurationCardsModel>>
 
-    /** 하단 탭 목록. 응답 순서 그대로이며, 화면 매핑·제외 규칙은 앱이 적용한다. */
     fun getBottomNavigation(): Flow<BaseResponse<List<BottomNavigationTabModel>>>
 }

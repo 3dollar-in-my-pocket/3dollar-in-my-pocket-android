@@ -15,9 +15,6 @@ import com.zion830.threedollars.core.ui.component.compose.components.noRippleCli
 
 fun SDSurfaceStyleModel?.backgroundColorOr(default: Color): Color = this?.backgroundColor.toColor(fallback = default)
 
-/**
- * 서버 스타일의 배경색·테두리를 [shape]에 맞춰 입힌다. 스타일이 없으면 [defaultBackground]를 쓴다.
- */
 fun Modifier.sdSurface(
     style: SDSurfaceStyleModel?,
     shape: Shape = RectangleShape,
@@ -36,9 +33,6 @@ fun Modifier.sdSurface(
         .then(bordered)
 }
 
-/**
- * 링크·커스텀 액션이 있을 때만 탭을 받는다.
- */
 fun Modifier.sdClickable(
     event: SDActionEvent?,
     onAction: (SDActionEvent) -> Unit

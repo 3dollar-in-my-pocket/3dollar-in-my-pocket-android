@@ -18,13 +18,6 @@ import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
 import com.zion830.threedollars.BuildConfig
 import com.threedollar.common.R as CommonR
 
-/**
- * 가게 AD_MOB 섹션 배너. 가게 상세와 홈 미리보기 시트가 함께 쓴다.
- * 슬롯 높이는 서버가 내려준 카드 높이를 따르고, 로드에 실패하면 여백까지 접어 빈 자리를 남기지 않는다.
- * 실패 상태는 카드별로 둔다. 같은 자리에 다른 가게 카드가 오면 다시 요청해야 하기 때문이다.
- *
- * @param adVisibility AdView 의 visibility. 미리 요청만 하고 노출은 막아야 하면 [View.INVISIBLE] 로 둔다 (TH-1465).
- */
 @Composable
 fun StoreAdMobBanner(
     card: SDStoreAdmobSectionModel.Card,

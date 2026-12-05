@@ -49,7 +49,6 @@ class MarkerClickViewModel @Inject constructor(private val userDataSource: UserD
         }
     }
 
-    // GA Events - Marker Popup
     fun sendClickBottomButton(advertisementId: String) {
         LogManager.sendEvent(
             ClickEvent(

@@ -183,7 +183,6 @@ fun WebViewScreen(
             AndroidView(
                 factory = { context ->
                     FrameLayout(context).apply {
-                        // A native parent preserves WebView's scrolling/compositing hierarchy.
                         addView(
                             WebView(context).apply {
                                 settings.apply {

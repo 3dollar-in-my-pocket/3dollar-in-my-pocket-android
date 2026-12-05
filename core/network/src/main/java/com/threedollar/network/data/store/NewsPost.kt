@@ -28,7 +28,6 @@ data class NewsPost(
     val updatedAt: String
 )
 
-/** 가게 소식 목록(`news-posts`)에서만 내려오는 작성 가게 정보. */
 data class NewsPostStore(
     @SerializedName("storeId")
     val storeId: String? = null,
@@ -41,7 +40,6 @@ data class NewsPostStore(
 )
 
 data class Section(
-    /** 알 수 없는 타입이면 Gson 이 null 을 넣는다. */
     @SerializedName("sectionType")
     val sectionType: SectionType?,
 

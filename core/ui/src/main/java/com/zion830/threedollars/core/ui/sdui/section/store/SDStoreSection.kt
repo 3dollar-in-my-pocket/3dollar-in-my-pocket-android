@@ -32,9 +32,6 @@ import com.zion830.threedollars.core.ui.sdui.component.SDSectionDefaults
 import com.zion830.threedollars.core.ui.sdui.foundation.sdSurface
 import com.zion830.threedollars.core.ui.sdui.section.SDRelatedStoresSection
 
-/**
- * 앱 모듈에만 있는 SDK(지도·광고)를 쓰는 섹션의 내용물.
- */
 @Immutable
 data class SDStoreSectionSlots(
     val mapContent: @Composable (latitude: Double, longitude: Double, modifier: Modifier) -> Unit = { _, _, _ -> },
@@ -42,12 +39,6 @@ data class SDStoreSectionSlots(
     val canLoadThreadPost: () -> Boolean = { true },
 )
 
-/**
- * 가게 상세 섹션 하나를 타입에 맞는 컴포저블로 그린다. 모르는 타입은 그리지 않는다.
- *
- * @param selectedTabIndex TAB 섹션의 선택 탭(스크롤 위치로 정해진다)
- * @param previewActionBarsModifier PREVIEW 섹션 액션 버튼 줄에 붙일 Modifier(하단 칩 바 노출 판단용)
- */
 @Composable
 fun SDStoreSection(
     section: SDSectionModel,

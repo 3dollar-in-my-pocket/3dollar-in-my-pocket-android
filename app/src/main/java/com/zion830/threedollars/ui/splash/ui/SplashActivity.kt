@@ -108,7 +108,6 @@ class SplashActivity :
         }
     }
 
-    // 푸시 토큰 등록은 인증이 필요한 API라 비로그인 상태에서 호출하면 401이 내려온다. 토큰은 로그인 성공 시점에 등록된다.
     private fun initPushToken() {
         if (LegacySharedPrefUtils.getAccessToken().isNullOrBlank()) return
 
@@ -126,7 +125,6 @@ class SplashActivity :
             val locationResult = fusedLocationProviderClient.lastLocation
             locationResult.addOnSuccessListener {
                 if (it != null) {
-                    // 홈 진입 시 위치 획득에 실패해도 재사용할 수 있도록 저장해둔다.
                     sharedPrefUtils.saveUserLastLocation(latitude = it.latitude, longitude = it.longitude)
                     viewModel.getStoreMarkerAdvertisements(
                         latLng = LatLng(it.latitude, it.longitude)
@@ -159,7 +157,6 @@ class SplashActivity :
                 launch {
                     viewModel.accessCheckModel.collect { accessCheckModel ->
                         accessCheckModel?.let {
-                            // 로그인 화면을 거쳐 메인에 갈 때도 같은 탭 응답을 쓰도록 두 경로 모두 기다린다.
                             viewModel.awaitBottomNavigation()
                             if (accessCheckModel.ok) {
                                 tryLogin()
@@ -172,7 +169,6 @@ class SplashActivity :
                                                 showToast(it)
                                             }
                                         }
-                                        // TH-1070·TH-1602: 푸시·카카오 공유 링크를 로그인 뒤까지 넘긴다
                                         startActivity(LoginActivity.getIntent(this@SplashActivity, pendingLink = pendingLinkForLogin()))
                                         finish()
                                     }
@@ -196,7 +192,6 @@ class SplashActivity :
     private fun tryLogin() {
         val deepLink = intent.getStringExtra(PUSH_LINK).orEmpty()
         when {
-            // 카카오 공유 링크. iOS·현재 공유는 storeType 없이 storeId 만 보내므로 storeId extra 유무로 판단한다(TH-1602).
             intent.hasExtra(STORE_ID) -> {
                 val storeId = intent.getStringExtra(STORE_ID)
                 if (storeId.isNullOrBlank()) {
@@ -248,8 +243,6 @@ class SplashActivity :
             Intent(context, SplashActivity::class.java).apply {
                 deepLink?.let {
                     val deepLinkStoreId = it.getQueryParameter(STORE_ID) ?: run {
-                        // 딥링크 name 파라미터 없음 오류 로그남기기
-                        // DeepLink does'nt have name query parameter
                         ""
                     }
                     putExtra(STORE_ID, deepLinkStoreId)

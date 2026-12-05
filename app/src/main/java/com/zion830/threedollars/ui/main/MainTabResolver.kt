@@ -3,18 +3,8 @@ package com.zion830.threedollars.ui.main
 import com.threedollar.common.serverdriven.model.BottomNavigationTabModel
 import com.threedollar.common.serverdriven.model.SDLinkModel
 
-/**
- * 서버 하단 탭 응답을 메인 탭 목록으로 바꾼다(TH-1650).
- *
- * - `APP_DEFINED`: 앱이 id 로 기존 화면에 매핑, 앱에 없는 id 는 제외
- * - `DYNAMIC`: link WEB → 웹뷰 탭, APP_SCHEME → 딥링크 탭
- * - type 없음(구 응답): 아는 id 면 기존 화면, 아니면 WEB 링크만 웹뷰 탭
- * - 모르는 type 제외, 같은 화면·같은 id(대소문자 무시)는 첫 번째만, 최대 [MAX_TAB_COUNT]개
- * - 응답이 없거나 홈 탭이 없으면 [MainTab.defaults]
- */
 object MainTabResolver {
 
-    /** BottomNavigationView 는 6개부터 예외를 던진다. */
     const val MAX_TAB_COUNT = 5
 
     private const val TYPE_APP_DEFINED = "APP_DEFINED"
@@ -43,7 +33,6 @@ object MainTabResolver {
         return if (resolved.any { it.destination == MainTabDestination.Home }) resolved else MainTab.defaults
     }
 
-    /** 첫 탭을 기본 선택하되, 첫 탭이 제보·딥링크 탭이면 홈을 고른다. */
     fun initialTab(tabs: List<MainTab>): MainTab {
         val first = tabs.firstOrNull() ?: return MainTab.defaults.first()
         return when (first.destination) {

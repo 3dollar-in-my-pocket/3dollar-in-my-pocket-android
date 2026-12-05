@@ -30,6 +30,7 @@
 - Release APK: `./gradlew assembleRelease`
 - 단위 테스트: `./gradlew testDebugUnitTest` (CI 기준. `./gradlew test`는 전체 variant)
 - 모듈 의존 방향 검사: `scripts/check-module-deps.sh`
+- 정적 분석(CI `lint.yml`과 같은 범위): `./gradlew detekt ktlintCheck`. 포맷 자동 수정: `./gradlew ktlintFormat`. 규칙·baseline 위치는 `config/detekt/`, `config/ktlint/`, `detekt-rules/README.md`
 - 테스트 결과 요약(Job Summary 형식): `scripts/test-summary.sh`
 - PR 실패·다시 통과 코멘트 본문(CI 전용): `scripts/test-failure-comment.py`
 - 기기/에뮬레이터 테스트: `./gradlew connectedAndroidTest`
@@ -82,6 +83,10 @@
 - 공통 문자열은 `core:common`, 공통 UI는 `core:ui`, 디자인 리소스는 `core:designsystem` 우선 원칙을 따른다.
 - 새 리소스를 만들기 전에 기존 리소스와 `docs/context/resource-rules-current.md`를 확인한다.
 - 프로젝트 기존 유틸리티와 패턴을 새 추상화보다 우선한다.
+
+## Coding Style
+
+- 주석 금지는 detekt `NoComment`(R11)가 CI에서 막는다. 걸리면 주석 대신 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
 
 ## Build Config
 

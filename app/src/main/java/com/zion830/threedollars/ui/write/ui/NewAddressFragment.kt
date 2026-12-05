@@ -124,7 +124,6 @@ class NewAddressFragment : Fragment() {
                     onBossDownloadClick = {
                         BossDownloadDialog.newInstance()
                             .setOnConfirmListener {
-                                // TH-841: 노션 URL에 Play 스토어 패키지를 지정하면 스토어가 처리하지 못해 실행이 실패(-91)했다
                                 try {
                                     startActivity(
                                         Intent(Intent.ACTION_VIEW, Uri.parse(getString(CommonR.string.boss_app_intro_url)))
@@ -328,7 +327,6 @@ fun NaverMapSection(
     }
 
     Box(modifier = modifier) {
-        // Naver Map (Compose Native)
         NaverMap(
             modifier = Modifier.fillMaxSize(),
             locationSource = rememberFusedLocationSource(),
@@ -342,7 +340,6 @@ fun NaverMapSection(
             ),
         )
 
-        // 중앙 고정 핀 마커 (오버레이)
         Icon(
             painter = painterResource(DesignSystemR.drawable.ic_mappin_focused_on),
             contentDescription = stringResource(CommonR.string.cd_location_pin),

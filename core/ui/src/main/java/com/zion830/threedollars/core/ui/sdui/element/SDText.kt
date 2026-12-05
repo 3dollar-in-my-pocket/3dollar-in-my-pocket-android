@@ -26,10 +26,6 @@ import com.threedollar.common.compose.utils.toColor
 import com.threedollar.common.sdui.model.element.SDTextModel
 import com.threedollar.common.sdui.text.SDHtmlText
 
-/**
- * 서버 텍스트를 그린다. `isHtml` 이면 span 의 font-size·font-weight·color 를 구간별로 적용하고,
- * span 에 값이 없는 구간은 파라미터로 받은 기본값을 쓴다. 서버 px 은 dp 로 취급해 글자 크기 설정의 영향을 받지 않는다.
- */
 @Composable
 fun SDText(
     model: SDTextModel,

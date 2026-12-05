@@ -71,7 +71,6 @@ fun VisitHistoryModel.toMyPageShops(): List<MyPageShop> {
     }
 }
 
-/** 쿠폰을 낸 가게를 마이페이지 가게 정보 뷰로 그리기 위한 변환. */
 fun IssuedCouponModel.toMyPageShop(): MyPageShop = MyPageShop(
     title = storeName,
     imageUrl = storeCategoryImageUrl.orEmpty(),
@@ -82,27 +81,14 @@ fun IssuedCouponModel.toMyPageShop(): MyPageShop = MyPageShop(
 )
 
 fun formatDateString(originalDateString: String): String {
-    // 여러 날짜 포맷 지원
-    val possibleFormats = listOf(
+    val supportedInputFormats = listOf(
         SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault()),
         SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
     )
-
     val targetFormat = SimpleDateFormat("MM월 dd일 HH:mm:ss", Locale.KOREAN)
 
-    // 각 포맷으로 파싱 시도
-    for (format in possibleFormats) {
-        try {
-            val date = format.parse(originalDateString)
-            date?.let {
-                return targetFormat.format(it)
-            }
-        } catch (e: Exception) {
-            // 다음 포맷으로 시도
-            continue
-        }
+    val parsedDate = supportedInputFormats.firstNotNullOfOrNull { format ->
+        runCatching { format.parse(originalDateString) }.getOrNull()
     }
-
-    // 모든 포맷 실패 시 원본 문자열 반환
-    return originalDateString
+    return parsedDate?.let(targetFormat::format) ?: originalDateString
 }

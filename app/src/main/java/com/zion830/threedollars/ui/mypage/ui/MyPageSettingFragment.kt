@@ -137,12 +137,11 @@ class MyPageSettingFragment :
             showDeleteAccountDialog()
         }
         binding.constraintAd.setOnClickListener {
-            val webpage: Uri = Uri.parse("https://massive-iguana-121.notion.site/3-ff344e306d0c4417973daee8792cfe4d") // 여기에 원하는 URL 입력
+            val webpage: Uri = Uri.parse("https://massive-iguana-121.notion.site/3-ff344e306d0c4417973daee8792cfe4d")
             val intent = Intent(Intent.ACTION_VIEW, webpage)
             startActivity(intent)
         }
         binding.constraintBoss.setOnClickListener {
-            // TH-841: 제보 화면과 같은 사장님앱 소개 노션 페이지로 보낸다
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(CommonR.string.boss_app_intro_url))))
             } catch (_: ActivityNotFoundException) {

@@ -63,16 +63,12 @@ class SDStoreThreadPostParsingTest {
         SDStoreScreenModel::class.java
     )
 
-    // TH-1449 TC2
     @Test
     fun `TH1449_TC2_THREADS_POST응답을_파싱하면_섹션필드와_카드가_파싱된다`() {
-        // Given
         val json = threadPostSectionJson
 
-        // When
         val section = parse(json).sections.orEmpty().single() as SDStoreThreadPostSectionModel
 
-        // Then
         assertEquals(SDSectionType.THREADS_POST, section.type)
         assertEquals("THREADS_POST", section.sectionId)
         assertEquals("#FFFFFF", section.style?.backgroundColor)
@@ -83,30 +79,22 @@ class SDStoreThreadPostParsingTest {
         assertNull(section.embeds)
     }
 
-    // TH-1449 TC12
     @Test
     fun `TH1449_TC12_알수없는_섹션타입이_섞이면_해당섹션만_UNKNOWN이되고_나머지는_파싱된다`() {
-        // Given
         val unknownJson = """{ "type": "SOMETHING_NEW", "sectionId": "NEW" }"""
 
-        // When
         val sections = parse(unknownJson, threadPostSectionJson).sections.orEmpty()
 
-        // Then
         assertTrue(sections[0] is SDUnknownSectionModel)
         assertTrue(sections[1] is SDStoreThreadPostSectionModel)
     }
 
-    // TH-1512 TC1
     @Test
     fun `TH1512_TC1_카드의_platform이_THREADS와_INSTAGRAM이면_각_플랫폼으로_파싱된다`() {
-        // Given
         val json = snsPostSectionJson
 
-        // When
         val section = parse(json).sections.orEmpty().single() as SDStoreThreadPostSectionModel
 
-        // Then
         assertEquals(
             listOf(SDSnsPostPlatform.THREADS, SDSnsPostPlatform.INSTAGRAM),
             section.supportedCards.map { it.snsPlatform }
@@ -115,16 +103,12 @@ class SDStoreThreadPostParsingTest {
         assertEquals("INSTAGRAM", section.supportedCards[1].clickLog?.extraParameters?.get("sns_platform"))
     }
 
-    // TH-1512 TC2
     @Test
     fun `TH1512_TC2_알수없는_platform값이면_해당카드만_빠지고_섹션은_파싱된다`() {
-        // Given
         val json = snsPostSectionJson
 
-        // When
         val section = parse(json).sections.orEmpty().single() as SDStoreThreadPostSectionModel
 
-        // Then
         assertEquals(3, section.cards?.size)
         assertNull(section.cards?.get(2)?.snsPlatform)
         assertEquals(
@@ -133,16 +117,12 @@ class SDStoreThreadPostParsingTest {
         )
     }
 
-    // TH-1512 TC3
     @Test
     fun `TH1512_TC3_platform필드가_없는_카드는_쓰레드로_본다`() {
-        // Given
         val json = threadPostSectionJson
 
-        // When
         val section = parse(json).sections.orEmpty().single() as SDStoreThreadPostSectionModel
 
-        // Then
         assertEquals(SDSnsPostPlatform.THREADS, section.cards?.single()?.snsPlatform)
         assertEquals(listOf("https://www.threads.com/@gyeol_jeong84/post/DOaaa"), section.threadsPermalinks)
     }

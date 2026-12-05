@@ -53,7 +53,6 @@ class SplashViewModel @Inject constructor(
             .orEmpty()
     }
 
-    /** 하단 탭 목록. 앱 상태·유저 조회와 병렬로 시작해 메인 진입 전까지 받아 둔다(TH-1650). */
     private val bottomNavigationJob: Job = viewModelScope.launch(coroutineExceptionHandler) {
         mainTabStore.load()
     }
@@ -136,7 +135,6 @@ class SplashViewModel @Inject constructor(
         }
     }
 
-    /** 하단 탭 응답을 최대 [MainTabStore.SPLASH_WAIT_MILLIS]만 기다린다. 늦으면 메인은 기본 탭으로 뜬다. */
     suspend fun awaitBottomNavigation() {
         bottomNavigationJob.joinWithin(MainTabStore.SPLASH_WAIT_MILLIS)
     }

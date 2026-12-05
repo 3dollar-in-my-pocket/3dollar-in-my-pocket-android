@@ -65,45 +65,33 @@ class HomeListMarkerChipResolverTest {
         assertEquals("", markerChip.text.text)
     }
 
-    // TH-1533 TC5
     @Test
     fun `TH1533_TC5_서버alpha가_0이면_하한없이_마커alpha도_0이다`() {
-        // Given
         val card = card(focused = imageChip(alpha = 0.0), unfocused = imageChip(alpha = 0.0))
 
-        // When
         val alpha = card.markerChipForSelection(isSelected = false).markerAlpha()
 
-        // Then
         assertEquals(0f, alpha, ALPHA_DELTA)
     }
 
-    // TH-1533 TC6
     @Test
     fun `TH1533_TC6_선택하면_focused_alpha_해제하면_unfocused_alpha를_쓴다`() {
-        // Given
         val card = card(focused = imageChip(alpha = 1.0), unfocused = imageChip(alpha = 0.4))
 
-        // When
         val selectedAlpha = card.markerChipForSelection(isSelected = true).markerAlpha()
         val unselectedAlpha = card.markerChipForSelection(isSelected = false).markerAlpha()
 
-        // Then
         assertEquals(1f, selectedAlpha, ALPHA_DELTA)
         assertEquals(0.4f, unselectedAlpha, ALPHA_DELTA)
     }
 
-    // TH-1533 TC7
     @Test
     fun `TH1533_TC7_alpha가없거나_이미지가없는_마커는_불투명하다`() {
-        // Given
         val withoutAlpha = imageChip(alpha = null)
         val withoutImage = chip("영업중")
 
-        // When
         val alphas = listOf(withoutAlpha.markerAlpha(), withoutImage.markerAlpha(), null.markerAlpha())
 
-        // Then
         alphas.forEach { assertEquals(1f, it, ALPHA_DELTA) }
     }
 

@@ -19,9 +19,6 @@ fun dpToSp(dp: Int): TextUnit {
     return (dpValue.value / density.fontScale).sp
 }
 
-/**
- * TODO - Need to apply app themes
- */
 @Composable
 fun AppTheme(
     content: @Composable () -> Unit

@@ -7,7 +7,6 @@ import com.threedollar.domain.store.model.IssuedCouponPageModel
 import com.threedollar.domain.store.model.IssuedCouponStatus
 import com.threedollar.common.R as CommonR
 
-/** 내 쿠폰함 탭. 탭마다 조회하는 쿠폰 상태가 다르다. */
 enum class CouponTab(
     val statuses: List<IssuedCouponStatus>,
     @StringRes val titleRes: Int,
@@ -26,7 +25,6 @@ data class CouponTabState(
     val canLoadMore: Boolean
         get() = hasLoaded && nextCursor != null && !isLoading
 
-    /** 첫 조회가 끝났고 쿠폰이 0장이면 빈 뷰를 보여준다. */
     val isEmpty: Boolean
         get() = hasLoaded && coupons.isEmpty()
 
@@ -50,7 +48,6 @@ data class MyCouponsUiState(
     fun updateTab(tab: CouponTab, transform: (CouponTabState) -> CouponTabState): MyCouponsUiState =
         copy(tabs = tabs + (tab to transform(tab(tab))))
 
-    /** 쿠폰을 쓰면 두 탭 모두 첫 페이지부터 다시 불러와야 하므로 비운다. */
     fun resetTabs(): MyCouponsUiState = copy(tabs = CouponTab.entries.associateWith { CouponTabState() })
 }
 

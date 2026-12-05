@@ -71,14 +71,12 @@ CI 커버리지 표    스크린샷·영상 증거    작성자 체크
 ```kotlin
 class HomeSheetLayoutTest {
 
-    // TH-1340 TC1
     @Test
     fun `TH1340_TC1_접힌시트면_peek높이가_293dp다`() {
-        // Given
         val layout = HomeSheetLayout
-        // When
+
         val peek = layout.COLLAPSED_PEEK_HEIGHT_DP
-        // Then
+
         assertEquals(293f, peek, 0f)
     }
 }
@@ -91,7 +89,7 @@ class HomeSheetLayoutTest {
   - 테크스펙이 없는 티켓(버그·태스크)은 티켓 안에서 1부터 순서대로 붙인다. 이때 번호의 원본은 PR 본문이다.
 - TC와 무관한 회귀 테스트는 `` `회귀_…` `` 접두.
 - **기존 테스트(영문 백틱 설명형)는 그대로 둔다.** 새로 쓰는 TC 도출 테스트만 이 규칙을 따른다.
-- `// TH-1234 TC1` 주석으로 묶고, Given / When / Then 주석 3개를 반드시 쓴다.
+- Given / When / Then 은 빈 줄로 단계를 나눠 드러낸다(주석은 detekt `NoComment` 가 막는다). 티켓·TC는 메서드명이 이미 담고 있고, 준비가 길면 `given…()` 같은 이름 있는 헬퍼로 뺀다.
 
 ### 실행
 

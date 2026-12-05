@@ -9,6 +9,6 @@ data class PollChoiceApiRequest(
 ) {
     data class Option(
         @SerializedName("optionId")
-        val optionId: String // string
+        val optionId: String
     )
 }

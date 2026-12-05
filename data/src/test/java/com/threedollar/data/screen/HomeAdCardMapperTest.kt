@@ -23,16 +23,12 @@ class HomeAdCardMapperTest {
         type,
     )
 
-    // TH-1529 TC1
     @Test
     fun `TH1529_TC1_홈리스트_AD_CARD를_필드와_서버순서대로_파싱한다`() {
-        // Given
         val response = load("HomeListSectionWithAdCard.json", HomeListSectionResponse::class.java)
 
-        // When
         val cards = response.asModel().cards
 
-        // Then
         assertEquals(
             listOf("S:12806244", "S:12804906", "AD:109", "ADMOB:7e0f5a99-a746-4dbd-88ff-45a334811ad3"),
             cards.map { it.serverId },
@@ -55,18 +51,14 @@ class HomeAdCardMapperTest {
         assertTrue(cards[3] is SDHomeSectionItemModel.AdMob)
     }
 
-    // TH-1529 TC2
     @Test
     fun `TH1529_TC2_큐레이션_캐러셀과_더보기의_AD_CARD가_서버순서_위치에_남는다`() {
-        // Given
         val section = load("HomeCurationSectionWithAdCard.json", HomeCurationSectionResponse::class.java)
         val more = load("HomeCurationCardsWithAdCard.json", HomeCurationCardsResponse::class.java)
 
-        // When
         val carousel = section.asCurationModel().items.first().carousel
         val moreCards = more.asCurationCardsModel().cards
 
-        // Then
         listOf(carousel.cards, moreCards).forEach { cards ->
             assertEquals(4, cards.size)
             assertTrue(cards[0] is ImagePreviewCardModel)
@@ -83,18 +75,14 @@ class HomeAdCardMapperTest {
         assertTrue(section.asCurationModel().items[1] is SDHomeSectionItemModel.AdMob)
     }
 
-    // TH-1529 TC7
     @Test
     fun `TH1529_TC7_선택필드가_없는_광고카드도_파싱되고_없는요소만_null이다`() {
-        // Given
         val list = load("HomeListSectionWithAdCardVariants.json", HomeListSectionResponse::class.java)
         val curation = load("HomeCurationCardsWithAdCardVariants.json", HomeCurationCardsResponse::class.java)
 
-        // When
         val listAd = list.asModel().cards.filterIsInstance<SDHomeSectionItemModel.AdCard>().single().card
         val curationAd = curation.asCurationCardsModel().cards.filterIsInstance<SDAdCardModel>().single()
 
-        // Then
         listOf(listAd, curationAd).forEach { ad ->
             assertNull(ad.title)
             assertNull(ad.subTitle)
@@ -107,18 +95,14 @@ class HomeAdCardMapperTest {
         }
     }
 
-    // TH-1529 TC13
     @Test
     fun `TH1529_TC13_알수없는_카드타입은_무시하고_광고카드와_나머지는_남는다`() {
-        // Given
         val list = load("HomeListSectionWithAdCardVariants.json", HomeListSectionResponse::class.java)
         val curation = load("HomeCurationCardsWithAdCardVariants.json", HomeCurationCardsResponse::class.java)
 
-        // When
         val listCards = list.asModel().cards
         val curationCards = curation.asCurationCardsModel().cards
 
-        // Then
         assertEquals(
             listOf("S:12806244", "S:12804906", "AD:109", "ADMOB:7e0f5a99-a746-4dbd-88ff-45a334811ad3"),
             listCards.map { it.serverId },

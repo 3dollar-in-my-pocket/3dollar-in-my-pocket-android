@@ -16,10 +16,6 @@ import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 import com.threedollar.common.sdui.model.section.home.SDHomeTabAppearanceModel
 
-/**
- * Figma 11349:46867의 표시 예시를 공통 SDUI 모델로 옮긴 Preview 입력이다. 실서버 응답이나 테스트 fixture가 아니다.
- * debug 디자인 화면에서는 기존 Figma 원본 로컬 asset으로 이미지만 대체한다.
- */
 object HomeCurationPreviewFixtures {
     private const val WHITE = "#FFFFFF"
     private const val GRAY50 = "#969696"

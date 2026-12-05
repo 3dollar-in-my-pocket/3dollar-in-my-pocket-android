@@ -26,9 +26,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zion830.threedollars.core.designsystem.R
 
-/**
- * 피그마 SelectRow. 신고·삭제 사유처럼 목록에서 하나를 고르는 행.
- */
 @Composable
 fun AppSelectRow(
     text: String,

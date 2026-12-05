@@ -21,53 +21,39 @@ class HomeListCardStoreInfoMapperTest {
     private fun HomeListSectionResponse.basicCard(cardId: String): HomeListCardModel.BasicCard =
         asModel().cards.basicCards().first { it.cardId == cardId }
 
-    // TH-1589 TC1
     @Test
     fun `TH1589_TC1_찜하지않은_가게카드면_storeInfo가_있고_isSubscriber는_false다`() {
-        // Given
         val response = load("HomeListSectionWithAdditionalInfos.json")
 
-        // When
         val storeInfo = response.basicCard("S:120027").storeInfo
 
-        // Then
         assertEquals("120027", storeInfo?.storeId)
         assertEquals("USER_STORE", storeInfo?.storeType)
         assertFalse(requireNotNull(storeInfo).isSubscriber)
     }
 
-    // TH-1589 TC2
     @Test
     fun `TH1589_TC2_isSubscriber가_true인_가게카드면_찜상태로_매핑된다`() {
-        // Given
         val response = load("HomeListSectionWithAdditionalInfosVariants.json")
 
-        // When
         val storeInfo = response.basicCard("S:120027").storeInfo
 
-        // Then
         assertTrue(requireNotNull(storeInfo).isSubscriber)
     }
 
-    // TH-1589 TC11
     @Test
     fun `TH1589_TC11_additionalInfos가_EMPTY거나_없으면_storeInfo는_null이다`() {
-        // Given
         val response = load("HomeListSectionWithAdditionalInfosVariants.json")
 
-        // When
         val emptyType = response.basicCard("S:120009").storeInfo
         val missing = response.basicCard("S:525128").storeInfo
 
-        // Then
         assertNull(emptyType)
         assertNull(missing)
     }
 
-    // TH-1589 TC11
     @Test
     fun `TH1589_TC11_storeId가_비어있으면_storeInfo는_null이다`() {
-        // Given
         val response = gson.fromJson(
             """
             {
@@ -90,22 +76,17 @@ class HomeListCardStoreInfoMapperTest {
             HomeListSectionResponse::class.java,
         )
 
-        // When
         val storeInfo = response.basicCard("S:1").storeInfo
 
-        // Then
         assertNull(storeInfo)
     }
 
     @Test
     fun `회귀_알수없는_storeType이어도_크래시없이_원문값으로_매핑된다`() {
-        // Given
         val response = load("HomeListSectionWithAdditionalInfosVariants.json")
 
-        // When
         val storeInfo = response.basicCard("S:12806245").storeInfo
 
-        // Then
         assertEquals("12806245", storeInfo?.storeId)
         assertEquals("UNKNOWN_STORE", storeInfo?.storeType)
     }

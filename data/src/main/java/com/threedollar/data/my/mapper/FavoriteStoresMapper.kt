@@ -23,14 +23,14 @@ object FavoriteStoresMapper {
                             imageUrl = category.imageUrl
                         )
                     },
-                    rating = 0.0, // Not available in API response
-                    reviewsCount = 0, // Not available in API response
+                    rating = 0.0,
+                    reviewsCount = 0,
                     isDeleted = favorite.isDeleted,
                     address = AddressModel(
-                        fullAddress = "", // Not available in API response
-                        district = "" // Not available in API response
+                        fullAddress = "",
+                        district = ""
                     ),
-                    distance = 0 // Not available in API response
+                    distance = 0
                 )
             },
             cursor = CursorModel(

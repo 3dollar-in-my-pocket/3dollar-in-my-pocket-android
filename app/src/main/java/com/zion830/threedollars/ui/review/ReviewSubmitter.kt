@@ -9,10 +9,6 @@ sealed interface ReviewSubmitResult {
 
 data class PhotoPixelSize(val width: Int, val height: Int)
 
-/**
- * 고른 사진만 먼저 올리고, 화면에 붙은 순서대로 기존 사진과 합쳐 리뷰를 작성(POST)하거나 수정(PUT)한다.
- * 사진 업로드가 실패하면 리뷰는 보내지 않는다.
- */
 class ReviewSubmitter(
     private val uploadPhotos: suspend (uris: List<String>) -> List<UploadFileModel>?,
     private val measurePhoto: suspend (uri: String) -> PhotoPixelSize?,

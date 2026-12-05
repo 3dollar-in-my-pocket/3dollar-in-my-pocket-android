@@ -190,7 +190,6 @@ interface ServerApi {
     @GET("/api/v4/my/store-visits")
     suspend fun getMyVisitsStore(@Query("size") size: Int, @Query("cursor") cursor: String? = null): Response<BaseResponse<MyVisitHistoryResponseV2>>
 
-    // Store
     @GET("/api/v4/stores/around")
     suspend fun getAroundStores(
         @Query("distanceM") distanceM: Double = 100000.0,
@@ -303,11 +302,9 @@ interface ServerApi {
     suspend fun deleteStoreVisit(@Path("visitId") visitId: String): Response<BaseResponse<String>>
 
 
-    // Device
     @PUT("/api/v2/device")
     suspend fun putPushInformation(@Body informationRequest: PushInformationRequest): Response<BaseResponse<String>>
 
-    // advertisement
     @GET("/api/v2/advertisements")
     suspend fun getAdvertisements(
         @Query("position") position: String,
@@ -315,7 +312,6 @@ interface ServerApi {
         @Header("X-Device-Longitude") deviceLongitude: Double?,
     ): Response<BaseResponse<AdvertisementResponse>>
 
-    // favorite
     @PUT("/api/v2/store/{storeId}/favorite")
     suspend fun putFavorite(
         @Path("storeId") storeId: String
@@ -326,7 +322,6 @@ interface ServerApi {
         @Path("storeId") storeId: String
     ): Response<BaseResponse<String>>
 
-    // feedback
     @GET("/api/v1/feedback/{targetType}/target/{targetId}/full")
     suspend fun getFeedbackFull(
         @Path("targetType") targetType: String,

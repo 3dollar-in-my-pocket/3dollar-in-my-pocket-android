@@ -35,7 +35,6 @@ data class SDStoreInfoV2SectionModel(
         TEXT
     }
 
-    /** [DetailRowType.LINK]는 label·value·link, [DetailRowType.TEXT]는 title·body 를 쓴다. */
     data class DetailRow(
         val type: DetailRowType?,
         val label: SDTextModel?,

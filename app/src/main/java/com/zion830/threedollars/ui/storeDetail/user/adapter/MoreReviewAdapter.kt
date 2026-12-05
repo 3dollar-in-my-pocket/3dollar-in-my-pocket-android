@@ -36,7 +36,6 @@ class MoreReviewAdapter(
         holder.bind(item.copy(stickers = stickers), reviewEditOrDeleteClickEvent, likeClick, position)
     }
 
-    /** 좋아요를 바꾼 리뷰만 다시 그린다. */
     fun updateLikeOverrides(overrides: Map<Long, List<StickerModel>>) {
         val changedIds = (overrides.keys + likeOverrides.keys).filter { overrides[it] != likeOverrides[it] }.toSet()
         likeOverrides = overrides

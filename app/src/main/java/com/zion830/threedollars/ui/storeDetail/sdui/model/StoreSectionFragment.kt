@@ -3,11 +3,6 @@ package com.zion830.threedollars.ui.storeDetail.sdui.model
 import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDSectionType
 
-/**
- * `stores/{storeId}#{fragment}` 링크와 fragment → 섹션 위치 해석.
- *
- * 해석 순서: `sectionId` 일치(대소문자 무시) → 별칭(`home`/`preview`, `info`, `image(s)`, `review(s)`) → 타입명.
- */
 object StoreSectionFragment {
 
     data class Link(
@@ -17,9 +12,6 @@ object StoreSectionFragment {
 
     private const val STORES_PATH = "stores"
 
-    /**
-     * `/stores/120145#INFO`, `dollars://stores/120145#review` 같은 링크를 해석한다. 가게 상세 섹션 링크가 아니면 null.
-     */
     fun parseLink(link: String?): Link? {
         if (link.isNullOrBlank()) return null
         val fragment = link.substringAfter('#', missingDelimiterValue = "").takeIf { it.isNotBlank() }

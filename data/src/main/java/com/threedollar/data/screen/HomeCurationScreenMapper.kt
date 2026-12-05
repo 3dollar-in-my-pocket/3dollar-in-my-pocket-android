@@ -54,7 +54,6 @@ fun HomeCurationSectionResponse.asCurationModel(): SDHomeCurationSectionModel = 
     impressionLog = impressionLog?.asSduiLogModel(),
 )
 
-/** 모르는 `type` 이나 식별자가 없는 항목은 그릴 수 없으므로 뺀다. */
 fun HomeNewsSectionResponse.asNewsModel(): SDHomeNewsSectionModel = SDHomeNewsSectionModel(
     header = header?.asSduiModel(),
     items = items.asHomeSectionItems(),
@@ -137,7 +136,6 @@ internal fun HomeSectionItemResponse.asHomeCarouselOrNull(): SDHomeSectionItemMo
     )
 }
 
-/** 섹션 바로 아래 애드몹. 높이는 광고 슬롯 최소 높이 아래로 내려가지 않게 맞춘다. */
 internal fun HomeSectionItemResponse.asHomeAdMobCard(): SDAdMobCardModel = SDAdMobCardModel(
     cardId = cardId.orEmpty(),
     height = SDAdMobSlotHeight.resolve(height),

@@ -115,7 +115,6 @@ object EditStoreContract {
         data object CancelLocationEdit : Intent
         data class SetSelectCategoryList(val list: List<SelectCategoryModel>) : Intent
 
-        /** AI 메뉴 인식 결과를 메뉴 수정 중인 카테고리·메뉴에 합친다 (같은 이름은 수량·가격 갱신, 카테고리 최대 10개). */
         data class ApplyExtractedMenus(val list: List<SelectCategoryModel>, val menuBoardImage: File?) : Intent
         data object MarkMenuExtractionUsed : Intent
 

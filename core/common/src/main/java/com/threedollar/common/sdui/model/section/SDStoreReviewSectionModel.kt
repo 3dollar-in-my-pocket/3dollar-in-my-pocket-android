@@ -29,7 +29,6 @@ data class SDStoreReviewSectionModel(
         val style: SDSurfaceStyleModel?
     )
 
-    /** [header]가 없으면 블라인드 처리된 리뷰다. */
     data class Card(
         val cardId: String?,
         val header: SDHeaderModel?,

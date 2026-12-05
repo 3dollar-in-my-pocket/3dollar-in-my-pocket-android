@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/** 디버그 메뉴 토글·DEV 버튼 위치. 개발 빌드에만 있다. */
 class DebugPreferences(context: Context) {
     private val preferences: SharedPreferences =
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -25,7 +24,6 @@ class DebugPreferences(context: Context) {
         get() = preferences.getBoolean(KEY_GA_LOG_IMPRESSION_TOAST, false)
         set(value) = preferences.edit { putBoolean(KEY_GA_LOG_IMPRESSION_TOAST, value) }
 
-    /** 화면 기준 비율(0~1). 저장한 적 없으면 null. */
     var floatingButtonPosition: Pair<Float, Float>?
         get() {
             val x = preferences.getFloat(KEY_BUTTON_X, -1f)

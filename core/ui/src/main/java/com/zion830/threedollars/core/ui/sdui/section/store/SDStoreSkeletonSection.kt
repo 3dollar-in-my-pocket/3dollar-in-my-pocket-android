@@ -28,9 +28,6 @@ import com.zion830.threedollars.core.ui.sdui.component.SDSectionDefaults
 
 private const val SHIMMER_DURATION_MS = 1200
 
-/**
- * 상세 응답 전 미리보기 헤더 아래에 보여주는 자리 표시(탭 줄·지도·버튼·본문 줄).
- */
 @Composable
 fun SDStoreSkeletonSection(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "store_skeleton")

@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** 앱이 보낸 GA 이벤트 1건. 파라미터는 key 순으로 정렬해 둔다. */
 data class GALogEntry(
     val timeMillis: Long,
     val name: String,
@@ -52,7 +51,6 @@ data class GALogEntry(
     }
 }
 
-/** 로그 직전에 사용자가 탭한 요소. 화면 캡처는 비동기로 채워진다. */
 class DebugTapInfo(
     val timeMillis: Long,
     val elementDescription: String,
@@ -62,7 +60,6 @@ class DebugTapInfo(
     var snapshot: Bitmap? = null
 }
 
-/** [GALogStore.GROUPING_INTERVAL_MILLIS] 안에 연달아 나간 로그 묶음. 첫 로그 직전의 탭을 트리거로 붙인다. */
 class GALogGroup(
     val id: Long,
     val startTimeMillis: Long,
@@ -76,7 +73,6 @@ class GALogGroup(
         _entries.add(entry)
     }
 
-    /** 같은 이벤트·대상을 한 줄로 합친다. 알림 카드에서 impression 을 뺄 수 있다. */
     fun collapsedLines(includesImpression: Boolean): List<Pair<GALogEntry, Int>> {
         val lines = mutableListOf<Pair<GALogEntry, Int>>()
         entries.filter { includesImpression || it.kind != GALogEntry.Kind.IMPRESSION }.forEach { entry ->
@@ -87,10 +83,6 @@ class GALogGroup(
     }
 }
 
-/**
- * 개발 빌드에서 앱이 보낸 GA 로그를 메모리에 쌓는다 (앱 종료 시 사라짐). iOS `GALogStore` 와 같은 규칙.
- * [append]·[recordTap]·[clear]는 메인 스레드에서 부른다. 다른 스레드에서는 [record]를 쓴다.
- */
 class GALogStore(
     private val isRecordingEnabled: () -> Boolean,
     private val clock: () -> Long = System::currentTimeMillis,
@@ -104,7 +96,6 @@ class GALogStore(
     val updatedGroup: SharedFlow<GALogGroup> = _updatedGroup.asSharedFlow()
 
     private val _version = MutableStateFlow(0)
-    /** 목록이 바뀔 때마다(추가·클리어) 올라간다. 뷰어가 다시 그리는 신호. */
     val version: StateFlow<Int> = _version.asStateFlow()
 
     val groups: List<GALogGroup> get() = _groups
@@ -154,7 +145,6 @@ class GALogStore(
         while (entryCount > MAX_ENTRY_COUNT && _groups.size > 1) {
             _groups.removeAt(0)
         }
-        // 화면 캡처는 장당 1MB 남짓이라 최근 묶음만 남긴다.
         _groups.dropLast(MAX_SNAPSHOT_GROUP_COUNT).forEach { it.tap?.snapshot = null }
     }
 

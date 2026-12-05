@@ -17,68 +17,68 @@ data class GetPopularStoresResponse(
         @SerializedName("categories")
         val categories: List<Category>? = null,
         @SerializedName("createdAt")
-        val createdAt: String? = null, // 2023-10-22T13:32:51
+        val createdAt: String? = null,
         @SerializedName("isDeleted")
-        val isDeleted: Boolean? = null, // true
+        val isDeleted: Boolean? = null,
         @SerializedName("isOwner")
-        val isOwner: Boolean? = null, // true
+        val isOwner: Boolean? = null,
         @SerializedName("location")
         val location: Location? = null,
         @SerializedName("storeId")
-        val storeId: String? = null, // string
+        val storeId: String? = null,
         @SerializedName("storeName")
-        val storeName: String? = null, // string
+        val storeName: String? = null,
         @SerializedName("storeType")
-        val storeType: String? = null, // USER_STORE
+        val storeType: String? = null,
         @SerializedName("updatedAt")
-        val updatedAt: String? = null // 2023-10-22T13:32:51
+        val updatedAt: String? = null
     ) {
         data class Account(
             @SerializedName("accountId")
-            val accountId: String? = null, // string
+            val accountId: String? = null,
             @SerializedName("accountType")
-            val accountType: String? = null // BOSS_ACCOUNT
+            val accountType: String? = null
         )
 
         data class Address(
             @SerializedName("fullAddress")
-            val fullAddress: String? = null // string
+            val fullAddress: String? = null
         )
 
         data class Category(
             @SerializedName("categoryId")
-            val categoryId: String? = null, // BUNGEOPPANG
+            val categoryId: String? = null,
             @SerializedName("classification")
             val classification: Classification? = null,
             @SerializedName("description")
-            val description: String? = null, // string
+            val description: String? = null,
             @SerializedName("imageUrl")
-            val imageUrl: String? = null, // string
+            val imageUrl: String? = null,
             @SerializedName("isNew")
-            val isNew: Boolean? = null, // true
+            val isNew: Boolean? = null,
             @SerializedName("name")
-            val name: String? = null // string
+            val name: String? = null
         ) {
             data class Classification(
                 @SerializedName("description")
-                val description: String? = null, // string
+                val description: String? = null,
                 @SerializedName("type")
-                val type: String? = null // MEAL
+                val type: String? = null
             )
         }
 
         data class Location(
             @SerializedName("latitude")
-            val latitude: Double? = null, // 0
+            val latitude: Double? = null,
             @SerializedName("longitude")
-            val longitude: Double? = null // 0
+            val longitude: Double? = null
         )
     }
 
     data class Cursor(
         @SerializedName("hasMore")
-        val hasMore: Boolean? = null, // true
+        val hasMore: Boolean? = null,
         @SerializedName("nextCursor")
-        val nextCursor: String? = null // string
+        val nextCursor: String? = null
     )
 }
