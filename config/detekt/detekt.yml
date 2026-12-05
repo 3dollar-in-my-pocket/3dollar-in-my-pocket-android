@@ -32,6 +32,9 @@ threedollars:
   NoPrint:                         # R9
     active: true
     excludes: ['**/test/**', '**/androidTest/**']
+  NoComment:                       # R11 — 주석 금지. baseline 없이 켠다. 지시 주석·@Suppress 사유·라이선스 헤더는 rule 이 허용
+    active: true
+    excludes: ['**/build/**', '**/generated/**']
 
 # ---- 기본 규칙 조정 ----
 complexity:
