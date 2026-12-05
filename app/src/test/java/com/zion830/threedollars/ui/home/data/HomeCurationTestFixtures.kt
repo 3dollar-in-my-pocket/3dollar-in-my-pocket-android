@@ -14,7 +14,6 @@ import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeFilterScreenResponse
 
-/** 개발 서버에서 캡처한 JSON을 실제 DTO와 mapper로 읽어 상태 테스트 입력을 만든다. */
 object HomeCurationTestFixtures {
     private val gson = Gson()
 
@@ -23,7 +22,6 @@ object HomeCurationTestFixtures {
         HomeFilterScreenResponse::class.java,
     ).asModel().sections.filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>().single().tabs
 
-    /** mapper의 미지원 탭 제외 전에 raw viewType을 reducer 경계에 넣는 입력이다. */
     fun rawTabs(fileName: String): SDHomeBottomSheetTabsModel {
         val section = JsonParser.parseString(read(fileName)).asJsonObject.getAsJsonArray("sections")
             .single { it.asJsonObject.get("type").asString == "HOME_BOTTOM_SHEET_TAB" }

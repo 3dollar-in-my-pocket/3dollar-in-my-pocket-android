@@ -29,19 +29,15 @@ class HomeCurationScreenMapperTest {
         HomeCurationCardsResponse::class.java,
     )
 
-    // TH-1614 TC1
     @Test
     fun `TH1614_TC1_실서버소식섹션이면_노출로그를_그대로_보존한다`() {
-        // Given
         val response = gson.fromJson(
             requireNotNull(javaClass.classLoader?.getResource("screen/HomeNewsSection.json")).readText(),
             HomeNewsSectionResponse::class.java,
         )
 
-        // When
         val log = requireNotNull(response.asNewsModel().impressionLog)
 
-        // Then
         assertEquals("IMPRESSION", log.eventType)
         assertEquals("home", log.screenName)
         assertEquals("section", log.objectType)
@@ -49,29 +45,21 @@ class HomeCurationScreenMapperTest {
         assertEquals(mapOf("tabId" to "NEWS", "ad_card_count" to "1"), log.extraParameters)
     }
 
-    // TH-1614 TC1
     @Test
     fun `TH1614_TC1_노출로그가없으면_null로_매핑한다`() {
-        // Given
         val response = gson.fromJson("{}", HomeNewsSectionResponse::class.java)
 
-        // When
         val model = response.asNewsModel()
 
-        // Then
         assertNull(model.impressionLog)
     }
 
-    // TH-1401 TC4
     @Test
     fun `TH1401_TC4_실서버섹션이면_캐러셀순서_기본카테고리와_초기카드를_보존한다`() {
-        // Given
         val response = section("HomeCurationSectionWithDevice.json")
 
-        // When
         val model = response.asCurationModel()
 
-        // Then
         val carousels = model.items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
         assertEquals(listOf("POPULAR_SNACKS", "TASTE_SNACKS"), carousels.map { it.carouselId })
         assertEquals(listOf("BUNGEOPPANG", "GRANDMA_TASTE"), carousels.map { it.defaultCategoryId })
@@ -86,16 +74,12 @@ class HomeCurationScreenMapperTest {
         assertEquals("CLICK", carousels.first().categoryFilters.first().clickLog?.eventType)
     }
 
-    // TH-1401 TC4 / TC6
     @Test
     fun `TH1401_TC6_실서버가게카드면_HTML_메타_링크와_로그를_보존한다`() {
-        // Given
         val response = section("HomeCurationSectionWithDevice.json")
 
-        // When
         val carousels = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
 
-        // Then
         assertEquals(2, carousels.size)
         val card = carousels.first().cards.filterIsInstance<ImagePreviewCardModel>().first()
         assertEquals(100f, card.image?.style?.width)
@@ -118,16 +102,12 @@ class HomeCurationScreenMapperTest {
         assertTrue(card.refs.orEmpty().isEmpty())
     }
 
-    // TH-1401 TC4
     @Test
     fun `TH1401_TC4_기기위치없는응답이면_거리칩을_만들지않고_리뷰와평점을_보존한다`() {
-        // Given
         val response = section("HomeCurationSectionWithoutDevice.json")
 
-        // When
         val carousels = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
 
-        // Then
         assertEquals(2, carousels.size)
         val card = carousels.first().cards.filterIsInstance<ImagePreviewCardModel>().first()
         assertEquals(1, card.metricLabel.orEmpty().size)
@@ -135,16 +115,12 @@ class HomeCurationScreenMapperTest {
         assertEquals(1, card.contextLabel.orEmpty().size)
     }
 
-    // TH-1401 TC5 / TC7
     @Test
     fun `TH1401_TC7_실서버카드목록이면_가게와광고순서_높이와_노출로그를_보존한다`() {
-        // Given
         val response = cards("HomeCurationCardsWithDevice.json")
 
-        // When
         val model = response.asCurationCardsModel()
 
-        // Then
         assertEquals(response.cards.orEmpty().map { it.cardId }, model.cards.map { it.cardId })
         assertTrue(model.cards.filterIsInstance<ImagePreviewCardModel>().isNotEmpty())
         val ads = model.cards.filterIsInstance<SDAdMobCardModel>()
@@ -157,16 +133,12 @@ class HomeCurationScreenMapperTest {
         }
     }
 
-    // TH-1401 TC7
     @Test
     fun `TH1401_TC7_캐러셀사이광고면_서버높이와_로그를_보존한다`() {
-        // Given
         val response = section("HomeCurationSectionWithDevice.json")
 
-        // When
         val ads = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.AdMob>()
 
-        // Then
         assertEquals(1, ads.size)
         val ad = ads.first().card
         assertEquals(50, ad.height)
@@ -175,16 +147,12 @@ class HomeCurationScreenMapperTest {
         assertEquals("CURATION", ad.impressionLog?.extraParameters?.get("tabId"))
     }
 
-    // TH-1401 TC8
     @Test
     fun `TH1401_TC8_실데이터에_미지원타입이추가돼도_다른캐러셀과카드는_보존한다`() {
-        // Given
         val response = section("HomeCurationSectionWithUnknownTypes.json")
 
-        // When
         val model = response.asCurationModel()
 
-        // Then
         assertEquals(
             listOf("POPULAR_SNACKS", "ADMOB:a598ebd7-2fcd-48b5-8dfa-b4170c4452fa", "TASTE_SNACKS"),
             model.items.map { it.serverId },
@@ -197,29 +165,22 @@ class HomeCurationScreenMapperTest {
         assertNull(firstCard.link?.type)
         assertNull(firstCard.metricLabel?.first()?.imageAlignment)
     }
-    // TH-1517 TC3
     @Test
     fun `TH1517_TC3_카테고리가빈배열이면_빈카테고리캐러셀로_카드는보존한다`() {
-        // Given
         val response = gson.fromJson(carouselJson(""""defaultCategoryId": "", "categoryFilters": [],"""), HomeCurationSectionResponse::class.java)
 
-        // When
         val carousel = response.asCurationModel().items.single() as SDHomeSectionItemModel.Carousel
 
-        // Then
         assertTrue(carousel.categoryFilters.isEmpty())
         assertEquals(listOf("S:1"), carousel.cards.map { it.cardId })
     }
 
     @Test
     fun `TH1517_TC3_카테고리필드가없어도_캐러셀과카드를_보존한다`() {
-        // Given
         val response = gson.fromJson(carouselJson(""), HomeCurationSectionResponse::class.java)
 
-        // When
         val carousel = response.asCurationModel().items.single() as SDHomeSectionItemModel.Carousel
 
-        // Then
         assertTrue(carousel.categoryFilters.isEmpty())
         assertEquals("", carousel.defaultCategoryId)
         assertEquals(listOf("S:1"), carousel.cards.map { it.cardId })

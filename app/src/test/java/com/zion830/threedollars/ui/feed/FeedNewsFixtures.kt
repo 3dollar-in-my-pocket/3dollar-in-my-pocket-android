@@ -11,7 +11,6 @@ import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyBlockModel
 import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
 
-/** 동네 소식 섹션 테스트 입력. 카드 id 는 서버 형식(`NEWS:{feedId}`, `ADMOB:{uuid}`)을 따른다. */
 internal object FeedNewsFixtures {
 
     val header = SDHeaderModel(

@@ -16,9 +16,6 @@ import com.threedollar.common.sdui.model.section.SDStorePreviewSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreReviewSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreTabSectionModel
 
-/**
- * 가게 상세 v2 순수 로직 테스트용 섹션 목록. 실서버 응답(`StoreScreenV2UserStore.json`)의 섹션 순서를 따른다.
- */
 object StoreDetailSduiFixtures {
     const val STORE_ID = "118"
 
