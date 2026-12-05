@@ -528,9 +528,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     private fun updateHomeBottomSheetFullListTop() {
-        homeBottomSheetFullListTopPx = binding.filterComposeView.bottom
-            .takeIf { it > 0 }
-            ?: SizeUtils.dpToPx(188f)
+        homeBottomSheetFullListTopPx = SizeUtils.dpToPx(
+            HomeSheetLayout.FULL_LIST_TOP_DP,
+        )
         updateMapControlsVisibility()
     }
 
