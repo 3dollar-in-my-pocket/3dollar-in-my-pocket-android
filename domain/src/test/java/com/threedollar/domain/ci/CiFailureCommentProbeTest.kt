@@ -7,6 +7,6 @@ class CiFailureCommentProbeTest {
 
     @Test
     fun intentionallyFailsToCheckPrFailureComment() {
-        assertEquals("CI 실패 코멘트 확인용으로 일부러 실패", 1, 2)
+        assertEquals("CI 다시 통과 코멘트 확인용으로 고침", 1, 1)
     }
 }
