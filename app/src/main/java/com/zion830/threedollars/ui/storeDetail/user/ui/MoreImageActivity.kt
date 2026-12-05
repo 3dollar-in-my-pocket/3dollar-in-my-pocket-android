@@ -51,7 +51,7 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
     private val adapter: MoreImageAdapter by lazy {
         MoreImageAdapter(object : OnItemClickListener<Int> {
             override fun onClick(item: Int) {
-                StorePhotoDialog.getInstance(item, storeId).show(supportFragmentManager, StorePhotoDialog::class.java.name)
+                StorePhotoDialog.getInstance(item, storeId, reusesLoadedImages = true).show(supportFragmentManager, StorePhotoDialog::class.java.name)
             }
         })
     }
@@ -77,11 +77,12 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
     }
 
     private fun applySystemBarInsets() {
-        val buttonBottomPadding = binding.submitPhotoTextView.paddingBottom
+        val buttonHeight = binding.submitPhotoTextView.minHeight
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.topBar.updatePadding(top = systemBars.top)
-            binding.submitPhotoTextView.updatePadding(bottom = buttonBottomPadding + systemBars.bottom)
+            binding.submitPhotoTextView.minHeight = buttonHeight + systemBars.bottom
+            binding.submitPhotoTextView.updatePadding(bottom = systemBars.bottom)
             WindowInsetsCompat.CONSUMED
         }
     }

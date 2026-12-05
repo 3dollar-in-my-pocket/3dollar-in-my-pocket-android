@@ -80,6 +80,7 @@ class StoreDetailViewModel @Inject constructor(
     val imagePagingData get() = _imagePagingData
     private val imageLocalChanges = MutableStateFlow(StoreImageLocalChanges())
     private var imageJob: Job? = null
+    private var loadedImageStoreId: Int? = null
 
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData get() = _reviewPagingData
@@ -253,13 +254,19 @@ class StoreDetailViewModel @Inject constructor(
         }
     }
 
+    fun loadImagesIfNeeded(storeId: Int) {
+        if (loadedImageStoreId != storeId) getImage(storeId)
+    }
+
     fun getImage(storeId: Int) {
         imageJob?.cancel()
+        loadedImageStoreId = storeId
         imageLocalChanges.value = StoreImageLocalChanges()
         imageJob = viewModelScope.launch {
-            combine(homeRepository.getStoreImages(storeId).cachedIn(viewModelScope), imageLocalChanges) { pagingData, changes ->
+            val serverImages = homeRepository.getStoreImages(storeId).cachedIn(this)
+            combine(serverImages, imageLocalChanges) { pagingData, changes ->
                 pagingData.withLocalChanges(changes)
-            }.collect {
+            }.cachedIn(this).collect {
                 _imagePagingData.value = it
             }
         }
