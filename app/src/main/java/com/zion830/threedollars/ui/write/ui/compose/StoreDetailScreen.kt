@@ -31,6 +31,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -456,6 +457,8 @@ private fun WheelPicker(
     val visibleItemCount = 5
     val itemHeight = 36.dp
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    val currentSelectedIndex by rememberUpdatedState(selectedIndex)
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
     LaunchedEffect(selectedIndex) {
         listState.scrollToItem(selectedIndex)
@@ -466,8 +469,8 @@ private fun WheelPicker(
             .collect { isScrolling ->
                 if (!isScrolling) {
                     val centerIndex = listState.firstVisibleItemIndex
-                    if (centerIndex in items.indices && centerIndex != selectedIndex) {
-                        onItemSelected(centerIndex)
+                    if (centerIndex in items.indices && centerIndex != currentSelectedIndex) {
+                        currentOnItemSelected(centerIndex)
                     }
                 }
             }
