@@ -1,6 +1,5 @@
 package com.zion830.threedollars.ui.home.ui.compose
 
-import android.util.Log
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -80,10 +79,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.LoadAdError
 import base.compose.AppHandleBar
 import base.compose.ColorWhite
 import base.compose.Gray0
@@ -119,29 +115,17 @@ import com.threedollar.common.serverdriven.model.SDTextModel
 import com.threedollar.common.serverdriven.model.StoreActionBarModel
 import com.threedollar.common.serverdriven.model.StoreScreenModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
-import com.zion830.threedollars.BuildConfig
-import com.zion830.threedollars.ui.ads.AdMobUnitId
-import com.zion830.threedollars.ui.ads.SduiAdMobSlot
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
 import com.zion830.threedollars.ui.feed.model.FeedListUiState
 import com.zion830.threedollars.ui.feed.ui.FeedListScreen
-import com.zion830.threedollars.ui.home.data.HomeListVisibleCardTracker
 import com.zion830.threedollars.ui.home.ui.HomeSheetLayout
 import com.zion830.threedollars.ui.home.data.HomeCurationUiState
-import com.zion830.threedollars.ui.home.data.HomeCurationAdPolicy
-import com.threedollar.common.sdui.model.component.SDAdCardModel
-import com.threedollar.common.sdui.model.component.SDAdMobCardModel
-import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
-import com.threedollar.common.sdui.model.element.SDActionEvent
+import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
-import com.zion830.threedollars.core.ui.sdui.component.card.SDAdListCard
 import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationView
-import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationDefaults
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiDefaults
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -171,21 +155,15 @@ private const val StorePreviewReviewMaxLines = 2
 private const val StorePreviewReviewLineHeight = 18
 private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
-private const val HOME_LIST_ADMOB_TAG = "HomeListAdMob"
 
 /** 미리보기 응답 전 시트 높이. 한 번 그린 뒤에는 마지막으로 잰 높이를 유지한다 (iOS `StorePreviewLayout.defaultVisibleHeight`). */
 private val StorePreviewDefaultHeight = 400.dp
 
 @Composable
-fun HomeBottomSheetContent(
+internal fun HomeBottomSheetContent(
     homeListSection: HomeListSectionModel,
     storeScreen: StoreScreenModel?,
-    onCardClick: (HomeListCardModel.BasicCard) -> Unit,
     onLoadNextPage: () -> Unit,
-    onCardFavoriteClick: (HomeListCardModel.BasicCard) -> Unit = {},
-    onAdMobClick: (HomeListCardModel.AdMobCard) -> Unit = {},
-    onAdCardClick: (SDAdCardModel) -> Unit = {},
-    onHomeListCardVisible: (HomeListCardModel) -> Unit = {},
     onStorePreviewClick: () -> Unit = {},
     fullListTopPx: Int,
     collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp,
@@ -197,16 +175,14 @@ fun HomeBottomSheetContent(
     storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -> Unit) -> Unit)? = null,
     storeDetailNavigationBar: (@Composable (Modifier) -> Unit)? = null,
     storePreview: (@Composable (showHeaderButtons: Boolean) -> Unit)? = null,
+    nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(),
+    nearbyActions: HomeSectionItemActions = HomeSectionItemActions(),
     curationState: HomeCurationUiState = HomeCurationUiState(),
+    curationActions: HomeSectionItemActions = HomeSectionItemActions(),
     onCurationTabClick: (SDHomeBottomSheetTabModel) -> Unit = {},
-    onCurationCategoryClick: (SDHomeCurationItemModel.Carousel, SDHomeCurationCategoryFilterModel) -> Unit = { _, _ -> },
-    onCurationCardClick: (ImagePreviewCardModel) -> Unit = {},
-    onCurationCardVisible: (carouselId: String, card: ImagePreviewCardModel) -> Unit = { _, _ -> },
-    onCurationAdCardVisible: (carouselId: String, card: SDAdCardModel) -> Unit = { _, _ -> },
     onRetryCuration: () -> Unit = {},
-    onRetryCurationCarousel: (String) -> Unit = {},
-    onCurationHeaderAction: (SDActionEvent) -> Unit = {},
     feedState: FeedListUiState = FeedListUiState(),
+    newsActions: HomeSectionItemActions = HomeSectionItemActions(),
     onFeedIntent: (FeedListUiIntent) -> Unit = {},
     nearbyListResetRevision: Long = 0L,
     modifier: Modifier = Modifier,
@@ -246,7 +222,6 @@ fun HomeBottomSheetContent(
         }
         val coroutineScope = rememberCoroutineScope()
         val nearbyListState = rememberLazyListState()
-        val nearbyVisibleCardTracker = remember(nearbyListResetRevision) { HomeListVisibleCardTracker() }
         var consumedNearbyListResetRevision by rememberSaveable { mutableLongStateOf(nearbyListResetRevision) }
         LaunchedEffect(nearbyListResetRevision) {
             if (nearbyListResetRevision != consumedNearbyListResetRevision) {
@@ -263,34 +238,14 @@ fun HomeBottomSheetContent(
                 newsListState.requestScrollToItem(0)
             }
         }
-        val curationViewportWidthDp = maxWidth.value.toInt()
-        val curationCarouselWidthDp = (maxWidth - SDHomeCurationDefaults.HorizontalPadding * 2).value.toInt()
-        val curationAds = curationState.section?.items.orEmpty().flatMap { item ->
-            when (item) {
-                is SDHomeCurationItemModel.AdMob -> listOf(item.card to curationViewportWidthDp)
-                is SDHomeCurationItemModel.Carousel ->
-                    (curationState.carousels[item.carouselId]?.cards?.cards ?: item.cards)
-                        .filterIsInstance<SDAdMobCardModel>().map { it to curationCarouselWidthDp }
-                is SDHomeCurationItemModel.Unknown -> emptyList()
-            }
-        }
-        val curationAdIds = curationAds.map { it.first.cardId }.toSet()
-        var failedCurationAdIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-        LaunchedEffect(curationAdIds) {
-            failedCurationAdIds = failedCurationAdIds.intersect(curationAdIds)
-        }
-        val hiddenCurationAdIds = failedCurationAdIds + curationAds.mapNotNull { (card, availableWidth) ->
-            card.cardId.takeIf { HomeCurationAdPolicy.dimensions(card.height, availableWidth) == null }
-        }
         val listState = when {
             curationState.isNewsTabSelected -> newsListState
             curationState.isCurationTabSelected -> curationListState
             else -> nearbyListState
         }
-        val carouselListStates = remember(curationState.sectionRequestId, curationState.section) {
-            curationState.section?.items.orEmpty().filterIsInstance<SDHomeCurationItemModel.Carousel>()
-                .associate { it.carouselId to LazyListState() }
-        }
+        val nearbyListStates = rememberHomeSectionListStates(nearbyListResetRevision)
+        val curationListStates = rememberHomeSectionListStates(curationState.sectionRequestId)
+        val newsListStates = rememberHomeSectionListStates(feedState.listRevision to feedState.listNewsTabId)
         LaunchedEffect(curationState.sectionRequestId) {
             if (curationState.sectionRequestId > 0) curationListState.scrollToItem(0)
         }
@@ -625,57 +580,29 @@ fun HomeBottomSheetContent(
                         }
                     }
                 } else {
-                    val sectionStateContent: (@Composable () -> Unit)? = when {
-                        curationState.isLoading -> { { HomeCurationStatus(isLoading = true, modifier = Modifier.fillMaxSize()) } }
-                        curationState.errorMessage != null -> { { HomeCurationStatus(onRetry = onRetryCuration, modifier = Modifier.fillMaxSize()) } }
-                        else -> null
-                    }
                     SDHomeCurationView(
                         tabs = SDHomeBottomSheetTabsModel(curationState.tabs),
                         selectedTabId = curationState.selectedTabId,
-                        section = curationState.section ?: SDHomeCurationSectionModel(),
-                        selectedCategoryIds = curationState.carousels.mapValues { it.value.selectedCategoryId },
-                        cardsByCarousel = curationState.carousels.mapValues { it.value.cards },
                         onTabClick = onCurationTabClick,
-                        onCategoryClick = onCurationCategoryClick,
-                        onCardClick = onCurationCardClick,
-                        onCardVisible = onCurationCardVisible,
-                        onAdCardClick = onAdCardClick,
-                        onAdCardVisible = onCurationAdCardVisible,
-                        onHeaderAction = onCurationHeaderAction,
-                        adMobCardWidth = 320.dp,
-                        hiddenAdCardIds = hiddenCurationAdIds,
-                        adMobContent = { card ->
-                            HomeCurationAdMobCard(
-                                card = card,
-                                availableWidthDp = curationViewportWidthDp,
-                                onLoadFailed = { failedId -> failedCurationAdIds = failedCurationAdIds + failedId },
-                            )
-                        },
-                        listState = curationListState,
-                        carouselListStates = carouselListStates,
-                        sectionStateContent = sectionStateContent,
-                        carouselStateContent = { carousel ->
-                            val state = curationState.carousels[carousel.carouselId]
-                            if (state?.isLoading == true) {
-                                HomeCurationStatus(isLoading = true)
-                            } else if (state?.errorMessage != null) {
-                                HomeCurationStatus(onRetry = { onRetryCurationCarousel(carousel.carouselId) })
-                            }
-                        },
-                        emptyContent = { HomeCurationStatus(isEmpty = true) },
                         nearbyContent = {
                             HomeListContent(
                                 homeListSection = homeListSection,
+                                carousels = nearbyCarousels,
+                                listStates = nearbyListStates,
                                 listState = nearbyListState,
-                                onCardClick = onCardClick,
+                                actions = nearbyActions,
                                 onLoadNextPage = onLoadNextPage,
-                                onAdMobClick = onAdMobClick,
-                                onAdCardClick = onAdCardClick,
                                 modifier = Modifier.fillMaxSize(),
-                                onCardFavoriteClick = onCardFavoriteClick,
-                                onCardVisible = onHomeListCardVisible,
-                                visibleCardTracker = nearbyVisibleCardTracker,
+                            )
+                        },
+                        curationContent = {
+                            HomeCurationListContent(
+                                state = curationState,
+                                listState = curationListState,
+                                listStates = curationListStates,
+                                actions = curationActions,
+                                onRetry = onRetryCuration,
+                                modifier = Modifier.fillMaxSize(),
                             )
                         },
                         newsContent = {
@@ -683,6 +610,8 @@ fun HomeBottomSheetContent(
                                 state = feedState,
                                 onIntent = onFeedIntent,
                                 listState = newsListState,
+                                listStates = newsListStates,
+                                actions = newsActions,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         },
@@ -830,37 +759,29 @@ private fun Modifier.homeSheetDragGesture(
 @Composable
 private fun HomeListContent(
     homeListSection: HomeListSectionModel,
+    carousels: HomeCarouselsUiState,
+    listStates: HomeSectionListStates,
     listState: LazyListState,
-    onCardClick: (HomeListCardModel.BasicCard) -> Unit,
+    actions: HomeSectionItemActions,
     onLoadNextPage: () -> Unit,
-    onAdMobClick: (HomeListCardModel.AdMobCard) -> Unit,
-    onAdCardClick: (SDAdCardModel) -> Unit,
     modifier: Modifier = Modifier,
-    onCardFavoriteClick: (HomeListCardModel.BasicCard) -> Unit = {},
-    onCardVisible: (HomeListCardModel) -> Unit = {},
-    visibleCardTracker: HomeListVisibleCardTracker = remember { HomeListVisibleCardTracker() },
 ) {
     val cards = homeListSection.cards
-    val currentCards by rememberUpdatedState(cards)
-    val currentOnCardVisible by rememberUpdatedState(onCardVisible)
+    val itemActions = remember(actions, listStates) { actions.withAdMobLoadFailed(listStates::markAdFailed) }
 
-    LaunchedEffect(listState, visibleCardTracker) {
-        snapshotFlow {
-            val layoutInfo = listState.layoutInfo
-            val viewportHeight = layoutInfo.viewportSize.height
-            val visibleCards = currentCards
-            layoutInfo.visibleItemsInfo
-                .filter { it.offset < viewportHeight && it.offset + it.size > 0 }
-                .mapNotNull { item -> visibleCards.getOrNull(item.index)?.takeIf { it.cardId == item.key } }
-        }.collect { visibleCards ->
-            val entered = visibleCardTracker.update(visibleCards.map { it.cardId }).toSet()
-            visibleCards.filter { it.cardId in entered }.forEach { currentOnCardVisible(it) }
-        }
-    }
+    HomeSectionVisibleItemsEffect(
+        listState = listState,
+        items = cards,
+        tracker = listStates.visibleTracker,
+        onVisible = actions.onItemVisible,
+    )
 
     LaunchedEffect(listState, homeListSection.cursor?.nextCursor, cards.size) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .map { lastVisibleIndex -> lastVisibleIndex >= cards.lastIndex - 1 }
+        snapshotFlow {
+            val layoutInfo = listState.layoutInfo
+            (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) to layoutInfo.totalItemsCount
+        }
+            .map { (lastVisibleIndex, totalItemsCount) -> lastVisibleIndex >= totalItemsCount - 2 }
             .distinctUntilChanged()
             .filter { shouldLoad -> shouldLoad && homeListSection.cursor?.hasMore == true }
             .collect { onLoadNextPage() }
@@ -871,65 +792,57 @@ private fun HomeListContent(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 18.dp),
     ) {
-        items(
+        homeSectionItems(
             items = cards,
-            key = { it.cardId },
-        ) { card ->
-            when (card) {
-                is HomeListCardModel.BasicCard -> HomeListBasicCard(
-                    card = card,
-                    onClick = { onCardClick(card) },
-                    onFavoriteClick = { onCardFavoriteClick(card) },
+            carousels = carousels,
+            listStates = listStates,
+            style = HomeSectionListStyle.NEARBY,
+            actions = itemActions,
+            hiddenItemKeys = listStates.failedAdKeys,
+        )
+    }
+}
+
+/** 요즘 뜨는 탭 목록. 섹션 로딩·오류·빈 상태 밖에서는 다른 탭과 같은 모듈 렌더러로 그린다. */
+@Composable
+private fun HomeCurationListContent(
+    state: HomeCurationUiState,
+    listState: LazyListState,
+    listStates: HomeSectionListStates,
+    actions: HomeSectionItemActions,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> HomeCurationStatus(isLoading = true, modifier = modifier)
+        state.errorMessage != null -> HomeCurationStatus(onRetry = onRetry, modifier = modifier)
+        else -> {
+            val items = state.section?.items.orEmpty()
+            val failedAdKeys = listStates.failedAdKeys
+            val itemActions = remember(actions, listStates) { actions.withAdMobLoadFailed(listStates::markAdFailed) }
+            HomeSectionVisibleItemsEffect(
+                listState = listState,
+                items = items,
+                tracker = listStates.visibleTracker,
+                onVisible = actions.onItemVisible,
+            )
+            LazyColumn(state = listState, modifier = modifier) {
+                if (items.none { it.key !in failedAdKeys }) item { HomeCurationStatus(isEmpty = true) }
+                homeSectionItems(
+                    items = items,
+                    carousels = state.carouselState,
+                    listStates = listStates,
+                    style = HomeSectionListStyle.CURATION,
+                    actions = itemActions,
+                    hiddenItemKeys = failedAdKeys,
                 )
-                is HomeListCardModel.EmptyCard -> HomeListEmptyCard(card = card)
-                is HomeListCardModel.AdMobCard -> HomeListAdMobCard(card = card, onClick = onAdMobClick)
-                is HomeListCardModel.AdCard -> SDAdListCard(model = card.card, onClick = onAdCardClick)
             }
         }
     }
 }
 
 @Composable
-private fun HomeListAdMobCard(
-    card: HomeListCardModel.AdMobCard,
-    onClick: (HomeListCardModel.AdMobCard) -> Unit,
-) {
-    val context = LocalContext.current
-    val currentCard by rememberUpdatedState(card)
-    val currentOnClick by rememberUpdatedState(onClick)
-    val fallbackAdUnitId = context.getString(CommonR.string.admob_list_banner)
-    val adUnitId = AdMobUnitId.resolve(
-        serverUnitId = card.adUnitId,
-        fallbackUnitId = fallbackAdUnitId,
-        isDebug = BuildConfig.DEBUG,
-    )
-    SduiAdMobSlot(
-        adUnitId = adUnitId,
-        fallbackAdUnitId = fallbackAdUnitId,
-        heightDp = card.heightDp,
-        adListener = remember {
-            object : AdListener() {
-                override fun onAdLoaded() {
-                    Log.d(HOME_LIST_ADMOB_TAG, "Home list AdMob loaded")
-                }
-
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.d(HOME_LIST_ADMOB_TAG, "Home list AdMob failed: ${error.code} ${error.message}")
-                }
-
-                override fun onAdClicked() {
-                    currentOnClick(currentCard)
-                }
-            }
-        },
-        modifier = Modifier
-            .padding(vertical = 12.dp)
-            .background(ColorWhite),
-    )
-}
-
-@Composable
-private fun HomeListBasicCard(
+internal fun HomeListBasicCard(
     card: HomeListCardModel.BasicCard,
     onClick: () -> Unit,
     onFavoriteClick: () -> Unit = {},
@@ -1001,7 +914,7 @@ private fun HomeListBasicCardLongTitlePreview() {
 }
 
 @Composable
-private fun HomeListEmptyCard(card: HomeListCardModel.EmptyCard) {
+internal fun HomeListEmptyCard(card: HomeListCardModel.EmptyCard) {
     Column(
         modifier = Modifier
             .fillMaxWidth()

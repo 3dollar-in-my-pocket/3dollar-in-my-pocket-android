@@ -58,7 +58,6 @@ class HomeStorePreviewDesignActivity : ComponentActivity() {
                 HomeBottomSheetContent(
                     homeListSection = HomeListSectionModel(),
                     storeScreen = storeScreen,
-                    onCardClick = {},
                     onLoadNextPage = {},
                     fullListTopPx = 0,
                     storePreview = { showHeaderButtons ->

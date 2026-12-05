@@ -6,7 +6,7 @@ import com.google.gson.annotations.SerializedName
 
 data class HomeListSectionResponse(
     @SerializedName("cards")
-    val cards: List<HomeListCardResponse>? = emptyList(),
+    val cards: List<HomeSectionItemResponse>? = emptyList(),
     @SerializedName("cursor")
     val cursor: SDCursorResponse? = null,
     @SerializedName("focusBounds")
@@ -20,47 +20,6 @@ data class SDLocationBoundsResponse(
     val southWest: SDLocationResponse? = null,
     @SerializedName("northEast")
     val northEast: SDLocationResponse? = null,
-)
-
-data class HomeListCardResponse(
-    @SerializedName("type")
-    val type: String? = null,
-    @SerializedName("cardId")
-    val cardId: String? = null,
-    @SerializedName("header")
-    val header: HomeListCardHeaderResponse? = null,
-    @SerializedName("metadata")
-    val metadata: HomeListCardMetadataResponse? = null,
-    @SerializedName("images")
-    val images: List<SDImageResponse>? = emptyList(),
-    @SerializedName("bodies")
-    val bodies: List<SDTextResponse>? = emptyList(),
-    @SerializedName("marker")
-    val marker: HomeListMarkerResponse? = null,
-    @SerializedName("link")
-    val link: SDLinkResponse? = null,
-    @SerializedName("style")
-    val style: SDSurfaceStyleResponse? = null,
-    @SerializedName("additionalInfos")
-    val additionalInfos: StoreSectionAdditionalInfosResponse? = null,
-    @SerializedName("clickLog")
-    val clickLog: SDClickLogResponse? = null,
-    @SerializedName("impressionLog")
-    val impressionLog: SDImpressionLogResponse? = null,
-    @SerializedName("height")
-    val height: Int? = null,
-    @SerializedName("adUnitId")
-    val adUnitId: String? = null,
-    @SerializedName("title")
-    val title: SDTextResponse? = null,
-    @SerializedName("subTitle")
-    val subTitle: SDTextResponse? = null,
-    @SerializedName("labels")
-    val labels: List<SDChipResponse>? = emptyList(),
-    @SerializedName("image")
-    val image: SDImageResponse? = null,
-    @SerializedName("trailingIcon")
-    val trailingIcon: SDImageResponse? = null,
 )
 
 data class HomeListCardHeaderResponse(

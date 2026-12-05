@@ -5,7 +5,7 @@ import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.element.SDImageAlignment
 import com.threedollar.common.sdui.model.element.SDLinkType
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeNewsSectionResponse
@@ -72,7 +72,7 @@ class HomeCurationScreenMapperTest {
         val model = response.asCurationModel()
 
         // Then
-        val carousels = model.items.filterIsInstance<SDHomeCurationItemModel.Carousel>()
+        val carousels = model.items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
         assertEquals(listOf("POPULAR_SNACKS", "TASTE_SNACKS"), carousels.map { it.carouselId })
         assertEquals(listOf("BUNGEOPPANG", "GRANDMA_TASTE"), carousels.map { it.defaultCategoryId })
         assertEquals(listOf("BUNGEOPPANG", "WAKBBU_SALT_BREAD", "FRUIT_SANDO", "PIZZA_SEOLGI"), carousels.first().categoryFilters.map { it.categoryId })
@@ -93,7 +93,7 @@ class HomeCurationScreenMapperTest {
         val response = section("HomeCurationSectionWithDevice.json")
 
         // When
-        val carousels = response.asCurationModel().items.filterIsInstance<SDHomeCurationItemModel.Carousel>()
+        val carousels = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
 
         // Then
         assertEquals(2, carousels.size)
@@ -125,7 +125,7 @@ class HomeCurationScreenMapperTest {
         val response = section("HomeCurationSectionWithoutDevice.json")
 
         // When
-        val carousels = response.asCurationModel().items.filterIsInstance<SDHomeCurationItemModel.Carousel>()
+        val carousels = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
 
         // Then
         assertEquals(2, carousels.size)
@@ -164,7 +164,7 @@ class HomeCurationScreenMapperTest {
         val response = section("HomeCurationSectionWithDevice.json")
 
         // When
-        val ads = response.asCurationModel().items.filterIsInstance<SDHomeCurationItemModel.AdMob>()
+        val ads = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.AdMob>()
 
         // Then
         assertEquals(1, ads.size)
@@ -185,8 +185,11 @@ class HomeCurationScreenMapperTest {
         val model = response.asCurationModel()
 
         // Then
-        assertTrue(model.items.any { it is SDHomeCurationItemModel.Unknown && it.rawType == "FUTURE_ITEM" })
-        val carousels = model.items.filterIsInstance<SDHomeCurationItemModel.Carousel>()
+        assertEquals(
+            listOf("POPULAR_SNACKS", "ADMOB:a598ebd7-2fcd-48b5-8dfa-b4170c4452fa", "TASTE_SNACKS"),
+            model.items.map { it.serverId },
+        )
+        val carousels = model.items.filterIsInstance<SDHomeSectionItemModel.Carousel>()
         assertEquals(listOf("POPULAR_SNACKS", "TASTE_SNACKS"), carousels.map { it.carouselId })
         assertTrue(carousels.first().cards.filterIsInstance<ImagePreviewCardModel>().isNotEmpty())
         assertFalse(carousels.first().cards.any { it.cardId == "FUTURE_CARD" })
@@ -201,7 +204,7 @@ class HomeCurationScreenMapperTest {
         val response = gson.fromJson(carouselJson(""""defaultCategoryId": "", "categoryFilters": [],"""), HomeCurationSectionResponse::class.java)
 
         // When
-        val carousel = response.asCurationModel().items.single() as SDHomeCurationItemModel.Carousel
+        val carousel = response.asCurationModel().items.single() as SDHomeSectionItemModel.Carousel
 
         // Then
         assertTrue(carousel.categoryFilters.isEmpty())
@@ -214,7 +217,7 @@ class HomeCurationScreenMapperTest {
         val response = gson.fromJson(carouselJson(""), HomeCurationSectionResponse::class.java)
 
         // When
-        val carousel = response.asCurationModel().items.single() as SDHomeCurationItemModel.Carousel
+        val carousel = response.asCurationModel().items.single() as SDHomeSectionItemModel.Carousel
 
         // Then
         assertTrue(carousel.categoryFilters.isEmpty())

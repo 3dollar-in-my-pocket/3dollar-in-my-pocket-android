@@ -1,6 +1,6 @@
 package com.zion830.threedollars.ui.home.data
 
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -125,7 +125,7 @@ class HomeCurationStateTest {
         assertEquals(HomeCurationTestFixtures.location, state.requestLocation)
         assertEquals(section, state.section)
         assertEquals(setOf("POPULAR_SNACKS", "TASTE_SNACKS"), state.carousels.keys)
-        section.items.filterIsInstance<SDHomeCurationItemModel.Carousel>().forEach { carousel ->
+        section.items.filterIsInstance<SDHomeSectionItemModel.Carousel>().forEach { carousel ->
             val carouselState = state.carousels.getValue(carousel.carouselId)
             assertEquals(carousel.defaultCategoryId, carouselState.selectedCategoryId)
             assertEquals(carousel.cards, carouselState.cards.cards)

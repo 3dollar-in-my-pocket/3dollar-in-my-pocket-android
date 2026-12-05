@@ -2,6 +2,7 @@ package com.zion830.threedollars.ui.home.ui.compose
 
 import android.util.Log
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -121,7 +122,13 @@ internal fun HomeCurationAdMobCard(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         key(adView) {
             AndroidView(
-                factory = { adView },
+                factory = { viewContext ->
+                    FrameLayout(viewContext).apply {
+                        descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+                        (adView.parent as? ViewGroup)?.removeView(adView)
+                        addView(adView)
+                    }
+                },
                 modifier = Modifier.width(dimensions.widthDp.dp).height(dimensions.heightDp.dp),
             )
         }

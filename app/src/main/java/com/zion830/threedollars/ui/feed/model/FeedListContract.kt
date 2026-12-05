@@ -3,8 +3,12 @@ package com.zion830.threedollars.ui.feed.model
 import androidx.compose.runtime.Immutable
 import com.threedollar.common.sdui.model.component.SDHeaderModel
 import com.threedollar.common.sdui.model.element.SDLink
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
+import com.threedollar.common.sdui.model.element.SDLogModel
+import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
+import com.zion830.threedollars.ui.home.data.HomeCurationRequestLocation
 
 /**
  * 우리 동네 소식 목록 상태. 서버가 내려준 소식 섹션([SDHomeNewsSectionModel])의 헤더와 카드를 서버 순서대로 들고 있는다.
@@ -13,7 +17,7 @@ import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
 @Immutable
 data class FeedListUiState(
     val header: SDHeaderModel? = null,
-    val items: List<SDHomeNewsItemModel> = emptyList(),
+    val items: List<SDHomeSectionItemModel> = emptyList(),
     val nextCursor: String? = null,
     val hasLoaded: Boolean = false,
     val isLoading: Boolean = false,
@@ -27,10 +31,11 @@ data class FeedListUiState(
     val hiddenAdCardIds: Set<String> = emptySet(),
     val latestFeedId: String? = null,
     val lastSeenFeedId: String? = null,
+    val carouselState: HomeCarouselsUiState = HomeCarouselsUiState(),
 ) {
     /** 그릴 카드. 끝내 못 불러온 광고 카드는 자리를 접는다. */
-    val visibleItems: List<SDHomeNewsItemModel>
-        get() = if (hiddenAdCardIds.isEmpty()) items else items.filterNot { it is SDHomeNewsItemModel.AdMob && it.cardId in hiddenAdCardIds }
+    val visibleItems: List<SDHomeSectionItemModel>
+        get() = if (hiddenAdCardIds.isEmpty()) items else items.filterNot { it is SDHomeSectionItemModel.AdMob && it.card.cardId in hiddenAdCardIds }
 
     val canLoadMore: Boolean
         get() = nextCursor != null && !isLoading && !isFailed
@@ -65,10 +70,10 @@ data class FeedListUiState(
         hiddenAdCardIds = emptySet(),
     )
 
-    /** 서버 순서를 지키고, 이미 받은 cardId 는 다시 붙이지 않는다. */
+    /** 서버 순서를 지키고, 이미 받은 모듈은 다시 붙이지 않는다. */
     fun appendPage(page: SDHomeNewsSectionModel): FeedListUiState {
-        val loadedIds = items.mapTo(HashSet()) { it.cardId }
-        val newItems = page.items.filter { loadedIds.add(it.cardId) }
+        val loadedKeys = items.mapTo(HashSet()) { it.key }
+        val newItems = page.items.filter { loadedKeys.add(it.key) }
         return copy(
             header = page.header ?: header,
             items = items + newItems,
@@ -86,12 +91,6 @@ data class FeedListUiState(
     }
 
     fun hideAdCard(cardId: String): FeedListUiState = copy(hiddenAdCardIds = hiddenAdCardIds + cardId)
-
-    fun contentCard(cardId: String): SDHomeNewsItemModel.ContentCard? =
-        items.firstOrNull { it.cardId == cardId } as? SDHomeNewsItemModel.ContentCard
-
-    fun adMobCard(cardId: String): SDHomeNewsItemModel.AdMob? =
-        items.firstOrNull { it.cardId == cardId } as? SDHomeNewsItemModel.AdMob
 
     fun applyLatestFeedId(feedId: String?): FeedListUiState = copy(latestFeedId = feedId).markSeenIfSelected()
 
@@ -122,11 +121,19 @@ sealed interface FeedListUiIntent {
     data class OnTabSelectionChanged(val selected: Boolean, val newsTabId: String? = null) : FeedListUiIntent
     data object OnLoadNextPage : FeedListUiIntent
     data object OnRetry : FeedListUiIntent
-    data class OnCardVisible(val cardId: String) : FeedListUiIntent
-    data class OnContentCardClick(val cardId: String) : FeedListUiIntent
-    data class OnImageClick(val cardId: String, val blockIndex: Int, val imageIndex: Int) : FeedListUiIntent
-    data class OnAdMobClick(val cardId: String) : FeedListUiIntent
+    data class OnItemVisible(val item: SDHomeSectionItemModel) : FeedListUiIntent
+    data class OnContentCardClick(val card: SDHomeSectionItemModel.ContentCard) : FeedListUiIntent
+    data class OnImageClick(val card: SDHomeSectionItemModel.ContentCard, val blockIndex: Int, val imageIndex: Int) : FeedListUiIntent
     data class OnAdMobLoadFailed(val cardId: String) : FeedListUiIntent
+    data class OnCarouselCategoryClick(
+        val carousel: SDHomeSectionItemModel.Carousel,
+        val category: SDHomeCurationCategoryFilterModel,
+    ) : FeedListUiIntent
+    data class OnCarouselRetry(val carousel: SDHomeSectionItemModel.Carousel) : FeedListUiIntent
+    data class OnCarouselCardVisible(val carouselId: String, val cardId: String, val impressionLog: SDLogModel?) : FeedListUiIntent
+
+    /** 다른 곳(주변 가게 카드·미리보기 시트)에서 바뀐 찜 상태를 같은 가게의 기본 카드에 반영한다. */
+    data class OnStoreFavoriteChanged(val storeId: String, val isFavorite: Boolean) : FeedListUiIntent
 }
 
 @Immutable
@@ -137,7 +144,7 @@ sealed interface FeedListUiEffect {
 
 /** 본문 사진 크게 보기 요청. 누른 블록의 사진 전체를 누른 사진부터 연다. */
 object FeedImageViewerRequest {
-    fun of(card: SDHomeNewsItemModel.ContentCard, blockIndex: Int, imageIndex: Int): FeedListUiEffect.ShowImages? {
+    fun of(card: SDHomeSectionItemModel.ContentCard, blockIndex: Int, imageIndex: Int): FeedListUiEffect.ShowImages? {
         val urls = card.bodyBlocks.getOrNull(blockIndex)?.images?.mapNotNull { it.url?.takeIf(String::isNotBlank) }
         if (urls.isNullOrEmpty() || imageIndex !in urls.indices) return null
         return FeedListUiEffect.ShowImages(imageUrls = urls, startIndex = imageIndex)
@@ -171,14 +178,14 @@ class FeedSectionImpressionGate<T : Any> {
     }
 }
 
-/** 카드 노출 로그는 목록을 새로 불러올 때마다 카드당 한 번만 보낸다. */
+/** 모듈 노출 로그는 목록을 새로 불러올 때마다 모듈당 한 번만 보낸다. */
 class FeedCardImpressionDedup {
-    private val sentCardIds = mutableSetOf<String>()
+    private val sentKeys = mutableSetOf<String>()
 
-    fun shouldSend(cardId: String): Boolean = sentCardIds.add(cardId)
+    fun shouldSend(key: String): Boolean = sentKeys.add(key)
 
     fun reset() {
-        sentCardIds.clear()
+        sentKeys.clear()
     }
 }
 
@@ -212,4 +219,17 @@ data class FeedLocation(
 
         private fun Pair<Double, Double>.isValid() = !(first == 0.0 && second == 0.0)
     }
+}
+
+/** 소식 목록 안 캐러셀의 칩 재조회 위치. 목록을 불러온 위치와 같고, 지도 좌표가 없으면 재조회하지 않는다. */
+fun FeedLocation.carouselLocation(): HomeCurationRequestLocation? {
+    val latitude = mapLatitude ?: return null
+    val longitude = mapLongitude ?: return null
+    return HomeCurationRequestLocation(
+        mapLatitude = latitude,
+        mapLongitude = longitude,
+        deviceLatitude = deviceLatitude,
+        deviceLongitude = deviceLongitude,
+        maxDistanceM = maxDistanceM,
+    )
 }

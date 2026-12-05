@@ -8,7 +8,7 @@ import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDTextModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyBlockModel
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
 
 /** 동네 소식 섹션 테스트 입력. 카드 id 는 서버 형식(`NEWS:{feedId}`, `ADMOB:{uuid}`)을 따른다. */
@@ -19,7 +19,7 @@ internal object FeedNewsFixtures {
         subTitle = SDTextModel(text = "내 주변 가게들의 소식을 확인해요.", isHtml = true, fontColor = "#787878"),
     )
 
-    fun newsCard(feedId: String, imageUrls: List<String> = emptyList()) = SDHomeNewsItemModel.ContentCard(
+    fun newsCard(feedId: String, imageUrls: List<String> = emptyList()) = SDHomeSectionItemModel.ContentCard(
         cardId = "NEWS:$feedId",
         badge = null,
         trailingText = null,
@@ -38,7 +38,7 @@ internal object FeedNewsFixtures {
         impressionLog = SDLogModel(eventType = "IMPRESSION", screenName = "home", objectType = "card", objectId = "home_news_card"),
     )
 
-    fun adMobCard(uuid: String = "00f3ad1c") = SDHomeNewsItemModel.AdMob(
+    fun adMobCard(uuid: String = "00f3ad1c") = SDHomeSectionItemModel.AdMob(
         card = SDAdMobCardModel(cardId = "ADMOB:$uuid", height = 50, adUnitId = "ca-app-pub-test"),
     )
 
@@ -46,7 +46,7 @@ internal object FeedNewsFixtures {
 
     fun pageOf(range: IntRange, nextCursor: String?) = pageOf(range.map { newsCard("%024d".format(it)) }, nextCursor)
 
-    fun pageOf(items: List<SDHomeNewsItemModel>, nextCursor: String?) = SDHomeNewsSectionModel(
+    fun pageOf(items: List<SDHomeSectionItemModel>, nextCursor: String?) = SDHomeNewsSectionModel(
         header = header,
         items = items,
         nextCursor = nextCursor,
