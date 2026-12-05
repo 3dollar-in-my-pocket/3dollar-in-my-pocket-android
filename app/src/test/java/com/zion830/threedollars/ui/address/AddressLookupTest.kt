@@ -74,11 +74,11 @@ class AddressLookupTest {
     }
 
     @Test
-    fun `TH1686_TC12_같은_좌표는_다시_조회하지_않는다`() {
+    fun `TH1686_TC12_1m_안에서_흔들린_좌표는_다시_조회하지_않는다`() {
         lookup.lookup(GANGNAM)
         repository.complete(Result.success("서울특별시 서초구 서초동 1373"))
 
-        lookup.lookup(GANGNAM)
+        lookup.lookup(LatLng(37.4979001, 127.0276002))
 
         assertEquals(1, repository.requestCount)
         assertEquals(AddressLabel.Found("서울특별시 서초구 서초동 1373"), lookup.label.value)

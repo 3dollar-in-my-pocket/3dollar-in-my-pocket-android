@@ -22,7 +22,7 @@ class AddressLookup(
     private var lookedUpLocation: LatLng? = null
 
     fun lookup(location: LatLng) {
-        if (location == lookedUpLocation) return
+        if (lookedUpLocation?.isSameSpotAs(location) == true) return
         lookedUpLocation = location
         lookupJob?.cancel()
         _label.value = AddressLabel.Loading

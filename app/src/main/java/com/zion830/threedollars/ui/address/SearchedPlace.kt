@@ -6,9 +6,5 @@ data class SearchedPlace(
     val location: LatLng,
     val placeName: String,
 ) {
-    fun isAt(other: LatLng): Boolean = location.distanceTo(other) < SAME_PLACE_TOLERANCE_METERS
-
-    private companion object {
-        const val SAME_PLACE_TOLERANCE_METERS = 1.0
-    }
+    fun isAt(other: LatLng): Boolean = location.isSameSpotAs(other)
 }
