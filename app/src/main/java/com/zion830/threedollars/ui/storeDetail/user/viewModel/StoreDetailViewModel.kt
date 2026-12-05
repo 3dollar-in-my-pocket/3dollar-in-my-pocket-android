@@ -78,7 +78,7 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _imagePagingData = MutableStateFlow<PagingData<ImageContentModel>?>(null)
     val imagePagingData get() = _imagePagingData
-    private val recentlyUploadedImages = MutableStateFlow(RecentlyUploadedStoreImages())
+    private val imageLocalChanges = MutableStateFlow(StoreImageLocalChanges())
     private var imageJob: Job? = null
 
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
@@ -202,7 +202,7 @@ class StoreDetailViewModel @Inject constructor(
             if (result == null) {
                 _serverError.emit("인터넷이 불안정해요.")
             } else {
-                recentlyUploadedImages.update { it.prepend(result.data.orEmpty()) }
+                imageLocalChanges.update { it.prependUploaded(result.data.orEmpty()) }
             }
             _uploadImageStatus.emit(false)
         }
@@ -216,7 +216,7 @@ class StoreDetailViewModel @Inject constructor(
         viewModelScope.launch(coroutineExceptionHandler) {
             selectedImage?.let {
                 homeRepository.deleteImage(selectedImage.imageId).collect {
-                    if (it.ok) recentlyUploadedImages.update { images -> images.remove(selectedImage.imageId) }
+                    if (it.ok) imageLocalChanges.update { changes -> changes.delete(selectedImage.imageId) }
                     _photoDeleted.emit(it.ok)
                 }
             }
@@ -255,18 +255,18 @@ class StoreDetailViewModel @Inject constructor(
 
     fun getImage(storeId: Int) {
         imageJob?.cancel()
-        recentlyUploadedImages.value = RecentlyUploadedStoreImages()
+        imageLocalChanges.value = StoreImageLocalChanges()
         imageJob = viewModelScope.launch {
-            combine(homeRepository.getStoreImages(storeId).cachedIn(viewModelScope), recentlyUploadedImages) { pagingData, uploaded ->
-                pagingData.withRecentlyUploadedFirst(uploaded)
+            combine(homeRepository.getStoreImages(storeId).cachedIn(viewModelScope), imageLocalChanges) { pagingData, changes ->
+                pagingData.withLocalChanges(changes)
             }.collect {
                 _imagePagingData.value = it
             }
         }
     }
 
-    private fun PagingData<ImageContentModel>.withRecentlyUploadedFirst(uploaded: RecentlyUploadedStoreImages) =
-        uploaded.images.asReversed().fold(filter { !uploaded.isUploadedHere(it) }) { pagingData, image ->
+    private fun PagingData<ImageContentModel>.withLocalChanges(changes: StoreImageLocalChanges) =
+        changes.uploadedImages.asReversed().fold(filter { !changes.hidesFromServerList(it) }) { pagingData, image ->
             pagingData.insertHeaderItem(item = image)
         }
 
