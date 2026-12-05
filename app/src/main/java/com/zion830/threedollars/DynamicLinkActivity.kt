@@ -87,7 +87,7 @@ class DynamicLinkActivity : AppCompatActivity() {
         val pushLink = intent.getStringExtra(LINK)
         val (deeplink, isExternal) = when {
             pushLink.isNotNullOrEmpty() ->
-                pushLink?.toUri().orEmpty() to intent.getBooleanExtra(EXTRA_EXTERNAL, false)
+                pushLink?.let(AppSchemeLink::toAbsolute)?.toUri().orEmpty() to intent.getBooleanExtra(EXTRA_EXTERNAL, false)
 
             intent.data?.scheme.toStringDefault().contains(SCHEME_DOLLARS) -> intent.data.orEmpty() to true
 
