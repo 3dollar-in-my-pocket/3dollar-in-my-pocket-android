@@ -22,7 +22,7 @@ CI 커버리지 표    스크린샷·영상 증거    작성자 체크
 
 | 계층 | 무엇을 검증 | 실행 주체·시점 | 증거 |
 |---|---|---|---|
-| **1. 유닛 테스트 코드** | ViewModel/State 전이, mapper·formatter·query builder, 응답 DTO 파싱 | `./gradlew testDebugUnitTest` — CI가 PR마다 | CI 코멘트의 TC 커버리지 표 |
+| **1. 유닛 테스트 코드** | ViewModel/State 전이, mapper·formatter·query builder, 응답 DTO 파싱 | `./gradlew testDebugUnitTest` — CI가 PR마다 | CI 체크 + Job Summary의 TC 커버리지 표 (실패하면 PR 코멘트) |
 | **2. 자동화 테스트 TC** | 에뮬레이터를 에이전트가 조작해 화면을 실제로 거치는 E2E. 탭·스와이프·딥링크를 넣고 스크린샷·영상으로 판정 | `3dollars:simulator-test` — PR 올리기 전, 이번 티켓 TC만 | PR 본문 "증거" 섹션의 스크린샷·영상 |
 | **3. 수동 테스트 TC** | 에뮬레이터로 상황 자체를 만들 수 없어 실기기·사람이 필요한 것 | 작성자 — PR 올리기 전 | PR 본문 체크박스 |
 
@@ -115,9 +115,15 @@ class HomeSheetLayoutTest {
 ### CI (PR 증거)
 
 `.github/workflows/test.yml`이 PR마다 `./gradlew testDebugUnitTest`를 돌리고:
-- `scripts/test-summary.sh`로 JUnit XML 결과를 마크다운(전체 결과 / 실패 목록 / **TC 커버리지 표**)으로 만들어 **PR 코멘트(갱신형)** 와 Job Summary에 붙인다
+- `scripts/test-summary.sh`로 JUnit XML 결과를 마크다운(전체 결과 / 실패 목록 / **TC 커버리지 표**)으로 만들어 **Job Summary**에 붙인다
+- `scripts/test-failure-comment.py`가 **실패했을 때와 다시 통과했을 때만** PR에 **새 코멘트**를 단다 (덮어쓰지 않아 실패 → 수정 → 통과 흐름이 PR에 남는다)
+  - 모두 통과(직전에도 실패 없음) → 코멘트 없음. 통과 증거는 초록 체크와 Job Summary
+  - 실패가 있으면 → 실패한 케이스만 (`클래스.테스트` · `파일:줄` · 메시지 한두 줄)
+  - 직전 실패 중 이번에 통과한 것 → "✅ 다시 통과" (남은 실패는 ❌로 같이)
+  - 실패 목록이 직전과 같으면 → 코멘트 없음 (푸시마다 같은 코멘트를 반복하지 않는다)
+  - 직전 실패 목록은 github-actions 봇이 단 마지막 코멘트의 숨김 마커 `<!-- test-failures {"failed": [...]} -->`에서 읽는다. 컴파일 오류 등으로 결과가 없으면 "빌드 실패" 코멘트를 달고 직전 실패는 결과 모름으로 이어 간다
 - 테스트 리포트를 아티팩트로 올린다(14일)
-- 실패한 테스트가 있으면 체크가 빨간불
+- 실패한 테스트가 있으면 체크가 빨간불 (`--continue`로 모든 모듈 테스트를 끝까지 돌린다)
 
 TC 커버리지 표는 메서드명 `TH{티켓}_TC{n}_` 접두로 뽑아 티켓별·스펙 번호순으로 정렬한다. 그래서 네이밍 규칙이 곧 증거 규칙이다. 스펙 TC 중 표에 없는 번호가 곧 미커버 TC다.
 스크린샷 테스트(Paparazzi 등)는 쓰지 않는다. UI 회귀는 2번 계층(자동화 TC)이 대신한다.
