@@ -30,6 +30,7 @@
 - Release APK: `./gradlew assembleRelease`
 - 단위 테스트: `./gradlew testDebugUnitTest` (CI 기준. `./gradlew test`는 전체 variant)
 - 모듈 의존 방향 검사: `scripts/check-module-deps.sh`
+- 정적 분석(CI `lint.yml`과 같은 범위): `./gradlew detekt ktlintCheck`. 포맷 자동 수정: `./gradlew ktlintFormat`. 규칙·baseline 위치는 `config/detekt/`, `config/ktlint/`, `detekt-rules/README.md`
 - 테스트 결과 요약(PR 코멘트 형식): `scripts/test-summary.sh`
 - 기기/에뮬레이터 테스트: `./gradlew connectedAndroidTest`
 - 의존성 확인: `./gradlew dependencies`

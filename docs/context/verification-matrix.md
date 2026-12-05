@@ -27,6 +27,7 @@ PR 위험도별 요구 수준은 `docs/process/pr-process.md`를 따른다.
 ./gradlew :app:assembleDebug
 ./gradlew testDebugUnitTest          # CI(test.yml)와 같은 범위
 scripts/check-module-deps.sh         # CI(lint.yml)와 같은 범위
+./gradlew detekt ktlintCheck         # CI(lint.yml)와 같은 범위. 포맷 자동 수정은 ktlintFormat
 tools/harness/run_minimal_checks.sh
 ```
 

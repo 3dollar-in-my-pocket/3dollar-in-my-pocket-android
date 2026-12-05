@@ -1,0 +1,1050 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="34" column="1" source="standard:no-trailing-spaces" />
+        <error line="45" column="1" source="standard:no-trailing-spaces" />
+        <error line="48" column="1" source="standard:no-trailing-spaces" />
+        <error line="51" column="1" source="standard:no-trailing-spaces" />
+        <error line="60" column="1" source="standard:no-trailing-spaces" />
+        <error line="66" column="1" source="standard:no-trailing-spaces" />
+        <error line="73" column="1" source="standard:no-trailing-spaces" />
+        <error line="79" column="1" source="standard:no-trailing-spaces" />
+        <error line="95" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/debug/java/com/zion830/threedollars/debug/DebugOverlay.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/debug/java/com/zion830/threedollars/debug/GALogStore.kt">
+        <error line="107" column="5" source="standard:spacing-between-declarations-with-comments" />
+    </file>
+    <file name="src/debug/java/com/zion830/threedollars/ui/home/design/HomeCurationDesignActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="52" column="1" source="standard:import-ordering" />
+        <error line="53" column="1" source="standard:import-ordering" />
+        <error line="54" column="1" source="standard:import-ordering" />
+        <error line="207" column="1" source="standard:indent" />
+        <error line="208" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ActivityStarterImpl.kt">
+        <error line="39" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="40" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/DeepLinkInfo.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="44" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/DynamicLinkActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/GlobalApplication.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/KakaoSchemeActivity.kt">
+        <error line="29" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="42" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/MainActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="66" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="81" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="502" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/MyFragmentsStarterImpl.kt">
+        <error line="17" column="13" source="standard:keyword-spacing" />
+        <error line="17" column="26" source="standard:curly-spacing" />
+        <error line="64" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/UserInfoViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="66" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="120" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="125" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/const/ArgumentKey.kt">
+        <error line="5" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/customview/ZoomImageView.kt">
+        <error line="87" column="44" source="standard:mixed-condition-operators" />
+        <error line="178" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/AppStatusDataSource.kt">
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/AppStatusDataSourceImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/AppStatusRepository.kt">
+        <error line="13" column="95" source="standard:colon-spacing" />
+        <error line="37" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/FavoriteMyFolderDataSourceImpl.kt">
+        <error line="46" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/FavoriteViewerDataSourceImpl.kt">
+        <error line="9" column="50" source="standard:parameter-list-spacing" />
+        <error line="9" column="51" source="standard:colon-spacing" />
+        <error line="21" column="63" source="standard:comma-spacing" />
+        <error line="45" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/MapDataSource.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/MapDataSourceImpl.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/UserDataSource.kt">
+        <error line="42" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="56" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/UserDataSourceImpl.kt">
+        <error line="58" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="79" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/AppUpdateDialog.kt">
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/LoginType.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/MenuType.kt">
+        <error line="61" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/EditNameRequest.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/EditReviewRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/FavoriteInfoRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/LoginRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/MyMenu.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/NewReview.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/NewReviewRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/NewStoreRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/PushInformationTokenRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/SignUpRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/request/UpdateMedalRequest.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/FAQByCategoryResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="28" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/FAQCategoryResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/NewReviewResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/StoreEmptyResponse.kt">
+        <error line="11" column="18" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/MyInfoResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/MyReviewResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/MyStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="23" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/Review.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/SignResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="20" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/User.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="29" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/UserActivityData.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="37" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/my/UserActivityResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/AppearanceDayModel.kt">
+        <error line="7" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossCategory.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossNearStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="14" column="2" source="standard:curly-spacing" />
+        <error line="37" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossStoreDetailModel.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="103" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossStoreDetailResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossStoreFeedbackFullResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="21" column="7" source="standard:no-empty-class-body" />
+        <error line="23" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="24" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossStoreFeedbackTypeResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="23" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/BossStoreMenu.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/CategoriesResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="43" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/Image.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/Location.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/Menu.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="19" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/NearStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/NewStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="16" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/OpenStatus.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/StoreDetail.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="70" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/datasource/model/v2/response/store/StoreDetailResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/di/LegacyNetworkModule.kt">
+        <error line="24" column="1" source="standard:indent" />
+        <error line="25" column="1" source="standard:indent" />
+        <error line="27" column="1" source="standard:indent" />
+        <error line="28" column="1" source="standard:indent" />
+        <error line="29" column="1" source="standard:indent" />
+        <error line="31" column="1" source="standard:indent" />
+        <error line="32" column="1" source="standard:indent" />
+        <error line="33" column="1" source="standard:indent" />
+        <error line="35" column="1" source="standard:indent" />
+        <error line="36" column="1" source="standard:indent" />
+        <error line="37" column="1" source="standard:indent" />
+        <error line="38" column="1" source="standard:indent" />
+        <error line="39" column="1" source="standard:indent" />
+        <error line="40" column="1" source="standard:indent" />
+        <error line="41" column="1" source="standard:indent" />
+        <error line="42" column="1" source="standard:indent" />
+        <error line="43" column="1" source="standard:indent" />
+        <error line="44" column="1" source="standard:indent" />
+        <error line="45" column="1" source="standard:indent" />
+        <error line="46" column="1" source="standard:indent" />
+        <error line="47" column="1" source="standard:indent" />
+        <error line="48" column="1" source="standard:indent" />
+        <error line="49" column="1" source="standard:indent" />
+        <error line="50" column="1" source="standard:indent" />
+        <error line="51" column="1" source="standard:indent" />
+        <error line="52" column="1" source="standard:indent" />
+        <error line="53" column="1" source="standard:indent" />
+        <error line="54" column="1" source="standard:indent" />
+        <error line="55" column="1" source="standard:indent" />
+        <error line="56" column="1" source="standard:indent" />
+        <error line="57" column="1" source="standard:indent" />
+        <error line="58" column="1" source="standard:indent" />
+        <error line="60" column="1" source="standard:indent" />
+        <error line="61" column="1" source="standard:indent" />
+        <error line="62" column="1" source="standard:indent" />
+        <error line="63" column="1" source="standard:indent" />
+        <error line="65" column="1" source="standard:indent" />
+        <error line="66" column="1" source="standard:indent" />
+        <error line="67" column="1" source="standard:indent" />
+        <error line="68" column="1" source="standard:indent" />
+        <error line="69" column="1" source="standard:indent" />
+        <error line="70" column="1" source="standard:indent" />
+        <error line="71" column="1" source="standard:indent" />
+        <error line="72" column="1" source="standard:indent" />
+        <error line="74" column="1" source="standard:indent" />
+        <error line="75" column="1" source="standard:indent" />
+        <error line="76" column="1" source="standard:indent" />
+        <error line="77" column="1" source="standard:indent" />
+        <error line="78" column="1" source="standard:indent" />
+        <error line="79" column="1" source="standard:indent" />
+        <error line="80" column="1" source="standard:indent" />
+        <error line="81" column="1" source="standard:indent" />
+        <error line="82" column="1" source="standard:indent" />
+        <error line="84" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="85" column="1" source="standard:indent" />
+        <error line="86" column="1" source="standard:indent" />
+        <error line="87" column="1" source="standard:indent" />
+        <error line="88" column="1" source="standard:indent" />
+        <error line="89" column="1" source="standard:indent" />
+        <error line="90" column="1" source="standard:indent" />
+        <error line="91" column="1" source="standard:indent" />
+        <error line="91" column="5" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/di/SourceModule.kt">
+        <error line="7" column="1" source="standard:no-wildcard-imports" />
+        <error line="45" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/network/NewServiceApi.kt">
+        <error line="91" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="192" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="193" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/CommunityFragment.kt">
+        <error line="284" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="285" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/CommunityPollAdapter.kt">
+        <error line="63" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="193" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="217" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="218" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/CommunityStoreAdapter.kt">
+        <error line="31" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/CommunityViewModel.kt">
+        <error line="110" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="257" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/CreatePollDialog.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="83" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="107" column="80" source="standard:comma-spacing" />
+        <error line="116" column="80" source="standard:comma-spacing" />
+        <error line="137" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="138" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/DescriptionChoiceAdapter.kt">
+        <error line="29" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="41" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/DistrictChoiceAdapter.kt">
+        <error line="29" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="41" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/NeighborHoodsChoiceDialog.kt">
+        <error line="81" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/ReportChoiceAdapter.kt">
+        <error line="29" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="39" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/dialog/ReportChoiceDialog.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="40" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="45" column="26" source="standard:keyword-spacing" />
+        <error line="118" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/poll/PollCommentAdapter.kt">
+        <error line="83" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="86" column="109" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/poll/PollDetailActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="195" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="195" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="329" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="353" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/poll/PollDetailViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="244" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/polls/PollListActivity.kt">
+        <error line="188" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/polls/PollListAdapter.kt">
+        <error line="112" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="144" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/polls/PollListViewModel.kt">
+        <error line="116" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="122" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/community/utils/Utils.kt">
+        <error line="26" column="7" source="standard:keyword-spacing" />
+        <error line="26" column="22" source="standard:curly-spacing" />
+        <error line="26" column="22" source="standard:then-spacing" />
+        <error line="48" column="7" source="standard:keyword-spacing" />
+        <error line="48" column="22" source="standard:curly-spacing" />
+        <error line="48" column="22" source="standard:then-spacing" />
+        <error line="55" column="36" source="standard:parameter-list-spacing" />
+        <error line="55" column="37" source="standard:comma-spacing" />
+        <error line="55" column="45" source="standard:parameter-list-spacing" />
+        <error line="55" column="46" source="standard:colon-spacing" />
+        <error line="55" column="53" source="standard:function-return-type-spacing" />
+        <error line="55" column="54" source="standard:colon-spacing" />
+        <error line="55" column="62" source="standard:curly-spacing" />
+        <error line="55" column="62" source="standard:function-start-of-body-spacing" />
+        <error line="59" column="73" source="standard:keyword-spacing" />
+        <error line="60" column="75" source="standard:keyword-spacing" />
+        <error line="74" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/AllDeleteFavoriteDialog.kt">
+        <error line="50" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/DeleteStoreDialog.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/DirectionBottomDialog.kt">
+        <error line="62" column="34" source="standard:string-template" />
+        <error line="62" column="63" source="standard:string-template" />
+        <error line="76" column="34" source="standard:string-template" />
+        <error line="76" column="62" source="standard:string-template" />
+        <error line="115" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/LoginRequestDialog.kt">
+        <error line="37" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="100" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="100" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="204" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="205" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/MarkerClickDialog.kt">
+        <error line="29" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="90" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/MarketingDialog.kt">
+        <error line="41" column="152" source="standard:comma-spacing" />
+        <error line="41" column="162" source="standard:comma-spacing" />
+        <error line="47" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="183" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/MedalInfoDialog.kt">
+        <error line="52" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/ReportReviewDialog.kt">
+        <error line="44" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/ReviewPhotoDialog.kt">
+        <error line="20" column="1" source="standard:no-trailing-spaces" />
+        <error line="23" column="51" source="standard:no-trailing-spaces" />
+        <error line="61" column="1" source="standard:no-trailing-spaces" />
+        <error line="64" column="28" source="standard:no-trailing-spaces" />
+        <error line="96" column="1" source="standard:no-trailing-spaces" />
+        <error line="97" column="43" source="standard:no-trailing-spaces" />
+        <error line="98" column="22" source="standard:no-trailing-spaces" />
+        <error line="121" column="1" source="standard:no-trailing-spaces" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/StorePhotoDialog.kt">
+        <error line="73" column="11" source="standard:keyword-spacing" />
+        <error line="150" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/VersionUpdateDialog.kt">
+        <error line="80" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/category/SelectCategoryEffect.kt">
+        <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/category/SelectCategoryState.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="24" column="6" source="standard:colon-spacing" />
+        <error line="28" column="6" source="standard:colon-spacing" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/category/SelectCategoryViewModel.kt">
+        <error line="222" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/dialog/category/composable/CategoryListScreen.kt">
+        <error line="142" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="315" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/EditAddressBottomSheetDialogFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/EditStoreFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/compose/EditMenuScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/compose/EditStoreComponents.kt">
+        <error line="116" column="10" source="standard:curly-spacing" />
+        <error line="116" column="10" source="standard:then-spacing" />
+        <error line="116" column="14" source="standard:curly-spacing" />
+        <error line="116" column="14" source="standard:keyword-spacing" />
+        <error line="194" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="214" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="215" column="1" source="standard:indent" />
+        <error line="216" column="1" source="standard:indent" />
+        <error line="217" column="1" source="standard:indent" />
+        <error line="218" column="1" source="standard:indent" />
+        <error line="219" column="1" source="standard:indent" />
+        <error line="220" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/compose/EditStoreInfoScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/ui/compose/EditStoreScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="196" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/edit/viewModel/EditStoreViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="132" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="318" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="384" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="441" column="1" source="standard:indent" />
+        <error line="978" column="1" source="standard:indent" />
+        <error line="979" column="1" source="standard:indent" />
+        <error line="980" column="1" source="standard:indent" />
+        <error line="981" column="1" source="standard:indent" />
+        <error line="987" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/FavoriteMyFolderActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/FavoriteMyFolderRecyclerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="51" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/FavoriteMyInfoEditActivity.kt">
+        <error line="113" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/FavoriteMyInfoEditViewModel.kt">
+        <error line="31" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/viewer/FavoriteBindingAdapter.kt">
+        <error line="27" column="31" source="standard:parameter-list-spacing" />
+        <error line="27" column="32" source="standard:colon-spacing" />
+        <error line="27" column="93" source="standard:curly-spacing" />
+        <error line="27" column="93" source="standard:function-start-of-body-spacing" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/viewer/FavoriteViewerActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/viewer/FavoriteViewerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="10" column="200" source="standard:max-line-length" />
+        <error line="16" column="49" source="standard:comma-spacing" />
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/favorite/viewer/FavoriteViewerViewModel.kt">
+        <error line="87" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="88" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/feed/model/FeedBadgeText.kt">
+        <error line="44" column="16" source="standard:mixed-condition-operators" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/feed/ui/FeedCard.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/feed/ui/FeedListScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/feed/viewModel/FeedListViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/adapter/AroundStoreListViewRecyclerAdapter.kt">
+        <error line="31" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="34" column="32" source="standard:parameter-list-spacing" />
+        <error line="34" column="33" source="standard:colon-spacing" />
+        <error line="63" column="125" source="standard:comma-spacing" />
+        <error line="133" column="54" source="standard:keyword-spacing" />
+        <error line="134" column="57" source="standard:keyword-spacing" />
+        <error line="135" column="55" source="standard:keyword-spacing" />
+        <error line="193" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/adapter/AroundStoreMapViewRecyclerAdapter.kt">
+        <error line="38" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="64" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="220" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="292" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/adapter/RecentSearchAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="46" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/adapter/SearchAddressRecyclerAdapter.kt">
+        <error line="18" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="25" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/adapter/SelectCategoryRecyclerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="39" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="61" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="99" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/ui/HomeFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="288" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="320" column="1" source="standard:no-trailing-spaces" />
+        <error line="326" column="1" source="standard:no-trailing-spaces" />
+        <error line="933" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1028" column="1" source="standard:no-trailing-spaces" />
+        <error line="1049" column="1" source="standard:no-trailing-spaces" />
+        <error line="1062" column="1" source="standard:no-trailing-spaces" />
+        <error line="1063" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1086" column="1" source="standard:no-trailing-spaces" />
+        <error line="1113" column="1" source="standard:no-trailing-spaces" />
+        <error line="1116" column="1" source="standard:no-trailing-spaces" />
+        <error line="1170" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1188" column="1" source="standard:no-trailing-spaces" />
+        <error line="1212" column="1" source="standard:no-trailing-spaces" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/ui/HomeListViewFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/ui/SearchAddressFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="146" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/ui/compose/HomeBottomSheetContent.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/ui/compose/HomeFilterChips.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/viewModel/HomeViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/home/viewModel/SearchAddressViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="115" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/SignUpConstant.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/model/SignUpUiModel.kt">
+        <error line="17" column="67" source="standard:no-multi-spaces" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/ui/LoginActivity.kt">
+        <error line="103" column="1" source="standard:indent" />
+        <error line="104" column="1" source="standard:indent" />
+        <error line="117" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="142" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/ui/SignUpActivity.kt">
+        <error line="250" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/ui/composable/SignUpScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/viewModel/InputNameViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="108" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/viewModel/LoginViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="100" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/login/viewModel/SignUpViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="102" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/ui/FullScreenMapActivity.kt">
+        <error line="90" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/ui/FullScreenNaverMapFragment.kt">
+        <error line="24" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/ui/NaverMapFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="199" column="80" source="standard:paren-spacing" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/ui/StoreAddNaverMapFragment.kt">
+        <error line="50" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/ui/StoreCertificationNaverMapFragment.kt">
+        <error line="87" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/map/viewModel/MarkerClickViewModel.kt">
+        <error line="63" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/MyPageFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="112" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="113" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/MyPageViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="44" column="45" source="standard:op-spacing" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/commponent/MyPageComponent.kt">
+        <error line="61" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/data/MyPageButton.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="19" column="1" source="standard:indent" />
+        <error line="32" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/data/MyPageSectionTitle.kt">
+        <error line="10" column="14" source="standard:parameter-list-spacing" />
+        <error line="10" column="15" source="standard:colon-spacing" />
+        <error line="29" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/data/MyPageShop.kt">
+        <error line="108" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/data/MyPageUserInformation.kt">
+        <error line="7" column="79" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/data/MyVoteHistory.kt">
+        <error line="7" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="49" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/screen/MyPageScreen.kt">
+        <error line="87" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="143" column="32" source="standard:paren-spacing" />
+        <error line="166" column="32" source="standard:paren-spacing" />
+        <error line="191" column="32" source="standard:paren-spacing" />
+        <error line="708" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/my/page/team/MyPageTeamActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="87" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="87" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="92" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="96" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="96" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="100" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="100" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="108" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/FaqBindingAdapter.kt">
+        <error line="8" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/FaqRecyclerAdapter.kt">
+        <error line="28" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/FeedBackItemAdapter.kt">
+        <error line="8" column="78" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MedalInfoRecyclerAdapter.kt">
+        <error line="8" column="106" source="standard:no-empty-class-body" />
+        <error line="9" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MedalRecyclerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MyBossReviewRecyclerAdapter.kt">
+        <error line="41" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MyPageBindingAdapter.kt">
+        <error line="15" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="113" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MyPageRecyclerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="119" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MyReviewRecyclerAdapter.kt">
+        <error line="32" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="33" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="36" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/MyStoreRecyclerAdapter.kt">
+        <error line="50" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/adapter/ReviewPagerFragmentStateAdapter.kt">
+        <error line="24" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="25" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/AskFragment.kt">
+        <error line="70" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/EditNameFragment.kt">
+        <error line="91" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/FAQFragment.kt">
+        <error line="88" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/FeedBackFragmentItem.kt">
+        <error line="74" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="77" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyMedalFragment.kt">
+        <error line="30" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="91" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyPageSettingFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="194" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyReviewFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="32" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="38" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="72" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyStoreFragment.kt">
+        <error line="142" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyVisitHistoryFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="170" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/ReviewFragmentItem.kt">
+        <error line="102" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="105" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/viewModel/FAQViewModel.kt">
+        <error line="44" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/viewModel/MyMealViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/viewModel/MyReviewViewModel.kt">
+        <error line="48" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="49" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/mypage/viewModel/MyStoreViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="41" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/popup/PopupViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="96" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/splash/ui/SplashActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/splash/viewModel/SplashViewModel.kt">
+        <error line="77" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="95" column="1" source="standard:no-empty-first-line-in-method-block" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/boss/adapter/BossReviewRecyclerAdapter.kt">
+        <error line="11" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="30" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="30" column="1" source="standard:no-empty-first-line-in-method-block" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/boss/adapter/ReviewImageSliderAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="17" column="53" source="standard:no-trailing-spaces" />
+        <error line="18" column="24" source="standard:no-trailing-spaces" />
+        <error line="31" column="1" source="standard:no-trailing-spaces" />
+        <error line="38" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/contributor/ui/StoreContributorActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="311" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/contributor/viewModel/StoreContributorViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/post/ui/StorePostListActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/model/StoreDetailSduiContract.kt">
+        <error line="72" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="114" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="126" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="128" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="130" column="5" source="standard:spacing-between-declarations-with-comments" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/ui/StoreDetailSduiContent.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/ui/StoreDetailSduiNavigator.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="238" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/ui/StoreDetailSduiSlots.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/viewModel/StoreDetailSduiViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/MoreImageAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="34" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/MoreReviewAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="86" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/StoreDetailBindingAdapter.kt">
+        <error line="54" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/StoreImageSliderAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="12" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="27" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/MoreImageActivity.kt">
+        <error line="143" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="153" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/StoreCertificationAvailableFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/StoreCertificationFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/StoreReviewDetailActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="173" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/compose/StoreDetailDisplayItemOverlay.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/viewModel/StoreCertificationViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="100" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/viewModel/StoreDetailViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="67" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="93" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/webview/WebActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/adapter/AddCategoryRecyclerAdapter.kt">
+        <error line="85" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/adapter/EditCategoryMenuRecyclerAdapter.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/menuextraction/MenuExtractionScreens.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/menuextraction/MenuExtractionViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/AddStoreDetailFragment.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/BossDownloadDialog.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="218" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/NewAddressFragment.kt">
+        <error line="419" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/AddStoreFlowScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/CompletionScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="271" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="295" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/MenuCategoryScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/MenuDetailScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/MenuEditorComponents.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/RequiredInfoScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/StoreDetailScreen.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="352" column="32" source="standard:comma-spacing" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/viewModel/AddStoreContract.kt">
+        <error line="46" column="1" source="standard:indent" />
+        <error line="47" column="1" source="standard:indent" />
+        <error line="48" column="1" source="standard:indent" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/ui/write/viewModel/AddStoreViewModel.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="195" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/FileUtils.kt">
+        <error line="79" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/LegacySharedPrefUtils.kt">
+        <error line="67" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/NaverMapUtils.kt">
+        <error line="6" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/SizeUtils.kt">
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/StringUtils.kt">
+        <error line="26" column="1" source="standard:no-blank-line-before-rbrace" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/SystemUtils.kt">
+        <error line="57" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/ThreedollarsMessagingService.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="24" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="86" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="87" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/zion830/threedollars/utils/TouchableWrapper.kt">
+        <error line="12" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="12" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="37" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/feed/FeedNewsFixtures.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/feed/FeedNewsSectionStateTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/home/data/HomeCurationTestFixtures.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/home/data/HomeListCardFavoriteTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/home/data/HomeListCardStorePreviewTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/storeDetail/sdui/StoreDetailActionResolverTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/storeDetail/sdui/StoreDetailAdLoadPolicyTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/zion830/threedollars/ui/storeDetail/sdui/StorePreviewSectionsTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+</baseline>

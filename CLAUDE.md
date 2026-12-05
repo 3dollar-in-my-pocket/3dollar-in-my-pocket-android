@@ -31,6 +31,7 @@
 - Release APK: `./gradlew assembleRelease`
 - 단위 테스트: `./gradlew testDebugUnitTest` (CI 기준. `./gradlew test`는 전체 variant)
 - 모듈 의존 방향 검사: `scripts/check-module-deps.sh`
+- 정적 분석(CI `lint.yml`과 같은 범위): `./gradlew detekt ktlintCheck`. 포맷 자동 수정: `./gradlew ktlintFormat`. 규칙·baseline 위치는 `config/detekt/`, `config/ktlint/`, `detekt-rules/README.md`
 - 기기/에뮬레이터 테스트: `./gradlew connectedAndroidTest`
 - 의존성 확인: `./gradlew dependencies`
 - 필요한 범위의 최소 Gradle task를 우선 사용하고, full clean build는 필요한 경우에만 실행한다.
@@ -76,7 +77,7 @@
 
 ## Coding Style
 
-- Kotlin coding conventions와 주변 코드 스타일을 따른다.
+- 포맷은 ktlint, 아키텍처 규칙(R4~R9: API 호출 위치, ViewModel UI 의존·베이스 상속, 색 하드코딩, 파일·함수·클래스 길이, print)은 detekt가 CI에서 막는다. 그 밖은 주변 코드 스타일을 따른다.
 - 의미 있는 이름과 작은 함수 단위를 선호한다.
 - 공개 API나 설명이 필요한 타입/함수에는 KDoc을 사용한다.
 - production code에 의미 없는 `//` 주석을 추가하지 않는다.

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/main/java/com/threedollar/data/community/datasource/CommunityDataSource.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="25" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="50" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/datasource/CommunityDataSourceImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="126" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/di/CommunityDataSourceModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/di/CommunityRepositoryModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/CommunityMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="177" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/GetPollCommentListResponseMapper.kt">
+        <error line="87" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="88" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/GetPollListResponseMapper.kt">
+        <error line="90" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/GetPollResponseMapper.kt">
+        <error line="81" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/GetPopularStoresResponseMapper.kt">
+        <error line="55" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/mapper/GetUserPollListResponseMapper.kt">
+        <error line="9" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="58" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/community/repository/CommunityRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="4" column="1" source="standard:import-ordering" />
+        <error line="257" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="258" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/HomeMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="545" column="1" source="standard:indent" />
+        <error line="579" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="677" column="1" source="standard:indent" />
+        <error line="849" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSource.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="112" column="64" source="standard:parameter-list-spacing" />
+        <error line="112" column="65" source="standard:colon-spacing" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSourceImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/ImagePagingDataSource.kt">
+        <error line="42" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/PlacePagingDataSource.kt">
+        <error line="43" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/ReviewPagingDataSource.kt">
+        <error line="42" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/di/HomeDataSourceModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/di/HomeRepositoryModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/repository/HomeRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="333" column="116" source="standard:function-start-of-body-spacing" />
+        <error line="333" column="116" source="standard:no-line-break-before-assignment" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/KakaoLoginDataSource.kt">
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/KakaoLoginDataSourceImpl.kt">
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/LoginDataSource.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/LoginDataSourceImpl.kt">
+        <error line="49" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/LoginRemoteDataSource.kt">
+        <error line="17" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/datasource/LoginRemoteDataSourceImpl.kt">
+        <error line="31" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/di/LoginRepositoryModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/mapper/FeedbackTypeMapper.kt">
+        <error line="19" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/login/repository/SignUpRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/datasource/MyFeedbacksDataSourceImpl.kt">
+        <error line="38" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/datasource/MyReviewDataSourceImpl.kt">
+        <error line="21" column="61" source="standard:comma-spacing" />
+        <error line="42" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/datasource/MyStoreDataSourceImpl.kt">
+        <error line="39" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/datasource/MyVisitHistoryDataSourceImpl.kt">
+        <error line="39" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/di/MyDataSourceModule.kt">
+        <error line="41" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/di/MyRepositoryModule.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/mapper/FavoriteStoresMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="42" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/mapper/UserInfoMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="48" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/mapper/UserPollsMapper.kt">
+        <error line="51" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/mapper/VisitHistoryMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="50" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/my/repository/MyRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="70" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="71" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/HomeBottomSheetScreenMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/HomeCurationScreenMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/HomeFilterScreenMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/ScreenMapper.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/datasource/ScreenRemoteDataSource.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/datasource/ScreenRemoteDataSourceImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/screen/repository/ScreenRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/store/repository/StoreRepositoryImpl.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/threedollar/data/screen/HomeBottomSheetScreenMapperTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/test/java/com/threedollar/data/screen/HomeCurationScreenMapperTest.kt">
+        <error line="200" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="200" column="5" source="standard:spacing-between-declarations-with-comments" />
+    </file>
+</baseline>
