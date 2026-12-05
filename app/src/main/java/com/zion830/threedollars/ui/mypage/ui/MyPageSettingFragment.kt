@@ -29,6 +29,7 @@ import com.zion830.threedollars.UserInfoViewModel
 import com.zion830.threedollars.databinding.FragmentMypageSettingBinding
 import com.zion830.threedollars.datasource.model.LoginType
 import com.zion830.threedollars.ui.splash.ui.SplashActivity
+import com.zion830.threedollars.ui.webview.WebActivity
 import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import com.zion830.threedollars.utils.getMarketingDate
 import com.zion830.threedollars.utils.showToast
@@ -119,9 +120,13 @@ class MyPageSettingFragment :
             activity?.supportFragmentManager?.popBackStack()
         }
         binding.layoutTerms.setOnClickListener {
-            val browserIntent =
-                Intent(Intent.ACTION_VIEW, Uri.parse(getString(CommonR.string.terms_of_service_url)))
-            startActivity(browserIntent)
+            startActivity(
+                WebActivity.getIntent(
+                    context = requireContext(),
+                    url = getString(CommonR.string.terms_of_service_url),
+                    title = getString(CommonR.string.web_title_terms_of_service),
+                ),
+            )
         }
         binding.layoutTeamIntroduce.setOnClickListener {
             val browserIntent = Intent(requireContext(), MyPageTeamActivity::class.java)
@@ -190,7 +195,6 @@ class MyPageSettingFragment :
             .setMessage(CommonR.string.delete_account_confirm)
             .setCancelable(true)
             .setNegativeButton(android.R.string.cancel) { _, _ ->
-
             }
             .setPositiveButton(zion830.com.common.R.string.ok) { _, _ -> tryDeleteAccount() }
             .create()
