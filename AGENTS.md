@@ -83,6 +83,11 @@
 - 새 리소스를 만들기 전에 기존 리소스와 `docs/context/resource-rules-current.md`를 확인한다.
 - 프로젝트 기존 유틸리티와 패턴을 새 추상화보다 우선한다.
 
+## Coding Style
+
+- 주석을 쓰지 않는다(KDoc, `//`, `/* */`, 테스트의 Given/When/Then 표시 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
+- 예외는 도구 지시뿐이다: ktlint·detekt 억제 지시, 자동 생성 파일, 라이선스 헤더.
+
 ## Build Config
 
 - 환경별 값은 커밋하지 않는다. 로컬은 `local.properties`, Firebase 설정은 `app/src/google-services.json`(release)·`app/src/debug/google-services.json`(debug)을 팀 내부에서 받아 둔다. 둘 다 `.gitignore` 대상이다.
