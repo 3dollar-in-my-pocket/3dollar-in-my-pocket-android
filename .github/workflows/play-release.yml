@@ -2,6 +2,8 @@ name: Play Release
 
 # release/** 브랜치에서 수동 실행한다. release AAB 를 내부 테스트·프로덕션에 올리고 프로덕션 심사 제출까지 한다.
 # 관리형 게시가 꺼져 있으면 심사 통과 즉시 출시된다. 출시 후 Release PR 을 develop 에 머지한다(docs/process/play-release.md).
+# .github/play-store/listing/ko-KR/{featureGraphic,phoneScreenshots}/ 에 이미지가 있으면 같은 edit 으로 스토어 이미지도 교체하고,
+# 커밋이 끝나면 그 폴더를 지우는 커밋을 이 브랜치에 push 해 다음 릴리즈에 다시 올라가지 않게 한다.
 #   gh workflow run "Play Release" --ref release/v4.37.0 -f whats_new="$(cat whats_new.txt)"
 
 on:
@@ -21,11 +23,12 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write  # 스토어 이미지 업로드 후 이미지 폴더 삭제 커밋을 push 한다
 
 env:
   JAVA_VERSION: '17'
   PACKAGE_NAME: com.zion830.threedollars
+  LISTING_DIR: .github/play-store/listing
 
 jobs:
   release:
@@ -127,6 +130,28 @@ jobs:
         run: |
           pip install -q google-api-python-client==2.151.0 google-auth==2.36.0
           python .github/scripts/play_release.py
+
+      # 이미지는 방금 커밋한 edit 으로 스토어에 들어갔다. 폴더를 지워 다음 릴리즈에서 다시 올리지 않는다.
+      # 실행 중 브랜치에 다른 push 가 있었을 수 있어 원격 최신 커밋 위에서 지운다. 실패해도 제출은 끝난 상태라 경고만 남긴다.
+      - name: Remove uploaded store images
+        if: ${{ steps.play.outputs.images_uploaded == 'true' }}
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --depth=1 origin "$GITHUB_REF_NAME"
+          git checkout -f -B store-images-cleanup FETCH_HEAD
+          if [ -z "$(git ls-files "$LISTING_DIR")" ]; then
+            echo "이미 지워져 있다."
+            exit 0
+          fi
+          git rm -r -q "$LISTING_DIR"
+          git commit -q -m "chore: ${{ steps.version.outputs.tag_name }} 스토어 이미지 업로드 완료, 이미지 폴더 정리"
+          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
+            echo "::warning::스토어 이미지 폴더 삭제 커밋을 push 하지 못했다. 다음 릴리즈 전에 $LISTING_DIR 를 직접 지워야 같은 이미지가 다시 올라가지 않는다."
+            exit 1
+          fi
+          echo "- 스토어 이미지 폴더 삭제 커밋: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Notify Discord
         if: ${{ always() && !inputs.dry_run }}
