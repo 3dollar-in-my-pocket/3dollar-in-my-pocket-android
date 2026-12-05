@@ -8,6 +8,7 @@ import com.threedollar.domain.home.data.store.PostUserStoreModel
 import com.threedollar.domain.home.data.store.SelectCategoryModel
 import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
+import com.zion830.threedollars.ui.address.AddressLabel
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
 import com.zion830.threedollars.ui.dialog.category.StoreCategory
 import java.io.File
@@ -19,6 +20,7 @@ object AddStoreContract {
         val storeType: String? = null,
         val address: String = "",
         val selectedLocation: LatLng? = null,
+        val locationAddress: AddressLabel = AddressLabel.Loading,
         val selectCategoryList: List<SelectCategoryModel> = emptyList(),
         val selectedCategoryId: String? = null,
         val storeCategories: List<StoreCategory> = emptyList(),
@@ -44,8 +46,8 @@ object AddStoreContract {
         val isStoreDetailCompleted: Boolean
             get() = selectedPaymentMethods.isNotEmpty() ||
                     selectedDays.isNotEmpty() ||
-                    !openingHours.startTime.isNullOrBlank() ||
-                    !openingHours.endTime.isNullOrBlank()
+                !openingHours.startTime.isNullOrBlank() ||
+                !openingHours.endTime.isNullOrBlank()
     }
 
     sealed class Intent {
