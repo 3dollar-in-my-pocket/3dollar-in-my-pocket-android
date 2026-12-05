@@ -192,7 +192,7 @@ internal fun HomeBottomSheetContent(
         val containerHeightPx = with(density) { maxHeight.toPx().roundToInt() }
         val collapsedPeekHeightPx = with(density) { collapsedPeekHeight.toPx().roundToInt() }
         val minimizedPeekHeightPx = with(density) {
-            HomeSheetLayout.minimizedPeekHeightDp(hasTabs = curationState.tabs.isNotEmpty()).dp.toPx().roundToInt()
+            HomeSheetLayout.minimizedPeekHeightDp(hasTabs = curationState.tabs.any { it.viewType in SDHomeBottomSheetViewType.supported }).dp.toPx().roundToInt()
         }
         val dragSettleThresholdPx = with(density) { 24.dp.toPx() }
         val storeDetailFullOffsetPx = if (storeDetailNavigationBar != null) {
@@ -547,7 +547,7 @@ internal fun HomeBottomSheetContent(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(top = if (showsHandle) HomeSheetLayout.CONTENT_TOP_INSET_DP.dp else 0.dp),
+                    .padding(top = if (storeScreen == null) HomeSheetLayout.CONTENT_TOP_INSET_DP.dp else 0.dp),
             ) {
                 if (storeScreen != null) {
                     Box(
