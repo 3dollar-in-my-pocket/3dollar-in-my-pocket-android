@@ -46,13 +46,22 @@ class UserInfoMapperTest {
     }
 
     @Test
-    fun `TH1671_TC3_medalId가없는보유칭호는_보유목록에서뺀다`() {
+    fun `TH1671_TC3_medalId가없거나0인보유칭호는_보유목록에서뺀다`() {
         val response = UserWithDetailApiResponse(
-            ownedMedals = listOf(Medal(medalId = 3), Medal(medalId = null)),
+            ownedMedals = listOf(Medal(medalId = 3), Medal(medalId = null), Medal(medalId = 0)),
         )
 
         val model = UserInfoMapper.toDomainModel(response)
 
         assertEquals(listOf("3"), model.ownedMedalIds)
+    }
+
+    @Test
+    fun `TH1671_TC2_activities가null로와도_크래시없이_활동수치는기본값이다`() {
+        val response = UserWithDetailApiResponse(activities = null)
+
+        val model = UserInfoMapper.toDomainModel(response)
+
+        assertEquals(UserActivityModel(), model.activity)
     }
 }
