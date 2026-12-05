@@ -1042,7 +1042,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         val cachedLocation = naverMapFragment.getCachedUserLocation()
         val fallbackLocation = cachedLocation ?: NaverMapUtils.DEFAULT_LOCATION
         val deviceLocationAvailable = cachedLocation != null && isLocationAvailable()
-        val landing = viewModel.storeLanding.value
+        val landing = viewModel.storeLanding.value?.takeIf { it.refetchesAroundStores }
         if (landing != null) {
             viewModel.updateCurrentLocation(fallbackLocation, deviceLocationAvailable = deviceLocationAvailable)
             moveToStoreLanding(landing)
@@ -1098,7 +1098,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 return@moveToCurrentLocation
             }
 
-            val landing = viewModel.storeLanding.value
+            val landing = viewModel.storeLanding.value?.takeIf { it.refetchesAroundStores }
             if (landing != null) {
                 viewModel.updateCurrentLocation(currentLocation)
                 moveToStoreLanding(landing)

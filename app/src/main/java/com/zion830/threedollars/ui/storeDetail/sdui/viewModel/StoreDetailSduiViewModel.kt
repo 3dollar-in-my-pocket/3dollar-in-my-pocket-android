@@ -115,7 +115,7 @@ class StoreDetailSduiViewModel @Inject constructor(
             is StoreDetailSduiUiIntent.OnStoreReportSubmit -> reportStore(intent.deleteReasonType)
             is StoreDetailSduiUiIntent.OnReviewReportSubmit -> reportReview(intent)
             is StoreDetailSduiUiIntent.OnImagesSelected -> uploadImages(intent.images)
-            StoreDetailSduiUiIntent.OnStoreChanged -> fetch(keepContent = true)
+            StoreDetailSduiUiIntent.OnStoreChanged -> refreshStore()
             is StoreDetailSduiUiIntent.OnDisplayItemDisplayed -> displayItemController.onDisplayed(intent.item)
             is StoreDetailSduiUiIntent.OnVisitInducementClick -> displayItemController.onVisitClick(intent.isOpened)
             is StoreDetailSduiUiIntent.OnDisappearanceReasonClick -> displayItemController.onReasonClick(intent.reason)
@@ -150,7 +150,12 @@ class StoreDetailSduiViewModel @Inject constructor(
         if (intent.withPreview) fetchPreview(intent.storeId)
     }
 
-    private fun fetchPreview(storeId: String) {
+    private fun refreshStore() {
+        fetch(keepContent = true)
+        if (previewStore.value != null) fetchPreview(stateStore.value.storeId, logsPageView = false)
+    }
+
+    private fun fetchPreview(storeId: String, logsPageView: Boolean = true) {
         launch {
             val screen = storeRepository.getStorePreviewScreen(storeId = storeId, lat = latitude, lng = longitude)
                 .getOrNull()
@@ -158,7 +163,7 @@ class StoreDetailSduiViewModel @Inject constructor(
             val sections = StorePreviewSections.from(screen.sections)
             val preview = sections.filterIsInstance<SDStorePreviewSectionModel>().firstOrNull() ?: return@launch
             if (stateStore.value.storeId != storeId) return@launch
-            logger.pageView(screen.viewLog)
+            if (logsPageView) logger.pageView(screen.viewLog)
             previewSectionsStore.value = sections
             previewStore.value = preview
             stateStore.update {
