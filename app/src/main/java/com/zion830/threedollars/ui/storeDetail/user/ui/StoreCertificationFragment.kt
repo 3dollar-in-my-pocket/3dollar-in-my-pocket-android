@@ -21,6 +21,7 @@ import com.zion830.threedollars.ui.storeDetail.user.ui.StoreCertificationAvailab
 import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreCertificationViewModel
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.SizeUtils
+import com.zion830.threedollars.utils.isPreciseLocationAvailable
 import dagger.hilt.android.AndroidEntryPoint
 import zion830.com.common.base.onSingleClick
 import zion830.com.common.ext.isNotNullOrEmpty
@@ -61,8 +62,8 @@ class StoreCertificationFragment : BaseFragment<LayoutCertificationBinding, Stor
         initButton()
 
         viewModel.needUpdate.observe(viewLifecycleOwner) {
-            naverMapFragment.updateMyLatestLocation {
-                bindDistance(it)
+            naverMapFragment.updateMyLatestLocation { location ->
+                bindDistance(location.takeIf { isPreciseLocationAvailable() })
                 val temp = progress
                 binding.ivProgress.x = min(minX, binding.ivProgress.x + (maxWidth * ((temp - progress) / 100.0)).toInt())
             }
