@@ -25,11 +25,10 @@
         android:layout_height="30dp"
         android:background="@android:color/transparent"
         android:contentDescription="@string/close"
-        android:src="@drawable/ic_close"
+        android:src="@drawable/ic_close_circle_gray40_30"
         app:layout_constraintBottom_toBottomOf="@id/tv_title"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tv_title"
-        app:tint="@color/gray40" />
+        app:layout_constraintTop_toTopOf="@id/tv_title" />
 
     <TextView
         android:id="@+id/tv_title2"
