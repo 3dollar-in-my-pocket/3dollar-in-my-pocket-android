@@ -78,6 +78,7 @@ import com.zion830.threedollars.utils.getCurrentLocationName
 import com.zion830.threedollars.utils.navigateSafe
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -310,7 +311,7 @@ fun NaverMapSection(
 
     LaunchedEffect(cameraPositionState) {
         snapshotFlow { cameraPositionState.isMoving }
-            .collect { isMoving ->
+            .collectLatest { isMoving ->
                 if (!isMoving) {
                     delay(300)
                     val target = cameraPositionState.position.target
