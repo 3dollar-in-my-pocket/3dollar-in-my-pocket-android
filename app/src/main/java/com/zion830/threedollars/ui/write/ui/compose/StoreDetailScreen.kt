@@ -351,7 +351,7 @@ private fun TimeSelector(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Gray10,RoundedCornerShape(8.dp))
+            .background(Gray10, RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
