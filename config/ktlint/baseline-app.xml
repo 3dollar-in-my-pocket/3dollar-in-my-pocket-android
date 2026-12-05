@@ -44,7 +44,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="66" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="81" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="468" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/MyFragmentsStarterImpl.kt">
         <error line="17" column="13" source="standard:keyword-spacing" />
@@ -611,7 +610,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/home/ui/HomeFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="282" column="1" source="standard:no-blank-line-before-rbrace" />
         <error line="314" column="1" source="standard:no-trailing-spaces" />
         <error line="319" column="1" source="standard:no-trailing-spaces" />
         <error line="915" column="1" source="standard:no-consecutive-blank-lines" />
