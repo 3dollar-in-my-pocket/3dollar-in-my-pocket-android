@@ -9,7 +9,7 @@
     </file>
     <file name="src/androidTest/java/com/threedollar/network/ExampleInstrumentedTest.kt">
         <error line="5" column="1" source="standard:no-wildcard-imports" />
-        <error line="22" column="1" source="standard:final-newline" />
+        <error line="16" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/api/KakaoLoginApi.kt">
         <error line="22" column="1" source="standard:final-newline" />
@@ -22,7 +22,7 @@
     </file>
     <file name="src/main/java/com/threedollar/network/api/ServerApi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="305" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="304" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/threedollar/network/api/StoreApi.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -121,7 +121,6 @@
     </file>
     <file name="src/main/java/com/threedollar/network/data/poll/request/PollReportCreateApiRequest.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="10" column="37" source="standard:comment-spacing" />
         <error line="11" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/data/poll/response/GetMyPollListResponse.kt">
@@ -262,7 +261,7 @@
         <error line="14" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/data/store/NewsPost.kt">
-        <error line="72" column="1" source="standard:final-newline" />
+        <error line="70" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/data/store/OpenStatus.kt">
         <error line="12" column="1" source="standard:final-newline" />
@@ -439,7 +438,7 @@
         <error line="67" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/test/java/com/threedollar/network/ExampleUnitTest.kt">
-        <error line="16" column="1" source="standard:final-newline" />
+        <error line="11" column="1" source="standard:final-newline" />
     </file>
     <file name="src/test/java/com/threedollar/network/api/ServerApiTest.kt">
         <error line="3" column="1" source="standard:import-ordering" />

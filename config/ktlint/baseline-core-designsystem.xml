@@ -10,6 +10,6 @@
         <error line="20" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/base/compose/Theme.kt">
-        <error line="29" column="18" source="standard:paren-spacing" />
+        <error line="26" column="18" source="standard:paren-spacing" />
     </file>
 </baseline>

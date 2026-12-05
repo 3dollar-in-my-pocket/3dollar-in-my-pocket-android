@@ -227,7 +227,6 @@
     <ID>SwallowedException:DirectionBottomDialog.kt$DirectionBottomDialog$e: Exception</ID>
     <ID>SwallowedException:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
     <ID>SwallowedException:MenuExtractionScreens.kt$e: ActivityNotFoundException</ID>
-    <ID>SwallowedException:MyPageShop.kt$e: Exception</ID>
     <ID>SwallowedException:MyVoteHistory.kt$e: Exception</ID>
     <ID>SwallowedException:PollDetailViewModel.kt$PollDetailViewModel$e: Exception</ID>
     <ID>SwallowedException:PopupFragment.kt$PopupFragment.WebViewClient$e: PackageManager.NameNotFoundException</ID>
@@ -264,7 +263,6 @@
     <ID>TooGenericExceptionCaught:LoginActivity.kt$LoginActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyFeedbacksDataSourceImpl.kt$MyFeedbacksDataSourceImpl$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MyPageShop.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$e: Exception</ID>
