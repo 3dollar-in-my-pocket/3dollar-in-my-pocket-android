@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.domain.home.data.store.FavoriteModel
 import com.threedollar.domain.home.data.store.ImageContentModel
@@ -36,11 +37,13 @@ import com.zion830.threedollars.utils.StringUtils
 import com.zion830.threedollars.utils.showCustomBlackToast
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
@@ -63,7 +66,6 @@ class StoreDetailViewModel @Inject constructor(
     private val _uploadImageStatus: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val uploadImageStatus: SharedFlow<Boolean> get() = _uploadImageStatus
 
-
     private val _photoDeleted: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val photoDeleted: SharedFlow<Boolean> get() = _photoDeleted
 
@@ -79,6 +81,8 @@ class StoreDetailViewModel @Inject constructor(
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData get() = _reviewPagingData
 
+    private val deletedReviewIds = MutableStateFlow<Set<Long>>(emptySet())
+    private var reviewJob: Job? = null
     private val _reviewLikeOverrides = MutableStateFlow<Map<Long, List<StickerModel>>>(emptyMap())
 
     val reviewLikeOverrides: StateFlow<Map<Long, List<StickerModel>>> get() = _reviewLikeOverrides
@@ -87,7 +91,6 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _reportReasons = MutableStateFlow<List<ReasonModel>?>(null)
     val reportReasons: StateFlow<List<ReasonModel>?> get() = _reportReasons
-
 
     private val _relatedStoreSection = MutableStateFlow<SDRelatedStoresSectionModel?>(null)
     val relatedStoreSection = _relatedStoreSection.asStateFlow()
@@ -256,10 +259,23 @@ class StoreDetailViewModel @Inject constructor(
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()
-        viewModelScope.launch {
-            homeRepository.getStoreReview(storeId, sortType).cachedIn(viewModelScope).collect {
+        deletedReviewIds.value = emptySet()
+        reviewJob?.cancel()
+        reviewJob = viewModelScope.launch {
+            val serverReviews = homeRepository.getStoreReview(storeId, sortType).cachedIn(this)
+            combine(serverReviews, deletedReviewIds) { pagingData, deletedIds ->
+                pagingData.filter { it.review.reviewId !in deletedIds }
+            }.collect {
                 _reviewPagingData.value = it
             }
+        }
+    }
+
+    fun deleteReview(reviewId: Long) {
+        viewModelScope.launch(coroutineExceptionHandler) {
+            storeRepository.deleteStoreReview(reviewId.toString())
+                .onSuccess { deletedReviewIds.update { it + reviewId } }
+                .onFailure { _serverError.emit(StoreDetailErrorMessage.from(it) ?: StringUtils.getString(CommonR.string.connection_failed)) }
         }
     }
 
