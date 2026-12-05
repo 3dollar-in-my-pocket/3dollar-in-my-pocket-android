@@ -328,6 +328,7 @@ class StoreDetailSduiViewModel @Inject constructor(
 
     private fun reportStore(deleteReasonType: String) {
         val storeId = stateStore.value.storeId.toIntOrNull() ?: return
+        logger.reportStoreClick(deleteReasonType)
         launch {
             val response = homeRepository.deleteStore(storeId, deleteReasonType).first()
             if (response.ok) {

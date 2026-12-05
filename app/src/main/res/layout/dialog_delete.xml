@@ -56,7 +56,7 @@
         android:layout_width="0dp"
         android:layout_height="48dp"
         android:layout_marginTop="28dp"
-        android:background="@drawable/selector_btn_red_radius12"
+        android:background="@drawable/selector_rect_radius_12_red"
         android:elevation="@null"
         android:enabled="false"
         android:foreground="?android:attr/selectableItemBackgroundBorderless"

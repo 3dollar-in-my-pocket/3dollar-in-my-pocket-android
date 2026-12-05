@@ -177,6 +177,7 @@ class StoreDetailSduiNavigator(
     }
 
     private fun reportStore(destination: StoreDetailDestination.ReportStore) {
+        if (activity.supportFragmentManager.findFragmentByTag(DeleteStoreDialog::class.java.name) != null) return
         DeleteStoreDialog.getInstance().apply {
             setReportReasons(destination.reasons)
             setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.type)) }
