@@ -47,6 +47,7 @@ sealed interface StoreDetailSduiUiIntent {
     data class OnImpression(val key: String, val log: SDLogModel?) : StoreDetailSduiUiIntent
 
     data class OnAdClick(val log: SDLogModel?) : StoreDetailSduiUiIntent
+    data class OnPreviewSectionClick(val log: SDLogModel?) : StoreDetailSduiUiIntent
 
     data class ScrollToFragment(val fragment: String) : StoreDetailSduiUiIntent
 

@@ -109,6 +109,7 @@ class StoreDetailSduiViewModel @Inject constructor(
             StoreDetailSduiUiIntent.OnDisplayed -> onDisplayed()
             is StoreDetailSduiUiIntent.OnImpression -> onImpression(intent.key, intent.log)
             is StoreDetailSduiUiIntent.OnAdClick -> logger.click(intent.log)
+            is StoreDetailSduiUiIntent.OnPreviewSectionClick -> logger.click(intent.log)
             is StoreDetailSduiUiIntent.ScrollToFragment -> scrollToFragment(intent.fragment)
             is StoreDetailSduiUiIntent.OnReviewDeleteConfirmed -> deleteReview(intent.reviewId)
             is StoreDetailSduiUiIntent.OnCouponUseConfirmed -> useCoupon(intent.issuedKey)

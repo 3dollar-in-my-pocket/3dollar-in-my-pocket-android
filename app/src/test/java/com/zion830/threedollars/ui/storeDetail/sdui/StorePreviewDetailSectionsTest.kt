@@ -13,6 +13,7 @@ import com.threedollar.network.sdui.core.gson.SDUIGson
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSectionImpressions
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StorePreviewSections
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -104,5 +105,20 @@ class StorePreviewDetailSectionsTest {
         assertNull(withoutLog)
         assertNull(notThreadPost)
         assertTrue(StorePreviewSections.impressionLogs(index = 3, section = threadPost).isEmpty())
+    }
+
+    @Test
+    fun `TH1666_TC6_섹션사이에는_16간격을_넣되_자체여백이_있는_AD_MOB_앞뒤와_맨위에는_넣지_않는다`() {
+        val all = screen.sections.orEmpty()
+        val adMob = all.first { it.type == SDSectionType.AD_MOB }
+        val callout = all.first { it is SDStoreCalloutSectionModel }
+        val preview = all.first { it is SDStorePreviewSectionModel }
+        val margin = SDStoreMarginSectionModel(sectionId = null, height = 8, style = null)
+
+        assertFalse(StorePreviewSections.hasGapBefore(previous = null, current = callout))
+        assertFalse(StorePreviewSections.hasGapBefore(previous = adMob, current = callout))
+        assertFalse(StorePreviewSections.hasGapBefore(previous = preview, current = adMob))
+        assertTrue(StorePreviewSections.hasGapBefore(previous = callout, current = preview))
+        assertTrue(StorePreviewSections.hasGapBefore(previous = preview, current = margin))
     }
 }

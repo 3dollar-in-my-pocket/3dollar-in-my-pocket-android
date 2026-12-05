@@ -27,6 +27,9 @@ object StorePreviewSections {
         return if (more != null && hasPreview) body + more else body
     }
 
+    fun hasGapBefore(previous: SDSectionModel?, current: SDSectionModel): Boolean =
+        previous != null && previous !is SDStoreAdmobSectionModel && current !is SDStoreAdmobSectionModel
+
     fun peekLayoutHeight(bodyPx: Int, peekPx: Int?, maxPeekPx: Int): Int =
         bodyPx + (peekPx?.coerceIn(0, maxPeekPx) ?: 0)
 
