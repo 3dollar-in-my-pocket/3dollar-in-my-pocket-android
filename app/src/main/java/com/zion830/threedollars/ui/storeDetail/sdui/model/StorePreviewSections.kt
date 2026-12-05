@@ -6,6 +6,8 @@ import com.threedollar.common.sdui.model.section.SDSectionType
 import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
 import com.threedollar.common.sdui.model.section.SDStorePreviewMoreSectionModel
 import com.threedollar.common.sdui.model.section.SDStorePreviewSectionModel
+import com.threedollar.common.sdui.model.section.SDStoreThreadPostSectionModel
+import com.threedollar.common.sdui.model.section.SDUnknownSectionModel
 
 object StorePreviewSections {
 
@@ -17,7 +19,8 @@ object StorePreviewSections {
             when (section) {
                 is SDStorePreviewSectionModel -> !hasPreview.also { hasPreview = true }
                 is SDStoreAdmobSectionModel -> section.cards?.firstOrNull() != null
-                else -> false
+                is SDStorePreviewMoreSectionModel, is SDUnknownSectionModel -> false
+                else -> true
             }
         }
         val more = sections.orEmpty().filterIsInstance<SDStorePreviewMoreSectionModel>().firstOrNull()
@@ -33,4 +36,9 @@ object StorePreviewSections {
     fun impressionLogs(index: Int, section: SDSectionModel): List<Pair<String, SDLogModel>> =
         StoreDetailSectionImpressions.logs("$index-${section.type}", section)
             .map { (key, log) -> "$IMPRESSION_KEY_PREFIX$key" to log }
+
+    fun threadPostImpressionLog(index: Int, section: SDSectionModel): Pair<String, SDLogModel>? {
+        val log = (section as? SDStoreThreadPostSectionModel)?.impressionLog ?: return null
+        return "$IMPRESSION_KEY_PREFIX$index-${section.type}" to log
+    }
 }

@@ -159,8 +159,9 @@ class StoreDetailSduiViewModel @Inject constructor(
             val preview = sections.filterIsInstance<SDStorePreviewSectionModel>().firstOrNull() ?: return@launch
             if (stateStore.value.storeId != storeId) return@launch
             logger.pageView(screen.viewLog)
-            previewSectionsStore.value = sections
+            previewSectionsStore.value = threadPostEmbedLoader.applyEmbeds(sections)
             previewStore.value = preview
+            resolvePreviewThreadPostEmbeds()
             stateStore.update {
                 if (it.hasContent) {
                     it
@@ -214,6 +215,13 @@ class StoreDetailSduiViewModel @Inject constructor(
                         sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(StoreDetailErrorMessage.from(throwable)))
                     }
                 }
+        }
+    }
+
+    private fun resolvePreviewThreadPostEmbeds() {
+        viewModelScope.launch {
+            threadPostEmbedLoader.fetchPendingEmbeds(previewSectionsStore.value)
+            previewSectionsStore.update { threadPostEmbedLoader.applyEmbeds(it) }
         }
     }
 
