@@ -89,7 +89,7 @@ class DynamicLinkActivity : AppCompatActivity() {
             pushLink.isNotNullOrEmpty() ->
                 pushLink?.toUri().orEmpty() to intent.getBooleanExtra(EXTRA_EXTERNAL, false)
 
-            intent.data?.scheme.toStringDefault().contains(SCHEME_DOLLARS) -> intent.data.orEmpty() to true
+            intent.data.isExternalEntryLink() -> intent.data.orEmpty() to true
 
             else -> {
                 finish()
@@ -106,6 +106,9 @@ class DynamicLinkActivity : AppCompatActivity() {
         if (isExternal) PendingDeepLink.record(deeplink.toString())
         handleDeepLinkNavigation(deeplink, isExternal = isExternal)
     }
+
+    private fun Uri?.isExternalEntryLink(): Boolean =
+        this != null && (scheme.toStringDefault().contains(SCHEME_DOLLARS) || AppLinkHost.matches(scheme, host))
 
     private fun Uri.isGuestAllowed(): Boolean = (lastPathSegment ?: host) == BOOKMARK
 
