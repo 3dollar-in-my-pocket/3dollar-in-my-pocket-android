@@ -77,10 +77,8 @@
 
 ## Coding Style
 
-- 포맷은 ktlint, 아키텍처 규칙(R4~R9: API 호출 위치, ViewModel UI 의존·베이스 상속, 색 하드코딩, 파일·함수·클래스 길이, print)은 detekt가 CI에서 막는다. 그 밖은 주변 코드 스타일을 따른다.
+- 포맷은 ktlint, 아키텍처 규칙(R4~R9: API 호출 위치, ViewModel UI 의존·베이스 상속, 색 하드코딩, 파일·함수·클래스 길이, print)과 주석 금지(R11 `NoComment`)는 detekt가 CI에서 막는다. 그 밖은 주변 코드 스타일을 따른다.
 - 의미 있는 이름과 작은 함수 단위를 선호한다.
-- 주석을 쓰지 않는다(KDoc, `//`, `/* */`, 테스트의 Given/When/Then 표시 포함). 설명이 필요하면 이름·함수 분리·타입으로 코드가 스스로 설명되게 고친다.
-- 예외는 도구 지시뿐이다: ktlint·detekt 억제 지시, 자동 생성 파일, 라이선스 헤더.
 
 ## Build Config
 

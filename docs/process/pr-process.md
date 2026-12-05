@@ -74,7 +74,7 @@ PR 본문 첫 줄 `위험도:`에 적는다. `/3dollars:pr-body`가 아래 기�
 
 | 항목 | iOS | AOS |
 |---|---|---|
-| 스타일 린트 | SwiftLint + 베이스라인 | detekt(아키텍처 규칙 R4~R9 커스텀 rule + 코드 스멜) + ktlint(포맷), 각각 baseline. iOS custom_rules 대응표는 `detekt-rules/README.md` |
+| 스타일 린트 | SwiftLint + 베이스라인 | detekt(아키텍처 규칙 R4~R9·주석 금지 R11 커스텀 rule + 코드 스멜) + ktlint(포맷), 각각 baseline. iOS custom_rules 대응표는 `detekt-rules/README.md` |
 | SDUI 배치 | `Modules/Core/SDU` | 모델 `:core:common`, 렌더러 `:core:ui`, Gson 디시리얼라이저 `:core:network` (TH-1355) |
 | 모듈 경계 검사 | `scripts/check-module-deps.sh` (Tuist `Project.swift`) | `scripts/check-module-deps.sh` (`build.gradle.kts`의 `project(":…")`) |
 | 유닛 테스트 | `xcodebuild test` / XCTest | `./gradlew testDebugUnitTest` / JUnit4 |

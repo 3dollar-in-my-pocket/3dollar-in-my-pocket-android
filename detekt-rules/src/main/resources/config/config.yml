@@ -15,3 +15,5 @@ threedollars:
     active: true
   NoPrint:
     active: true
+  NoComment:
+    active: true
