@@ -5,13 +5,14 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
+val detektRuntimeKotlinVersion = KotlinVersion.KOTLIN_2_0
+
 kotlin {
     jvmToolchain(17)
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
-        // detekt 1.23 은 Kotlin 2.0 런타임 위에서 돈다. 더 새 표준 라이브러리 API 를 쓰지 않도록 맞춘다.
-        apiVersion.set(KotlinVersion.KOTLIN_2_0)
-        languageVersion.set(KotlinVersion.KOTLIN_2_0)
+        apiVersion.set(detektRuntimeKotlinVersion)
+        languageVersion.set(detektRuntimeKotlinVersion)
     }
 }
 

@@ -12,63 +12,47 @@ class FeedListStateTest {
 
     private fun page(ids: IntRange, nextCursor: String?) = FeedNewsFixtures.pageOf(ids, nextCursor)
 
-    // TH-646 TC6
     @Test
     fun `TH646_TC6_다음페이지를_이어붙이고_커서가_없으면_더_요청하지_않는다`() {
-        // Given
         val first = FeedListUiState().appendPage(page(1..20, nextCursor = "MjA="))
 
-        // When
         val last = first.appendPage(page(21..25, nextCursor = null))
 
-        // Then
         assertTrue(first.canLoadMore)
         assertEquals(25, last.items.size)
         assertFalse(last.canLoadMore)
     }
 
-    // TH-646 TC6
     @Test
     fun `TH646_TC6_조회중에는_다음페이지를_요청하지_않는다`() {
-        // Given
         val state = FeedListUiState().appendPage(page(1..20, nextCursor = "MjA="))
 
-        // When
         val loading = state.copy(isLoading = true)
 
-        // Then
         assertFalse(loading.canLoadMore)
     }
 
-    // TH-646 TC9
     @Test
     fun `TH646_TC9_첫조회가_끝나고_0건이면_빈화면이다`() {
-        // Given
         val initial = FeedListUiState(isLoading = true)
 
-        // When
         val empty = initial.appendPage(page(IntRange.EMPTY, nextCursor = null))
         val loaded = initial.appendPage(page(1..1, nextCursor = null))
 
-        // Then
         assertFalse(initial.isEmpty)
         assertTrue(empty.isEmpty)
         assertFalse(loaded.isEmpty)
     }
 
-    // TH-646 TC14
     @Test
     fun `TH646_TC14_홈_지도좌표가_없으면_기기위치로_대신하고_둘다_없으면_생략한다`() {
-        // Given
         val device = 37.36 to 126.93
         val map = 37.50 to 127.02
 
-        // When
         val withMap = FeedLocation.of(map = map, device = device)
         val withoutMap = FeedLocation.of(map = 0.0 to 0.0, device = device)
         val none = FeedLocation.of(map = null, device = null)
 
-        // Then
         assertEquals(37.50, withMap.mapLatitude!!, 0.0)
         assertEquals(37.36, withMap.deviceLatitude!!, 0.0)
         assertEquals(37.36, withoutMap.mapLatitude!!, 0.0)
@@ -76,17 +60,13 @@ class FeedListStateTest {
         assertNull(none.deviceLongitude)
     }
 
-    // TH-1601 TC4
     @Test
     fun `TH1601_TC4_피드위치는_홈의_지도반경을_함께_들고간다`() {
-        // Given
         val map = 37.50 to 127.00
 
-        // When
         val withRadius = FeedLocation.of(map = map, device = null, maxDistanceM = 6_000.0)
         val withoutRadius = FeedLocation.of(map = map, device = null)
 
-        // Then
         assertEquals(6_000.0, withRadius.maxDistanceM!!, 0.0)
         assertNull(withoutRadius.maxDistanceM)
     }

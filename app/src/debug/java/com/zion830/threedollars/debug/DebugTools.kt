@@ -6,10 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import com.threedollar.common.analytics.GALogMonitor
 
-/**
- * 개발 빌드 디버그 도구 진입점. DEV 플로팅 버튼·디버깅 메뉴·GA 로그 기록을 모든 앱 화면에 붙인다.
- * release 빌드에는 같은 이름의 no-op 이 들어간다.
- */
 object DebugTools {
     lateinit var preferences: DebugPreferences
         private set

@@ -7,9 +7,6 @@ import com.threedollar.network.data.store.StoreMenuExtractionCategoryResponse
 import com.threedollar.network.data.store.StoreMenuExtractionListResponse
 import com.threedollar.network.data.store.StoreMenuExtractionResponse
 
-/**
- * 이름이나 카테고리가 비어 등록할 수 없는 메뉴는 버린다.
- */
 fun StoreMenuExtractionListResponse.asExtractedMenus(): List<ExtractedStoreMenuModel> =
     menus.orEmpty().mapNotNull { it.asModelOrNull() }
 

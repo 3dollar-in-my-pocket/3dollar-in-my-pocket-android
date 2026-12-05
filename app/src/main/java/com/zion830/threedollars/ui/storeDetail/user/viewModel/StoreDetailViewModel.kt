@@ -47,7 +47,6 @@ import okhttp3.MultipartBody
 import javax.inject.Inject
 import com.threedollar.common.R as CommonR
 
-// TODO : Edit 로직 분리 필요
 @HiltViewModel
 class StoreDetailViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
@@ -82,7 +81,6 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _reviewLikeOverrides = MutableStateFlow<Map<Long, List<StickerModel>>>(emptyMap())
 
-    /** 리뷰 리스트에서 좋아요를 바꾼 리뷰의 스티커. 페이징 데이터는 다시 받지 않고 이 값으로 덮어 그린다. */
     val reviewLikeOverrides: StateFlow<Map<Long, List<StickerModel>>> get() = _reviewLikeOverrides
 
     private val likingReviewIds = mutableSetOf<Long>()
@@ -172,8 +170,6 @@ class StoreDetailViewModel @Inject constructor(
                         _serverError.emit(it.message)
                     }
                 }
-            } else {
-                // TODO: 위도 경도 확인하게하는 토스트 메시지
             }
         }
     }
@@ -267,10 +263,6 @@ class StoreDetailViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 리뷰 좋아요를 먼저 화면에 반영하고 스티커 교체를 요청한다. [review] 는 화면에 보이는(덮어쓴) 상태여야 한다.
-     * 실패하면 원래 상태로 되돌리고, 응답 전에는 같은 리뷰의 요청을 다시 보내지 않는다.
-     */
     fun toggleReviewLike(storeId: Int, review: ReviewContentModel) {
         val reviewId = review.review.reviewId
         if (!likingReviewIds.add(reviewId)) return
@@ -317,7 +309,6 @@ class StoreDetailViewModel @Inject constructor(
         }
     }
 
-    // GA Events - Report Store
     fun sendClickReportStore(reportType: String) {
         LogManager.sendEvent(
             ClickEvent(
@@ -329,7 +320,6 @@ class StoreDetailViewModel @Inject constructor(
         )
     }
 
-    // GA Events - Store Detail
     fun sendClickFavorite(isOn: Boolean) {
         LogManager.sendEvent(
             ClickEvent(
@@ -411,7 +401,6 @@ class StoreDetailViewModel @Inject constructor(
         )
     }
 
-    // GA Events - Review List
     private fun sendClickLikeFromList(reviewId: Long, isLiked: Boolean) {
         LogManager.sendEvent(
             ClickEvent(

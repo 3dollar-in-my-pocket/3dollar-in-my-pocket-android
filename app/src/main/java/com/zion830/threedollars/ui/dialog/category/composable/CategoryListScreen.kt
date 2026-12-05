@@ -447,9 +447,6 @@ private fun CategoryGridAdItem(
     }
 }
 
-/**
- * LazyGrid는 wrap_contnet를 미지원 하므로 커스텀 레이아웃 필요함
- */
 @Composable
 private fun CategoryGridLayout(
     @IntRange(from = 1) size: Int,
@@ -469,11 +466,9 @@ private fun CategoryGridLayout(
         val hSpacingPx = horizontalSpacing.roundToPx()
         val vSpacingPx = verticalSpacing.roundToPx()
 
-        // Horizontal spacing affects width!
         val totalHorizontalSpacing = hSpacingPx * (size - 1)
         val itemWidth = (constraints.maxWidth - totalHorizontalSpacing) / size
 
-        // Measure children
         val placeables = measurables.map { measurable ->
             measurable.measure(
                 constraints.copy(
@@ -483,7 +478,6 @@ private fun CategoryGridLayout(
             )
         }
 
-        // Row heights + spacing 반영
         val rowHeights = IntArray(rowCount) { row ->
             val from = row * size
             val to = minOf(from + size, totalItems)

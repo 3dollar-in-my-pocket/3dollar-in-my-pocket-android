@@ -123,7 +123,6 @@ import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 private const val FOCUS_BOUNDS_PADDING_DP = 24f
 
-/** 주소 바와 같은 좌우 여백. 필터 줄은 화면 끝까지 스크롤되고 첫·끝 칩만 이만큼 들어간다. */
 private const val HOME_FILTER_HORIZONTAL_PADDING_DP = 20
 
 @AndroidEntryPoint
@@ -137,7 +136,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private val feedListViewModel: FeedListViewModel by activityViewModels()
 
-    /** 다른 화면에서 돌아와 수집이 다시 시작될 때와, 미리보기를 닫았다가 같은 가게를 다시 여는 것을 구분한다. */
     private var openedPreviewStoreId: Long? = null
 
     private val storeDetailResultLauncher = registerForActivityResult(
@@ -195,22 +193,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) {
         when {
-            // "대략적인 위치"만 허용해도 FINE 결과는 false 이므로 권한 상태로 다시 판정한다.
             isLocationAvailable() -> {
                 onLocationPermissionGranted()
             }
-            shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
-                // 재요청 가능 상태: 다이얼로그 없이 기본 위치 사용
+            canAskLocationPermissionAgain() -> {
                 useDefaultLocation()
             }
             else -> {
-                // "다시 묻지 않음" 상태: 설명 다이얼로그 표시
                 showLocationPermissionDialog()
             }
         }
     }
 
-    // Android 13+ 알림 권한을 따로 요청하면 위치 권한 다이얼로그와 겹쳐 한쪽이 자동 거부될 수 있어 함께 요청한다.
     private val startUpPermissions: Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         LOCATION_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS
     } else {
@@ -318,7 +312,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
         childFragmentManager.beginTransaction().replace(R.id.container, naverMapFragment).commit()
         
-        // Check and request location permission after login
         lifecycleScope.launch {
             delay(500L)
             checkAndRequestLocationPermission()
@@ -385,7 +378,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
     }
 
-    /** 홈 [+ 가게 제보]: 하단 탭의 가게 제보와 같은 화면으로 이동한다. 탭바 클릭 로그 대신 홈 버튼 로그를 남긴다. */
     private fun moveToWriteStore() {
         viewModel.sendClickWriteButtonLog()
         (activity as? MainActivity)?.selectWriteTab()
@@ -494,7 +486,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                                 onImageClick = ::showStorePreviewImages,
                                 onAddPhotoClick = if (canAddPhotoToStorePreview()) ::moveStorePreviewPhotoAdd else null,
                                 showHeaderButtons = showHeaderButtons,
-                                // 자리표시(false)는 미리보기 뒤 상세에 그려지므로 광고를 넣으면 가려진 채 노출이 잡힌다 (TH-1465).
                                 sections = if (showHeaderButtons) storePreviewSections else emptyList(),
                                 onAdClick = { storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnAdClick(it)) },
                                 onImpression = { key, log ->
@@ -566,7 +557,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             ),
             isStorePreviewShowing = viewModel.selectedStoreScreen.value != null,
         )
-        // 실측 높이를 유지해야 드래그 중 숨김/복원이 같은 경계에서 결정된다.
         val visibility = if (visible) View.VISIBLE else View.INVISIBLE
         binding.mapControlComposeView.visibility = visibility
         binding.writeButtonComposeView.visibility = visibility
@@ -878,10 +868,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         storeDetailNavigator.navigate(StoreDetailDestination.ShowImages(imageUrls, index.coerceIn(0, imageUrls.lastIndex)))
     }
 
-    /**
-     * 세 탭 목록의 모듈 콜백. 가게 카드·캐러셀 카드·광고·소식 카드는 어느 탭에서 눌러도 같은 곳으로 가고,
-     * 칩 재조회·노출처럼 탭이 소유한 것만 인자로 받는다.
-     */
     private fun homeSectionItemActions(
         onCarouselCategoryClick: (SDHomeSectionItemModel.Carousel, SDHomeCurationCategoryFilterModel) -> Unit,
         onCarouselRetry: (SDHomeSectionItemModel.Carousel) -> Unit,
@@ -906,10 +892,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         onItemVisible = onItemVisible,
     )
 
-    /**
-     * 홈 리스트 카드 탭: 지도를 그 가게로 옮기고 마커를 선택한 뒤 미리보기 시트를 띄운다(iOS 동일).
-     * 가게 id 를 알 수 없는 카드만 링크로 바로 상세를 연다.
-     */
     private fun selectHomeListCard(card: HomeListCardModel.BasicCard) {
         if (card.storePreviewStoreIdOrNull() == null) {
             moveHomeListCardDetail(card)
@@ -1026,21 +1008,21 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         dialog.show(parentFragmentManager, dialog.tag)
     }
     
+    private fun canAskLocationPermissionAgain(): Boolean =
+        shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+
     private fun checkAndRequestLocationPermission() {
         when {
             isLocationAvailable() -> {
                 loadHomeWithCurrentLocation(showAnim = false)
             }
-            shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
-                // 이전에 거부했지만 재요청 가능: 바로 권한 요청
+            canAskLocationPermissionAgain() -> {
                 locationPermissionLauncher.launch(startUpPermissions)
             }
             hasRequestedLocationPermission -> {
-                // "다시 묻지 않음" 상태: 설명 다이얼로그
                 showLocationPermissionDialog()
             }
             else -> {
-                // 첫 요청: 바로 권한 요청
                 hasRequestedLocationPermission = true
                 locationPermissionLauncher.launch(startUpPermissions)
             }
@@ -1060,11 +1042,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
     }
     
-    /**
-     * 현재 위치를 확인하지 못했을 때 사용할 위치로 지도를 이동한다.
-     *
-     * 마지막으로 확인된 위치가 있으면 그 위치를, 없으면 기본 위치(서울 중심)를 쓴다.
-     */
     private fun useDefaultLocation() {
         val cachedLocation = naverMapFragment.getCachedUserLocation()
         val fallbackLocation = cachedLocation ?: NaverMapUtils.DEFAULT_LOCATION
@@ -1089,18 +1066,16 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             .setTitle(getString(CommonR.string.location_permission_title))
             .setMessage(getString(CommonR.string.location_permission_message))
             .setPositiveButton(
-                if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                if (canAskLocationPermissionAgain()) {
                     getString(CommonR.string.location_permission_grant)
                 } else {
                     getString(CommonR.string.location_permission_settings)
                 }
             ) { dialog, _ ->
                 dialog.dismiss()
-                if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
-                    // 재요청 가능한 상태: 권한 요청
+                if (canAskLocationPermissionAgain()) {
                     locationPermissionLauncher.launch(startUpPermissions)
                 } else {
-                    // "다시 묻지 않음" 상태: 설정 페이지로
                     requireContext().goToPermissionSetting()
                 }
             }
@@ -1189,7 +1164,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     override fun onResume() {
         super.onResume()
         consumeStorePreviewDeepLink()
-        // Check if permission was granted from settings
         if (hasRequestedLocationPermission && isLocationAvailable()) {
             onLocationPermissionGranted()
         }

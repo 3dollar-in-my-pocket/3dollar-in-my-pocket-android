@@ -9,10 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtFile
 
-/**
- * R8: 파일 줄 수 상한. detekt 기본 `LargeClass` 는 클래스 본문만 세서, 확장 함수·최상위 함수로 같은 파일을 늘리는 우회를 못 막는다.
- * iOS `file_length`(800) 와 같다.
- */
 class FileLength(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

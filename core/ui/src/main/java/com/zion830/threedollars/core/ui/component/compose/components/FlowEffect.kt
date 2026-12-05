@@ -9,10 +9,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.flowWithLifecycle
 import kotlinx.coroutines.flow.Flow
 
-/**
- * [flow]를 생명주기에 맞춰 수집한다. 수집은 [flow]·생명주기 소유자가 바뀔 때만 다시 시작하지만,
- * [block]은 항상 최신 것을 호출한다. 그래야 재구성 사이에 바뀐 값(예: 새로 만든 `LazyListState`)에 효과가 적용된다.
- */
 @Composable
 fun <T> FlowWithLifecycleEffect(
     flow: Flow<T>,

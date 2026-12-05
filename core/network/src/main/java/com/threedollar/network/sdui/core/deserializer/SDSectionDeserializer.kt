@@ -28,10 +28,6 @@ import com.threedollar.common.sdui.model.section.SDStoreVisitSectionModel
 import com.threedollar.common.sdui.model.section.SDUnknownSectionModel
 import java.lang.reflect.Type
 
-/**
- * `type` 으로 섹션 클래스를 고른다. 모르는 타입이나 형식이 깨진 섹션은 [SDUnknownSectionModel]로 바꿔
- * 한 섹션 때문에 화면 전체가 실패하지 않게 한다.
- */
 class SDSectionDeserializer : JsonDeserializer<SDSectionModel> {
 
     override fun deserialize(

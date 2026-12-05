@@ -5,16 +5,16 @@ import com.google.gson.annotations.SerializedName
 
 data class PollCreateApiRequest(
     @SerializedName("categoryId")
-    val categoryId: String, // string
+    val categoryId: String,
     @SerializedName("options")
     val options: List<Option?>,
     @SerializedName("startDateTime")
-    val startDateTime: String, // 2023-09-13T19:58:44
+    val startDateTime: String,
     @SerializedName("title")
-    val title: String // string
+    val title: String
 ) {
     data class Option(
         @SerializedName("name")
-        val name: String // string
+        val name: String
     )
 }

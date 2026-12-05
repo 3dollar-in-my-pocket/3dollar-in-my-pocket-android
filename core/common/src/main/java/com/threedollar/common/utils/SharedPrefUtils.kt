@@ -128,18 +128,12 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         saveUserId(-1)
     }
 
-    /**
-     * 마지막으로 확인된 사용자 위치를 저장한다.
-     *
-     * 위치 획득에 실패했을 때 서울 중심 좌표로 떨어지는 대신 직전에 확인된 위치를 쓰기 위한 캐시다.
-     */
     fun saveUserLastLocation(latitude: Double, longitude: Double) = sharedPreferences.edit {
         putLong(USER_LAST_LATITUDE, latitude.toRawBits())
         putLong(USER_LAST_LONGITUDE, longitude.toRawBits())
         commit()
     }
 
-    /** 저장된 사용자 위치를 `위도 to 경도`로 반환한다. 저장된 값이 없으면 null. */
     fun getUserLastLocation(): Pair<Double, Double>? {
         if (!sharedPreferences.contains(USER_LAST_LATITUDE) || !sharedPreferences.contains(USER_LAST_LONGITUDE)) {
             return null

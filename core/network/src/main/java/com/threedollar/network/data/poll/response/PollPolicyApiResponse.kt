@@ -9,9 +9,9 @@ data class PollPolicyApiResponse(
 ) {
     data class CreatePolicy(
         @SerializedName("currentCount")
-        var currentCount: Int? = null, // 0
+        var currentCount: Int? = null,
         @SerializedName("limitCount")
-        var limitCount: Int? = null, // 0
+        var limitCount: Int? = null,
         @SerializedName("pollRetentionDays")
         var pollRetentionDays: Int? = null
     )

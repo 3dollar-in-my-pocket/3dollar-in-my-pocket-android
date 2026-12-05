@@ -15,18 +15,17 @@ class ZoomImageView @JvmOverloads constructor(
 ) : AppCompatImageView(context, attrs, defStyleAttr) {
     private var mode = Mode.NONE
     private val viewMatrix: Matrix = Matrix()
-    private val lastPoint = PointF() // 마지막 좌표
+    private val lastPoint = PointF()
     private var matrixValue = FloatArray(9)
-    private var minScale = 0.5f // 축소 최대 비율
-    private var maxScale = 4f // 확대 최대 비율
-    private var saveScale = 1f // 현재 이미지 비율
+    private var minScale = 0.5f
+    private var maxScale = 4f
+    private var saveScale = 1f
     private var right = 0f
     private var bottom = 0f
     private var originalBitmapWidth = 0f
     private var originalBitmapHeight = 0f
     private var mScaleDetector: ScaleGestureDetector? = null
 
-    // 더블 클릭 처리를 위한 속성
     private var clickCount = 0
     private var startTime: Long = 0
     private var duration: Long = 0
@@ -50,14 +49,14 @@ class ZoomImageView @JvmOverloads constructor(
         val bmHeight = drawable?.intrinsicHeight ?: 0
         val width = measuredWidth.toFloat()
         val height = measuredHeight.toFloat()
-        val scale = if (width > height) height / bmHeight else width / bmWidth // 이미지 비율 계산
+        val scale = if (width > height) height / bmHeight else width / bmWidth
         viewMatrix.setScale(scale, scale)
         saveScale = 1f
         originalBitmapWidth = scale * bmWidth
         originalBitmapHeight = scale * bmHeight
         val redundantYSpace = height - originalBitmapHeight
         val redundantXSpace = width - originalBitmapWidth
-        viewMatrix.postTranslate(redundantXSpace / 2, redundantYSpace / 2) // 중앙으로 이동
+        viewMatrix.postTranslate(redundantXSpace / 2, redundantYSpace / 2)
         imageMatrix = viewMatrix
     }
 
@@ -118,7 +117,7 @@ class ZoomImageView @JvmOverloads constructor(
                     }
                 }
                 if (saveScale > 1.0f) {
-                    viewMatrix.postTranslate(deltaX, deltaY) // 확대할 경우에만 드래그 가능
+                    viewMatrix.postTranslate(deltaX, deltaY)
                 }
                 lastPoint[currentPoint.x] = currentPoint.y
             }

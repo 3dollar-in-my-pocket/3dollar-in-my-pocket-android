@@ -42,9 +42,6 @@ import okhttp3.MultipartBody
 import javax.inject.Inject
 import com.threedollar.common.R as CommonR
 
-/**
- * 가게 상세 v2 (SDUI). 홈 지도 시트와 전체 화면 상세가 같은 ViewModel 을 쓴다.
- */
 @HiltViewModel
 class StoreDetailSduiViewModel @Inject constructor(
     private val storeRepository: StoreRepository,
@@ -61,15 +58,10 @@ class StoreDetailSduiViewModel @Inject constructor(
 
     private val previewStore = MutableStateFlow<SDStorePreviewSectionModel?>(null)
 
-    /**
-     * 홈 미리보기 시트(tip)가 그리는 PREVIEW. 상세와 같은 렌더러로 그려 tip → full 전환 때 위쪽이 그대로 이어진다.
-     * 제보자 줄은 가이드상 full 에만 있어 `/preview` 응답 그대로 쓴다.
-     */
     val preview: StateFlow<SDStorePreviewSectionModel?> = previewStore.asStateFlow()
 
     private val previewSectionsStore = MutableStateFlow<List<SDSectionModel>>(emptyList())
 
-    /** 미리보기 시트가 서버 순서대로 그릴 섹션(PREVIEW·AD_MOB). [preview] 와 같은 응답에서 함께 바뀐다. */
     val previewSections: StateFlow<List<SDSectionModel>> = previewSectionsStore.asStateFlow()
 
     private var latitude: Double? = null
@@ -91,7 +83,6 @@ class StoreDetailSduiViewModel @Inject constructor(
         screenName = ScreenName.STORE_DETAIL,
     )
 
-    /** 활동 유도 모달(방문 인증 유도·없어진 가게 문의). */
     val displayItemState: StateFlow<StoreDetailDisplayItemState> = displayItemController.state
 
     init {
@@ -159,11 +150,6 @@ class StoreDetailSduiViewModel @Inject constructor(
         if (intent.withPreview) fetchPreview(intent.storeId)
     }
 
-    /**
-     * 미리보기는 실패해도 알리지 않는다. 홈이 목록 카드로 만든 임시 미리보기를 그대로 둔다.
-     * 상세보다 먼저 오면 저장 여부·가게명을 미리 채워 tip 의 저장 버튼이 맞게 보이도록 한다.
-     * 미리보기 시트가 열린 시점이므로 미리보기 응답의 viewLog(store_bottom_sheet)로 page_view 를 보낸다.
-     */
     private fun fetchPreview(storeId: String) {
         launch {
             val screen = storeRepository.getStorePreviewScreen(storeId = storeId, lat = latitude, lng = longitude)

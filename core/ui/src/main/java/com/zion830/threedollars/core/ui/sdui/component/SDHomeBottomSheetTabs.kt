@@ -34,7 +34,6 @@ private object SDHomeBottomSheetTabsDefaults {
     val DotGap = 2.dp
 }
 
-/** 탭의 선택 상태는 호출부가 소유하고, 선택별 텍스트와 스타일은 서버 값을 따른다. */
 @Composable
 fun SDHomeBottomSheetTabs(
     model: SDHomeBottomSheetTabsModel,

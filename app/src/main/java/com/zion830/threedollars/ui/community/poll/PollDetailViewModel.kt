@@ -144,10 +144,6 @@ class PollDetailViewModel @Inject constructor(private val communityRepository: C
         }
     }
 
-    /**
-     * 댓글 좋아요를 먼저 화면에 반영하고 스티커 교체를 요청한다.
-     * 실패하면 원래 상태로 되돌리고, 응답 전에는 같은 댓글의 요청을 다시 보내지 않는다.
-     */
     fun toggleCommentLike(comment: PollComment) {
         val commentId = comment.current.comment.commentId
         if (!likingCommentIds.add(commentId)) return
@@ -188,7 +184,6 @@ class PollDetailViewModel @Inject constructor(private val communityRepository: C
         pollId = id
     }
 
-    // GA Events - Poll Detail
     fun sendClickReport() {
         LogManager.sendEvent(
             ClickEvent(

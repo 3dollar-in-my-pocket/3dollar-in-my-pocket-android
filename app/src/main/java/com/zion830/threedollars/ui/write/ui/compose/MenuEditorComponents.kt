@@ -58,9 +58,6 @@ import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 private const val MENU_NUMBER_MAX_LENGTH = 9
 
-/**
- * 선택한 카테고리들을 탭으로 보여준다. [onFilterClick]이 있으면 오른쪽에 카테고리 편집 아이콘을 둔다.
- */
 @Composable
 internal fun MenuCategoryTabRow(
     categories: List<SelectCategoryModel>,
@@ -138,10 +135,6 @@ private fun MenuCategoryTab(
     }
 }
 
-/**
- * 메뉴 입력 목록 상단에 고정하는 헤더. 카테고리 탭과, 선택한 카테고리의 [+ 메뉴 추가] 버튼을 함께 둬
- * 메뉴가 많아도 스크롤 없이 추가할 수 있게 한다 (TH-1456).
- */
 @Composable
 internal fun MenuCategoryStickyHeader(
     categories: List<SelectCategoryModel>,
@@ -209,9 +202,6 @@ private fun MenuCategoryAddHeader(
     }
 }
 
-/**
- * 카테고리 하나의 메뉴 입력 행들. 메뉴 행마다 아이템을 나눠, 추가한 메뉴로 스크롤([rememberScrollToAddedMenu])할 수 있게 한다.
- */
 internal fun LazyListScope.menuCategoryEditorItems(
     selectCategory: SelectCategoryModel,
     onRemoveMenu: (Int) -> Unit,
@@ -238,12 +228,6 @@ internal fun LazyListScope.menuCategoryEditorItems(
     }
 }
 
-/**
- * [+ 메뉴 추가]로 늘어난 메뉴가 보이도록 목록 끝으로 스크롤한다 (TH-1438).
- *
- * 반환한 함수를 메뉴 추가 직전에 호출해 두면, 같은 카테고리의 메뉴 수가 늘어났을 때 한 번만 스크롤한다.
- * AI 인식 결과 반영이나 탭 전환처럼 메뉴 추가 버튼이 아닌 변화로는 스크롤하지 않는다.
- */
 @Composable
 internal fun rememberScrollToAddedMenu(listState: LazyListState, selectCategory: SelectCategoryModel?): () -> Unit {
     val categoryId = selectCategory?.menuType?.categoryId
@@ -369,9 +353,6 @@ private fun MenuInputRow(
 
 private fun String.isMenuNumber(): Boolean = all { it.isDigit() } && length <= MENU_NUMBER_MAX_LENGTH
 
-/**
- * 메뉴 상세 정보 추가 화면 상단의 [이미지로 메뉴 추가] 버튼.
- */
 @Composable
 internal fun MenuImageAddButton(
     onClick: () -> Unit,

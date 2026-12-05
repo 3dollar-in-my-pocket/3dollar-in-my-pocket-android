@@ -203,10 +203,8 @@ class HomeBottomSheetScreenMapperTest {
         assertEquals("IMPRESSION", card.impressionLog?.eventType)
     }
 
-    // TH-1431 TC1
     @Test
     fun `TH1431_TC1_ADMOB_CARD의_height를_광고슬롯높이로_매핑한다`() {
-        // Given
         val response = Gson().fromJson(
             """
             {
@@ -218,17 +216,13 @@ class HomeBottomSheetScreenMapperTest {
             HomeListSectionResponse::class.java,
         )
 
-        // When
         val card = response.asModel().cards.single().adMob
 
-        // Then
         assertEquals(100, card.height)
     }
 
-    // TH-1431 TC3
     @Test
     fun `TH1431_TC3_height가_다른_ADMOB_CARD는_카드마다_자기높이를_가진다`() {
-        // Given
         val response = HomeListSectionResponse(
             cards = listOf(
                 HomeSectionItemResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 50),
@@ -236,25 +230,19 @@ class HomeBottomSheetScreenMapperTest {
             ),
         )
 
-        // When
         val heights = response.asModel().cards.map { it.adMob.height }
 
-        // Then
         assertEquals(listOf(50, 250), heights)
     }
 
-    // TH-1431 TC4
     @Test
     fun `TH1431_TC4_ADMOB_CARD의_height가_50미만이면_50으로_매핑한다`() {
-        // Given
         val response = HomeListSectionResponse(
             cards = listOf(HomeSectionItemResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 20)),
         )
 
-        // When
         val card = response.asModel().cards.single().adMob
 
-        // Then
         assertEquals(50, card.height)
     }
 

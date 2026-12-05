@@ -148,9 +148,7 @@ fun SignUpScreen(
                 viewModel.dispatch(SignUpUiIntent.OnInit)
             }
 
-            else -> {
-                // do nothing
-            }
+            else -> Unit
         }
     }
 
@@ -165,9 +163,7 @@ fun SignUpScreen(
             modifier = Modifier.fillMaxSize()
         ) {
             when (val state = state) {
-                is SignUpUiState.Idle -> {
-                    // do nothing
-                }
+                is SignUpUiState.Idle -> Unit
 
                 is SignUpUiState.Success -> {
                     Content(
@@ -238,9 +234,7 @@ private fun BoxScope.Content(
         Logo()
 
         when (state.name) {
-            is SignUpNameState.Idle -> {
-                // do nothing
-            }
+            is SignUpNameState.Idle -> Unit
 
             is SignUpNameState.Success -> {
                 VerticalSpacer(24)
@@ -420,10 +414,6 @@ private fun Input(
     val focusRequester = remember { FocusRequester() }
     val isImeVisible = WindowInsets.isImeVisible
 
-    /**
-     * Compose의 TextField는 wrap-content-width 미지원
-     * 직접 처리해주어야 함
-     */
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val textWidthDp by remember(state.input.text, textStyle) {
@@ -457,9 +447,7 @@ private fun Input(
                 focusRequester.requestFocus()
             }
 
-            else -> {
-                // do nothing
-            }
+            else -> Unit
         }
     }
 

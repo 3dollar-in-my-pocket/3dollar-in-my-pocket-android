@@ -60,9 +60,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/**
- * 개발 빌드 GA 로그 뷰어. 0.3초 묶음(그룹)마다 직전 탭한 요소·화면·캡처와 함께 로그를 보여준다. iOS `GALogViewerViewController` 와 같은 구성.
- */
 class GALogViewerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -296,7 +293,6 @@ private fun GALogEntryRow(entry: GALogEntry, elapsedMillis: Long, isExpanded: Bo
     }
 }
 
-/** 접힌 상태는 화면·추가 파라미터 요약, 펼치면 모든 파라미터를 한 줄씩. */
 internal fun GALogEntry.detailText(isExpanded: Boolean): String {
     if (isExpanded) return parameters.joinToString("\n") { (key, value) -> "$key: $value" }
     val screenText = screen?.let { "screen: $it" }

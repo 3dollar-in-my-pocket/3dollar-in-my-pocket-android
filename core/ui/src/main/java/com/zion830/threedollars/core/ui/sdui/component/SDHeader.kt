@@ -17,9 +17,6 @@ import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.zion830.threedollars.core.ui.sdui.element.SDButton
 import com.zion830.threedollars.core.ui.sdui.element.SDText
 
-/**
- * 섹션·카드 머리. 제목 아래 부제, 오른쪽에 텍스트 버튼(`trailingAction`)이 올 수 있다.
- */
 @Composable
 fun SDHeader(
     model: SDHeaderModel,
@@ -56,9 +53,6 @@ fun SDHeader(
     }
 }
 
-/**
- * 섹션 머리의 기본 배치(좌우 20, 전체 너비).
- */
 @Composable
 fun SDSectionHeader(
     model: SDHeaderModel?,

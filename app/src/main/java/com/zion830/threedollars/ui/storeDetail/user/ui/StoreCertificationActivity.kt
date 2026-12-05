@@ -91,7 +91,6 @@ class StoreCertificationActivity :
     companion object {
         private const val EXTRA_STORE_ID = "extra_store_certification_store_id"
 
-        /** 가게명·위치·카테고리는 화면이 v5 가게 정보로 직접 조회한다 (iOS 와 동일). */
         fun getIntent(context: Context, storeId: Int): Intent {
             return Intent(context, StoreCertificationActivity::class.java).apply {
                 putExtra(EXTRA_STORE_ID, storeId)

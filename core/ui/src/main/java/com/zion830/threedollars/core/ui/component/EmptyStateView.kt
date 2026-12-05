@@ -12,18 +12,12 @@ import androidx.core.view.isVisible
 import com.zion830.threedollars.core.ui.R
 import com.zion830.threedollars.core.ui.databinding.LayoutEmptyStateViewBinding
 
-/**
- * 빈 상태를 표시하는 공통 컴포넌트
- * 아이콘, 타이틀, 메시지를 설정할 수 있습니다.
- */
 class EmptyStateView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    // Note: The layout file name was changed from layout_no_data.xml to layout_empty_state_view.xml
-    // to avoid resource name collision with the app module.
     private val binding = LayoutEmptyStateViewBinding.inflate(LayoutInflater.from(context), this, true)
     
     init {
@@ -85,9 +79,6 @@ class EmptyStateView @JvmOverloads constructor(
     }
     
     companion object {
-        /**
-         * 빈 상태 뷰를 생성합니다.
-         */
         fun create(
             context: Context,
             @DrawableRes iconRes: Int,

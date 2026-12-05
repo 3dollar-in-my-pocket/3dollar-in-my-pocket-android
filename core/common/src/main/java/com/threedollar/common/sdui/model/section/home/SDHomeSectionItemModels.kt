@@ -10,13 +10,7 @@ import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDTextModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 
-/**
- * 홈 바텀시트 세 탭(주변 가게·요즘 뜨는·동네 소식)이 함께 쓰는 서버 모듈.
- * 서버는 어느 탭에든 아무 모듈이나 내려줄 수 있으므로, 세 탭 목록은 모두 이 타입 하나로 들고 같은 렌더러로 그린다.
- * 새 모듈은 여기, `HomeSectionItemMapper`, 앱의 `HomeSectionItems` 세 곳에만 추가한다.
- */
 sealed interface SDHomeSectionItemModel {
-    /** 한 목록 안에서 겹치지 않는 키. LazyColumn key 와 노출 추적에 쓴다. */
     val key: String
 
     data class BasicCard(val card: HomeListCardModel.BasicCard) : SDHomeSectionItemModel {

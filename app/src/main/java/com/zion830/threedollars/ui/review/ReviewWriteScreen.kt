@@ -307,7 +307,6 @@ private fun ReviewContentsField(contents: String, onContentsChange: (String) -> 
     }
 }
 
-/** 시트(다이얼로그 창)에서는 Compose ime 인셋이 오지 않아, 루트 인셋으로 키보드가 내려가는 순간을 잡아 입력 포커스를 푼다. */
 @Composable
 private fun ClearFocusWhenKeyboardHides() {
     val view = LocalView.current

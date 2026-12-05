@@ -24,10 +24,5 @@ interface LoginRepository {
 
     suspend fun signOut(): ResultWrapper<String?>
 
-    /**
-     * 푸시 토큰을 서버에 등록하고, 성공하면 기기에 저장한다.
-     *
-     * [putPushInformation] 과 같은 서버 API 를 부르지만 이쪽만 성공 시 토큰을 로컬에 저장한다.
-     */
     suspend fun registerPushToken(pushToken: String): ResultWrapper<String?>
 }

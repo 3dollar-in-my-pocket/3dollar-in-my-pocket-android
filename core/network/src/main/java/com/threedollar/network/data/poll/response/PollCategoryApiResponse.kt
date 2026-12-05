@@ -9,10 +9,10 @@ data class PollCategoryApiResponse(
 ) {
     data class Category(
         @SerializedName("categoryId")
-        var categoryId: String? = null, // string
+        var categoryId: String? = null,
         @SerializedName("title")
-        var title: String? = null, // string
+        var title: String? = null,
         @SerializedName("content")
-        var content: String? = null // string
+        var content: String? = null
     )
 }

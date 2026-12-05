@@ -6,7 +6,6 @@ import com.threedollar.network.api.FeedApi
 import com.threedollar.network.data.feed.FeedListResponse
 import retrofit2.Response
 
-/** 피드 응답만 주입할 수 있는 [FeedApi] 대역. 요청 파라미터는 기록해 둔다. */
 class FakeFeedApi : FeedApi {
 
     var response: Response<BaseResponse<FeedListResponse>> =

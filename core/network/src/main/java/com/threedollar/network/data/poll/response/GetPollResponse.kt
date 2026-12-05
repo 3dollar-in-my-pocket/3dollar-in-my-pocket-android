@@ -13,9 +13,9 @@ data class GetPollResponse(
 ) {
     data class Meta(
         @SerializedName("totalCommentsCount")
-        var totalCommentsCount: Int? = null, // 0
+        var totalCommentsCount: Int? = null,
         @SerializedName("totalParticipantsCount")
-        var totalParticipantsCount: Int? = null // 0
+        var totalParticipantsCount: Int? = null
     )
 
     data class Poll(
@@ -24,7 +24,7 @@ data class GetPollResponse(
         @SerializedName("content")
         var content: Content? = null,
         @SerializedName("createdAt")
-        var createdAt: String? = null, // 2023-09-13T19:58:44
+        var createdAt: String? = null,
         @SerializedName("isOwner")
         var isOwner: Boolean? = null,
         @SerializedName("options")
@@ -32,89 +32,89 @@ data class GetPollResponse(
         @SerializedName("period")
         var period: Period? = null,
         @SerializedName("pollId")
-        var pollId: String? = null, // string
+        var pollId: String? = null,
         @SerializedName("updatedAt")
-        var updatedAt: String? = null // 2023-09-13T19:58:44
+        var updatedAt: String? = null
     ) {
         data class Category(
             @SerializedName("categoryId")
-            var categoryId: String? = null, // string
+            var categoryId: String? = null,
             @SerializedName("title")
-            var title: String? = null, // string
+            var title: String? = null,
             @SerializedName("content")
-            var content: String? = null, // string
+            var content: String? = null,
         )
 
         data class Content(
             @SerializedName("title")
-            var title: String? = null // string
+            var title: String? = null
         )
 
         data class Option(
             @SerializedName("choice")
             var choice: Choice? = null,
             @SerializedName("name")
-            var name: String? = null, // string
+            var name: String? = null,
             @SerializedName("optionId")
-            var optionId: String? = null // string
+            var optionId: String? = null
         ) {
             data class Choice(
                 @SerializedName("count")
-                var count: Int? = null, // 0
+                var count: Int? = null,
                 @SerializedName("ratio")
-                var ratio: Double? = null, // 0
+                var ratio: Double? = null,
                 @SerializedName("selectedByMe")
-                var selectedByMe: Boolean? = null // true
+                var selectedByMe: Boolean? = null
             )
         }
 
         data class Period(
             @SerializedName("endDateTime")
-            var endDateTime: String? = null, // 2023-09-13T19:58:44
+            var endDateTime: String? = null,
             @SerializedName("startDateTime")
-            var startDateTime: String? = null // 2023-09-13T19:58:44
+            var startDateTime: String? = null
         )
     }
 
     data class PollWriter(
         @SerializedName("createdAt")
-        var createdAt: String? = null, // 2023-09-13T19:58:44
+        var createdAt: String? = null,
         @SerializedName("marketingConsent")
-        var marketingConsent: String? = null, // APPROVE
+        var marketingConsent: String? = null,
         @SerializedName("medal")
         var medal: Medal? = null,
         @SerializedName("medalsCount")
-        var medalsCount: Int? = null, // 0
+        var medalsCount: Int? = null,
         @SerializedName("name")
-        var name: String? = null, // string
+        var name: String? = null,
         @SerializedName("socialType")
-        var socialType: String? = null, // KAKAO
+        var socialType: String? = null,
         @SerializedName("updatedAt")
-        var updatedAt: String? = null, // 2023-09-13T19:58:44
+        var updatedAt: String? = null,
         @SerializedName("userId")
-        var userId: Int? = null // 0
+        var userId: Int? = null
     ) {
         data class Medal(
             @SerializedName("acquisition")
             var acquisition: Acquisition? = null,
             @SerializedName("createdAt")
-            var createdAt: String? = null, // 2023-09-13T19:58:44
+            var createdAt: String? = null,
             @SerializedName("disableIconUrl")
-            var disableIconUrl: String? = null, // string
+            var disableIconUrl: String? = null,
             @SerializedName("iconUrl")
-            var iconUrl: String? = null, // string
+            var iconUrl: String? = null,
             @SerializedName("introduction")
-            var introduction: String? = null, // string
+            var introduction: String? = null,
             @SerializedName("medalId")
-            var medalId: Int? = null, // 0
+            var medalId: Int? = null,
             @SerializedName("name")
-            var name: String? = null, // string
+            var name: String? = null,
             @SerializedName("updatedAt")
-            var updatedAt: String? = null // 2023-09-13T19:58:44
+            var updatedAt: String? = null
         ) {
             data class Acquisition(
                 @SerializedName("description")
-                var description: String? = null // string
+                var description: String? = null
             )
         }
     }

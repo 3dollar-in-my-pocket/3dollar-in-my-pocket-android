@@ -11,9 +11,9 @@
     </file>
     <file name="src/main/java/com/threedollar/domain/community/data/CommunityModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="9" column="35" source="standard:parameter-list-spacing" />
-        <error line="9" column="36" source="standard:colon-spacing" />
-        <error line="9" column="44" source="standard:final-newline" />
+        <error line="5" column="35" source="standard:parameter-list-spacing" />
+        <error line="5" column="36" source="standard:colon-spacing" />
+        <error line="5" column="44" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/community/data/CreatePolicy.kt">
         <error line="7" column="1" source="standard:final-newline" />
@@ -54,7 +54,7 @@
     </file>
     <file name="src/main/java/com/threedollar/domain/community/repository/CommunityRepository.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="47" column="1" source="standard:final-newline" />
+        <error line="46" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/home/data/advertisement/AdvertisementModelV2.kt">
         <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
@@ -288,9 +288,9 @@
     <file name="src/main/java/com/threedollar/domain/home/repository/HomeRepository.kt">
         <error line="33" column="18" source="standard:parameter-list-spacing" />
         <error line="33" column="19" source="standard:colon-spacing" />
-        <error line="101" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="112" column="64" source="standard:parameter-list-spacing" />
-        <error line="112" column="65" source="standard:colon-spacing" />
+        <error line="100" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="111" column="64" source="standard:parameter-list-spacing" />
+        <error line="111" column="65" source="standard:colon-spacing" />
     </file>
     <file name="src/main/java/com/threedollar/domain/home/request/FilterConditionsTypeModel.kt">
         <error line="5" column="1" source="standard:final-newline" />

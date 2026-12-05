@@ -55,15 +55,6 @@ object SDStorePreviewSectionDefaults {
     const val BODY_CAROUSEL_MAX_LINES = 2
 }
 
-/**
- * PREVIEW 섹션을 쓰는 자리마다 다른 부분. 홈 미리보기 시트(tip)는 가게명 옆 저장·닫기 버튼, 사진 줄 끝 사진 추가 칸,
- * 가로로 넘기는 리뷰 카드를 붙이고, 상세(full)는 아무것도 붙이지 않는다. 나머지는 같은 레이아웃이라 tip → full 전환 때 위치가 그대로다.
- *
- * @param headerTrailing 가게명 줄 오른쪽 위에 겹쳐 그린다. 줄 높이에 영향을 주지 않아 아래 내용 위치가 full 과 같다.
- * 가게명은 [headerTrailingWidth] 만큼 비워 둔다.
- * @param imagesTrailing 사진 줄 끝에 붙는 칸. 사진 줄 높이를 받는다.
- * @param bodiesAsCarousel true 면 본문을 가로 캐러셀(카드 300dp, 하나면 전체 폭)로, false 면 세로로 쌓는다.
- */
 data class SDStorePreviewSectionSlots(
     val headerTrailing: (@Composable () -> Unit)? = null,
     val headerTrailingWidth: Dp = 0.dp,
@@ -71,12 +62,6 @@ data class SDStorePreviewSectionSlots(
     val bodiesAsCarousel: Boolean = false,
 )
 
-/**
- * PREVIEW 섹션: 가게명·배지, 메타데이터 두 줄, 기여자 버튼, 액션 버튼 줄, 사진 줄, 본문.
- *
- * @param actionBarsModifier 하단 고정 칩 바 노출 판단을 위해 화면이 액션 버튼 줄의 위치를 재는 데 쓴다.
- * @param onImageClick 사진을 탭하면 전체 사진 목록과 탭한 위치를 넘긴다.
- */
 @Composable
 fun SDStorePreviewSection(
     model: SDStorePreviewSectionModel,

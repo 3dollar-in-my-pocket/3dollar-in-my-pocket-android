@@ -38,7 +38,6 @@ data class SDStorePreviewSectionModel(
         val style: SDSurfaceStyleModel?
     )
 
-    /** 이 가게의 지도 마커. 서버는 가게 하나의 마커를 내려준다. */
     data class Marker(
         val location: Location?
     )
@@ -48,7 +47,6 @@ data class SDStorePreviewSectionModel(
         val longitude: Double?
     )
 
-    /** `type` 이 `STORE` 일 때만 값이 채워진다. */
     data class AdditionalInfos(
         val type: String?,
         val isSubscriber: Boolean?,

@@ -7,10 +7,6 @@ import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
 import com.threedollar.common.sdui.model.element.SDTextModel
 
-/**
- * 홈 동네 소식 섹션 한 페이지. [items] 는 서버 순서 그대로이고, 광고 자리도 서버가 정한다.
- * 다음 페이지는 [hasMore] 이고 [nextCursor] 가 있을 때만 있다.
- */
 data class SDHomeNewsSectionModel(
     val header: SDHeaderModel? = null,
     val items: List<SDHomeSectionItemModel> = emptyList(),

@@ -31,9 +31,6 @@ class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
     private lateinit var deleteType: DeleteType
     private var onSubmit: ((DeleteType) -> Unit)? = null
 
-    /**
-     * 신고 제출을 호출부가 처리하게 한다. 설정하면 레거시 [StoreDetailViewModel]을 쓰지 않고 화면도 닫지 않는다.
-     */
     fun setOnSubmitListener(listener: (DeleteType) -> Unit) {
         onSubmit = listener
     }

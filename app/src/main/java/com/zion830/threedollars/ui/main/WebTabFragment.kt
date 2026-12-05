@@ -18,10 +18,6 @@ import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.ui.webview.WebViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * 서버가 내려준 웹 링크를 하단 탭 안에서 보여준다(TH-1650 이벤트 탭).
- * 로그인 토큰·UA 는 인앱 브라우저([com.zion830.threedollars.ui.webview.WebActivity])와 같은 규칙으로 신뢰 도메인에만 보낸다.
- */
 @AndroidEntryPoint
 class WebTabFragment : Fragment() {
 
@@ -102,7 +98,6 @@ class WebTabFragment : Fragment() {
         private const val ARG_URL = "url"
         private const val ARG_TAB_ID = "tabId"
 
-        /** 웹 페이지 안의 앱 링크(`dollars://`, `dollars-dev://`)는 웹뷰 대신 앱 화면으로 연다. */
         private const val APP_SCHEME_PREFIX = "dollars"
 
         fun arguments(tabId: String, url: String): Bundle = bundleOf(ARG_TAB_ID to tabId, ARG_URL to url)

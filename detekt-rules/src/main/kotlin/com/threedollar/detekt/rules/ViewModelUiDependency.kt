@@ -9,10 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtImportDirective
 
-/**
- * R5: ViewModel 파일은 화면(View·Activity·Fragment·Compose UI·Intent)을 import 하지 않는다.
- * iOS `viewmodel_no_uikit_import` + `viewmodel_no_uiapplication` 과 같다.
- */
 class ViewModelUiDependency(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

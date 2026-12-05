@@ -41,7 +41,6 @@ import com.threedollar.network.data.poll.response.PollPolicyApiResponse
 import com.threedollar.domain.home.request.ReportReasonsGroupType as NetworkReportReasonsGroupType
 import com.threedollar.domain.community.model.ReportReasonsModel as DomainReportReasonsModel
 
-/** 서버 광고 metadata 에 노출 위치가 없을 때 쓰는 기본값. 두 번째 칸이며 iOS 와 같다. */
 internal const val DEFAULT_AD_EXPOSURE_INDEX = 1
 
 fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2 {

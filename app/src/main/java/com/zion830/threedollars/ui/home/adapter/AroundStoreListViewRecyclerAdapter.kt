@@ -104,16 +104,13 @@ class NearStoreAdMobListViewViewHolder(private val binding: ItemListViewAdmobBin
     private var isAdLoaded = false
 
     fun bind() {
-        // 광고가 이미 로드되지 않은 경우에만 로드
         if (!isAdLoaded) {
             binding.admobView.adListener = object : AdListener() {
                 override fun onAdLoaded() {
-                    // 광고 로드 성공
                     isAdLoaded = true
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
-                    // 광고 로드 실패 시 재시도 가능하도록 플래그를 false로 유지
                     isAdLoaded = false
                 }
             }

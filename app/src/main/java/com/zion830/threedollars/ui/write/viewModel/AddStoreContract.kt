@@ -76,7 +76,6 @@ object AddStoreContract {
         object ClearError : Intent()
         data class SetSelectCategoryList(val list: List<SelectCategoryModel>) : Intent()
 
-        /** AI 메뉴 인식 결과를 선택 카테고리·입력 메뉴에 합친다 (같은 이름은 수량·가격 갱신, 카테고리 최대 10개). */
         data class ApplyExtractedMenus(val list: List<SelectCategoryModel>, val menuBoardImage: File?) : Intent()
         object MarkMenuExtractionUsed : Intent()
         data class CheckNearStore(val location: LatLng) : Intent()

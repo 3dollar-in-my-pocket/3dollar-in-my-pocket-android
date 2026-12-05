@@ -47,10 +47,6 @@ import com.zion830.threedollars.core.ui.component.compose.components.noRippleCli
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 쿠폰 사용 바텀시트. 사장님께 쿠폰을 보여주고 [사용하기]를 누르면 확인 얼럿을 띄운다.
- * 사용 요청 중에는 로딩을 덮어 중복 요청과 닫기를 막는다.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CouponUseBottomSheet(
@@ -136,7 +132,6 @@ private fun sheetTitle() = run {
     }
 }
 
-/** 쿠폰 사용 확인 얼럿. 한 번 쓰면 되돌릴 수 없어서 한 번 더 묻는다. */
 @Composable
 internal fun CouponUseConfirmDialog(
     onCancel: () -> Unit,

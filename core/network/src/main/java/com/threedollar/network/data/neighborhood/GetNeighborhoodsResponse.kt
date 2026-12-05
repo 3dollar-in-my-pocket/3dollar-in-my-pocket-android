@@ -9,17 +9,17 @@ data class GetNeighborhoodsResponse(
 ) {
     data class Neighborhood(
         @SerializedName("description")
-        val description: String? = null, // string
+        val description: String? = null,
         @SerializedName("districts")
         val districts: List<District>? = null,
         @SerializedName("province")
-        val province: String? = null // string
+        val province: String? = null
     ) {
         data class District(
             @SerializedName("description")
-            val description: String? = null, // string
+            val description: String? = null,
             @SerializedName("district")
-            val district: String? = null // string
+            val district: String? = null
         )
     }
 }

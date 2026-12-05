@@ -123,7 +123,6 @@ class HomeViewModel @Inject constructor(
     private val _filterCells = MutableStateFlow<List<HomeFilterCellType>>(emptyList())
     val filterCells: StateFlow<List<HomeFilterCellType>> = _filterCells.asStateFlow()
 
-    /** 서버가 내려준 홈 지도 최초 줌 레벨. 응답이 없거나 설정값이 없으면 null이다. */
     private val _initialMapZoomLevel = MutableStateFlow<Double?>(null)
     val initialMapZoomLevel: StateFlow<Double?> = _initialMapZoomLevel.asStateFlow()
 
@@ -131,12 +130,10 @@ class HomeViewModel @Inject constructor(
         listOf(HomeMapControlItem.FallbackCurrentLocation)
     )
 
-    /** 지도 좌측 하단 컨트롤. 서버 `HOME_MAP_CONTROL` 섹션이 없으면 현재 위치 버튼 하나만 둔다. */
     val mapControlItems: StateFlow<List<HomeMapControlItem>> = _mapControlItems.asStateFlow()
 
     private val _moveToCurrentLocation = MutableSharedFlow<Double?>(extraBufferCapacity = 1)
 
-    /** 현재 위치로 이동하라는 요청. 값은 적용할 줌 레벨이고 null 이면 줌을 유지한다. */
     val moveToCurrentLocation: SharedFlow<Double?> = _moveToCurrentLocation.asSharedFlow()
 
     private val _filterDeepLink = MutableSharedFlow<SDLinkModel>(extraBufferCapacity = 1)
@@ -187,7 +184,6 @@ class HomeViewModel @Inject constructor(
 
     private val _isStoreDetailExpanded = MutableStateFlow(false)
 
-    /** 미리보기 시트가 full 로 올라가 가게 상세(v2)를 보여주는 중인지. */
     val isStoreDetailExpanded: StateFlow<Boolean> = _isStoreDetailExpanded.asStateFlow()
 
     private val _storePreviewToast = MutableSharedFlow<String>()
@@ -197,12 +193,10 @@ class HomeViewModel @Inject constructor(
 
     private val _homeListFavoriteToast = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    /** 홈 리스트 카드 찜 토글 성공 토스트(문자열 리소스). */
     val homeListFavoriteToast: SharedFlow<Int> = _homeListFavoriteToast.asSharedFlow()
 
     private val _homeListFavoriteChanges = MutableSharedFlow<StoreFavoriteState>(extraBufferCapacity = 8)
 
-    /** 찜 상태가 바뀐 가게. 동네 소식 탭처럼 이 ViewModel 밖에서 목록을 가진 곳이 같은 가게 카드에 반영한다. */
     internal val homeListFavoriteChanges: SharedFlow<StoreFavoriteState> = _homeListFavoriteChanges.asSharedFlow()
 
     private val homeListFavoriteRequestGate = HomeListFavoriteRequestGate()
@@ -212,17 +206,14 @@ class HomeViewModel @Inject constructor(
 
     private val _storeLanding = MutableStateFlow<HomeStoreLanding?>(null)
 
-    /** 외부 가게 링크로 랜딩해 시트에 띄운 가게. 시트를 닫거나 다른 가게를 고르면 null 이 된다. */
     internal val storeLanding: StateFlow<HomeStoreLanding?> = _storeLanding.asStateFlow()
 
     private val _storeLandingMove = MutableSharedFlow<HomeStoreLanding>(extraBufferCapacity = 1)
 
-    /** 지도를 랜딩한 가게 위치로 옮기라는 요청. */
     internal val storeLandingMove: SharedFlow<HomeStoreLanding> = _storeLandingMove.asSharedFlow()
 
     private val _storeLandingFailure = MutableSharedFlow<Long>(extraBufferCapacity = 1)
 
-    /** 미리보기 조회에 실패해 랜딩할 수 없는 가게 id. 기존 가게 상세 화면으로 보낸다. */
     val storeLandingFailure: SharedFlow<Long> = _storeLandingFailure.asSharedFlow()
 
     private var homeListRequestSerial = 0L
@@ -333,10 +324,6 @@ class HomeViewModel @Inject constructor(
         requestHomeCurationSection(forceRefresh = refreshCuration)
     }
 
-    /**
-     * 외부 가게 링크 랜딩. 미리보기 응답의 마커 좌표로 위치를 확인한 뒤 시트를 띄우고 지도 이동을 요청한다.
-     * 홈 목록 카드가 없어도(조회 범위 밖) 시트가 뜨도록 카드 대신 미리보기 응답을 기준으로 삼는다.
-     */
     internal fun openStoreLanding(request: HomeStoreLandingRequest) {
         viewModelScope.launch(coroutineExceptionHandler) {
             val userLocation = uiState.value.userLocation
@@ -377,7 +364,6 @@ class HomeViewModel @Inject constructor(
         _isStoreDetailExpanded.value = landing.expanded
     }
 
-    /** 랜딩한 가게 위치를 지도 중심으로 홈 목록·큐레이션을 다시 불러온다. 목록의 그 가게 카드를 선택 상태로 둔다. */
     internal fun fetchAroundStoreLanding(landing: HomeStoreLanding) {
         val state = uiState.value.copy(mapPosition = landing.location)
         _uiState.value = state
@@ -471,12 +457,10 @@ class HomeViewModel @Inject constructor(
         nearbyCarouselController.onCardVisible(carouselId, cardId, impressionLog)
     }
 
-    /** 바텀시트 모듈이 화면에 새로 들어왔을 때. 주변 가게·요즘 뜨는 탭이 같은 규칙으로 보낸다. */
     fun onSectionItemVisible(item: SDHomeSectionItemModel) {
         HomeSectionItemLogs.sendImpression(item)
     }
 
-    /** 요즘 뜨는 탭 모듈 노출. 섹션 애드몹은 광고가 실제로 뜬 시점에 광고 카드가 직접 보내므로 여기서는 뺀다. */
     fun onCurationSectionItemVisible(item: SDHomeSectionItemModel) {
         if (item is SDHomeSectionItemModel.AdMob) return
         HomeSectionItemLogs.sendImpression(item)
@@ -743,7 +727,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** 미리보기 시트 등 다른 곳에서 바뀐 찜 상태를 같은 가게의 리스트 카드에 반영한다. */
     fun syncHomeListCardFavorite(storeId: String, isFavorite: Boolean) {
         _homeListSection.update { section ->
             section.copy(cards = HomeListCardFavorite.withFavorite(section.cards, storeId, isFavorite))
@@ -889,8 +872,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    // ----- SDU filter -----
-
     internal fun applyHomeDeepLink(request: HomeDeepLinkRequest) {
         val serial = ++homeDeepLinkSerial
         homeTabsJob?.cancel()
@@ -906,10 +887,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 홈 page_view 는 서버 viewLog(적용된 preset 포함)로 보낸다. 홈 필터 화면을 아직 못 받았으면 받은 뒤에 보내고,
-     * 응답에 viewLog 가 없거나 요청이 실패하면 정적 page_view 로 대신한다.
-     */
     fun sendPageView() {
         isPageViewPending = true
         sendPendingPageView()
@@ -984,7 +961,6 @@ class HomeViewModel @Inject constructor(
             latestSerial = homeDeepLinkSerial,
         )
 
-    /** 주변 가게 탭 id (서버 값, 예: DEFAULT). 서버가 탭을 주지 않았으면 null 이고, 그때는 주변 가게 캐러셀 칩을 재조회하지 않는다. */
     private fun nearbyTabId(): String? =
         _curationState.value.tabs.firstOrNull { it.viewType == SDHomeBottomSheetViewType.STORE_LIST }?.tabId
 

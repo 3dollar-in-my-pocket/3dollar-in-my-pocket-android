@@ -139,7 +139,6 @@ fun MyPageScreen(viewModel: MyPageViewModel) {
             }
             MyPageInformationButtons(myPageButtons)
             Spacer(modifier = Modifier.height(44.dp))
-            // 내가 방문한 가게
             MyPageSectionTitle(
                 MyPageSectionTitleData(
                     topTitle = stringResource(CommonR.string.str_section_title_visite),
@@ -162,7 +161,6 @@ fun MyPageScreen(viewModel: MyPageViewModel) {
             }
             Spacer(modifier = Modifier.height(36.dp))
 
-            // 내가 좋아하는 가게
             MyPageSectionTitle(
                 MyPageSectionTitleData(
                     topTitle = stringResource(CommonR.string.str_section_title_favorit),
@@ -187,7 +185,6 @@ fun MyPageScreen(viewModel: MyPageViewModel) {
             }
             Spacer(modifier = Modifier.height(36.dp))
 
-            // 맛대맛 투표
             MyPageSectionTitle(
                 MyPageSectionTitleData(
                     topTitle = stringResource(CommonR.string.str_section_title_vote),

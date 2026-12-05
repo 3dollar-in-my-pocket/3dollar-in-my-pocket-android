@@ -199,7 +199,6 @@ class NearStoreAdMapViewViewHolder(
     }
 
     private fun getAdSize(adContainerView: View): AdSize {
-        // Determine the screen width (less decorations) to use for the ad width.
         val display: Display = getSystemService(adContainerView.context, WindowManager::class.java)!!.defaultDisplay
         val outMetrics = DisplayMetrics()
         display.getMetrics(outMetrics)
@@ -208,7 +207,6 @@ class NearStoreAdMapViewViewHolder(
 
         var adWidthPixels: Float = adContainerView.getWidth().toFloat()
 
-        // If the ad hasn't been laid out, default to the full screen width.
         if (adWidthPixels == 0f) {
             adWidthPixels = outMetrics.widthPixels.toFloat()
         }

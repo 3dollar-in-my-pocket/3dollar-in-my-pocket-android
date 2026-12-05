@@ -37,10 +37,6 @@ import kotlinx.coroutines.withContext
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 제보 가게·사장님 가게 공통 리뷰 작성/수정 시트 (별점 + 사진 + 내용).
- * 등록에 성공하면 [REQUEST_KEY] 로 결과를 보내고 닫힌다. 호출부는 [setOnSubmittedListener] 로 목록을 갱신한다.
- */
 @AndroidEntryPoint
 class ReviewWriteBottomSheet : BottomSheetDialogFragment() {
 

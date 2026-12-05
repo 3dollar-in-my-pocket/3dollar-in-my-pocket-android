@@ -104,10 +104,6 @@ object NetworkModule {
             .connectTimeout(TIME_OUT_SEC, TimeUnit.SECONDS)
             .build()
 
-    /**
-     * 개발 빌드 디버그 메뉴의 "네트워크 로그"(Chucker)가 요청·응답을 기록한다. 실제로 나가는 헤더가 보이도록 헤더를 붙이는
-     * 인터셉터 뒤에 둔다. release 빌드는 no-op 라이브러리라 아무 일도 하지 않는다.
-     */
     private fun chuckerInterceptor(context: Context): ChuckerInterceptor =
         ChuckerInterceptor.Builder(context)
             .collector(ChuckerCollector(context, showNotification = false))

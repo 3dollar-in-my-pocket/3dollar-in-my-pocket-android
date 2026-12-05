@@ -10,10 +10,6 @@ import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtAnnotationEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
-/**
- * R8: 지정한 규칙(기본: 길이 규칙 `LargeClass`·`LongMethod`·`FileLength`)을 `@Suppress` 로 끌 때는
- * 같은 줄 끝이나 바로 윗줄에 `//` 사유를 적는다. iOS `length_disable_reason` 과 같다.
- */
 class SuppressWithoutReason(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,

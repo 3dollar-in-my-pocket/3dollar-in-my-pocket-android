@@ -4,7 +4,6 @@ import com.threedollar.common.analytics.SDClickLogger
 import com.threedollar.common.analytics.SDLogSender
 import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 
-/** 홈 바텀시트 모듈의 노출 로그. 어느 탭에 있든 서버가 준 `impressionLog` 를 그대로 보낸다. */
 internal object HomeSectionItemLogs {
     fun sendImpression(item: SDHomeSectionItemModel) {
         when (item) {

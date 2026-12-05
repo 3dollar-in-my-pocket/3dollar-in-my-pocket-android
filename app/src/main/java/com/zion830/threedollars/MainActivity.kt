@@ -82,21 +82,16 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     private lateinit var navHostFragment: NavHostFragment
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
 
-    /** 딥링크로 탭을 옮기는 동안에는 사용자 탭이 아니므로 클릭 로그를 보내지 않는다. */
     private var isTabChangingByDeepLink = false
 
-    /** 스플래시가 받아 둔 서버 하단 탭(TH-1650). 응답이 없으면 기본 4탭. */
     private var mainTabs: List<MainTab> = MainTab.defaults
 
-    /** 화면 복원이 아닌 첫 생성인지. 첫 생성일 때만 기본 탭을 고른다. */
     private var isFirstCreate = false
 
-    /** 탭 응답을 받기 전에 들어온 탭 선택 딥링크의 탭 id. 응답을 받아 메뉴를 다시 만든 뒤 고른다. */
     private var pendingTabId: String? = null
 
     override fun initView() {
         setDarkSystemBars()
-        // 정상적으로 메인에 진입했으므로 다음 세션 만료를 다시 감지할 수 있도록 초기화한다.
         GlobalEvent.resetLogoutEvent()
         fusedLocationProviderClient =
             LocationServices.getFusedLocationProviderClient(this)
@@ -129,9 +124,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         onBackPressedDispatcher.addCallback(this, mainBackPressedCallback)
     }
 
-    override fun sendPageView(screen: ScreenName, extraParameters: Map<ParameterName, Any>) {
-        // Fragment에서 page_view 전송중
-    }
+    override fun sendPageView(screen: ScreenName, extraParameters: Map<ParameterName, Any>) = Unit
 
     private fun initFlow() {
         lifecycleScope.launch {
@@ -154,10 +147,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /**
-     * 스플래시를 거치지 않고 들어온 경우(외부 링크로 콜드 스타트, 프로세스 재시작 복원) 탭 응답을 직접 받는다.
-     * 받으면 메뉴를 다시 만들고, 지금 화면의 탭과 기다리던 탭 딥링크를 반영한다. 실패하면 기본 탭을 유지한다.
-     */
     private fun loadTabsWithoutSplash(navController: NavController) {
         lifecycleScope.launch {
             if (!mainTabStore.load()) return@launch
@@ -173,12 +162,10 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 화면 이동 없이 선택 표시만 바꾼다. */
     private fun checkTab(tab: MainTab) {
         binding.navView.menu.findItem(tab.menuItemId)?.isChecked = true
     }
 
-    /** 응답 순서대로 탭 메뉴를 만든다. 메뉴 id 는 탭 id 로 정해 화면 복원 때도 같은 탭을 가리킨다. */
     private fun buildTabMenu() {
         val menu = binding.navView.menu
         menu.clear()
@@ -190,7 +177,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 서버 아이콘(단색 PNG)을 선택 시 [MainTab.selectedTintColor], 비선택 시 gray40 으로 칠한다. 실패하면 기본 아이콘을 둔다. */
     private fun loadTabIcon(tab: MainTab) {
         val url = tab.iconUrl ?: return
         val sizePx = (TAB_ICON_SIZE_DP * resources.displayMetrics.density).toInt()
@@ -242,28 +228,21 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             sendTabClickLog(tab)
             openTab(tab)
         }
-        // 이미 선택된 탭을 다시 눌렀을 때는 setOnItemSelectedListener 가 호출되지 않으므로 따로 받는다.
         binding.navView.setOnItemReselectedListener { item ->
             val tab = tabOf(item.itemId) ?: return@setOnItemReselectedListener
             sendTabClickLog(tab)
             if (isShowingOtherTabScreen(tab)) openTab(tab)
         }
-        // 딥링크 탭 이동보다 먼저 실행되도록 딥링크 처리 전에 예약한다.
         if (isFirstCreate) binding.navView.post { selectInitialTab() }
         navigateToMedalPageWithDeepLink(intent)
     }
 
-    /**
-     * 선택 표시는 [tab]인데 화면은 다른 탭 화면인지. 탭 없이 화면만 연 경우(서버가 뺀 탭의 딥링크)나
-     * 복원된 웹 탭이 목록에 없는 경우 다시 눌러도 이동하지 않던 문제를 막는다. 탭 하위 화면(리스트뷰 등)은 그대로 둔다.
-     */
     private fun isShowingOtherTabScreen(tab: MainTab): Boolean {
         val entry = binding.navHostFragment.findNavController().currentBackStackEntry ?: return false
         if (entry.destination.id !in TAB_DESTINATION_IDS) return false
         return tabShownAt(entry.destination.id, entry.arguments)?.id != tab.id
     }
 
-    /** 탭 화면을 연다. 딥링크 탭은 탭을 선택하지 않고 링크 화면만 띄우므로 false 를 돌려준다. */
     private fun openTab(tab: MainTab): Boolean {
         val navController = binding.navHostFragment.findNavController()
         when (val destination = tab.destination) {
@@ -283,7 +262,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         return true
     }
 
-    /** 기존 GA 탭 클릭 로그(main_tab_bar)는 유지하고, 서버가 내려준 clickLog 도 그대로 보낸다(TH-1650). */
     private fun sendTabClickLog(tab: MainTab) {
         if (isTabChangingByDeepLink) return
         tab.legacyLogObjectId?.let { objectId ->
@@ -296,12 +274,10 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         tab.clickLog?.let(SDClickLogger::send)
     }
 
-    /** 탭바 클릭 로그 없이 가게 제보 탭으로 이동한다. 홈 [+ 가게 제보] 버튼처럼 화면이 따로 로그를 남길 때 쓴다. */
     fun selectWriteTab() {
         selectTabWithoutClickLog(MainTabDestination.StoreCreate)
     }
 
-    /** 서버가 그 화면의 탭을 내려주지 않았으면 탭 선택 없이 화면만 연다. */
     private fun selectTabWithoutClickLog(destination: MainTabDestination) {
         val tab = mainTabs.firstOrNull { it.destination == destination }
         if (tab != null) {
@@ -324,7 +300,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 탭 선택 딥링크(`tab?id=`). 없는 id 면 아무 일도 하지 않는다. 탭 응답을 아직 못 받았으면 받은 뒤에 고른다. */
     private fun selectTabById(tabId: String) {
         val tab = mainTabs.firstOrNull { it.id.equals(tabId, ignoreCase = true) }
         when {
@@ -333,7 +308,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 첫 탭을 기본 선택한다. 홈은 nav graph 시작 화면이라 따로 열지 않는다. */
     private fun selectInitialTab() {
         val initialTab = MainTabResolver.initialTab(mainTabs)
         if (initialTab.destination != MainTabDestination.Home) selectTabWithoutClickLog(initialTab)
@@ -352,7 +326,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         resumePendingLink(intent)
     }
 
-    /** TH-1070: 로그인 때문에 멈춘 푸시·외부 링크를 메인 위에서 다시 연다. 한 번만 열도록 extra 를 지운다. */
     private fun resumePendingLink(intent: Intent) {
         val link = intent.getStringExtra(EXTRA_RESUME_LINK)
         if (link.isNullOrBlank()) return
@@ -379,7 +352,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 지금 화면이 어느 탭인지. 탭 화면이 아니면(제보 상세·팝업 등) null 이라 선택 상태를 그대로 둔다. */
     private fun tabShownAt(destinationId: Int, arguments: Bundle?): MainTab? = when (destinationId) {
         R.id.navigation_home -> mainTabs.firstOrNull { it.destination == MainTabDestination.Home }
         R.id.navigation_write -> mainTabs.firstOrNull { it.destination == MainTabDestination.StoreCreate }
@@ -403,10 +375,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /**
-     * TH-919: targetSdk 36(Android 16)·predictive back 에서는 [onBackPressed] override 가 호출되지 않는다.
-     * 기존 뒤로가기 규칙을 [OnBackPressedCallback] 으로 옮겨 predictive back 사용 여부와 관계없이 같게 동작시킨다.
-     */
     private val mainBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
             handleMainBack()
@@ -430,7 +398,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 기존 `super.onBackPressed()` 와 같다: 이 콜백을 잠시 끄고 다음 콜백(홈 시트·제보 화면 등) 또는 기본 동작에 넘긴다. */
     private fun dispatchBackToNextHandler() {
         mainBackPressedCallback.isEnabled = false
         try {
@@ -476,7 +443,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-    /** 외부 가게 링크로 홈에 랜딩할 때 탭 위에 쌓인 화면(MY 하위 화면 등)과 닫을 수 있는 다이얼로그를 닫는다. */
     private fun closeScreensAboveHome() {
         if (supportFragmentManager.isStateSaved) return
         supportFragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
@@ -512,7 +478,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             R.id.navigation_web_tab,
         )
 
-        /** [resumeLink]: 로그인 전에 열려던 딥링크. 메인을 띄운 뒤 그 위에서 이어서 연다(TH-1070). */
         fun getIntent(context: Context, resumeLink: String? = null): Intent =
             Intent(context, MainActivity::class.java).apply {
                 if (!resumeLink.isNullOrBlank()) putExtra(EXTRA_RESUME_LINK, resumeLink)

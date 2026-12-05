@@ -37,11 +37,6 @@ object SDStoreCalloutSectionDefaults {
     val ContentSpacing = 4.dp
 }
 
-/**
- * CALLOUT 섹션: 공식 인증·직영점 같은 안내 카드.
- * 서버는 `image`+`text` 형태를 주지만 `title`·`subTitle`·`footerLeftButton` 형태도 같은 카드에 그린다.
- * 카드 색은 `content.style`, 없으면 섹션 스타일을 쓴다.
- */
 @Composable
 fun SDStoreCalloutSection(
     model: SDStoreCalloutSectionModel,

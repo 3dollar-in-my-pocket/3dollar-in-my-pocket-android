@@ -6,13 +6,13 @@
     </file>
     <file name="src/androidTest/java/com/threedollar/common/ExampleInstrumentedTest.kt">
         <error line="5" column="1" source="standard:no-wildcard-imports" />
-        <error line="22" column="1" source="standard:final-newline" />
+        <error line="16" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/analytics/ImpressionEvent.kt">
         <error line="35" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/base/BaseActivity.kt">
-        <error line="113" column="1" source="standard:final-newline" />
+        <error line="111" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/base/BaseBottomSheetDialogFragment.kt">
         <error line="62" column="1" source="standard:no-blank-line-before-rbrace" />
@@ -27,7 +27,6 @@
         <error line="34" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/base/BaseDialogFragment.kt">
-        <error line="26" column="35" source="standard:no-multi-spaces" />
         <error line="92" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/base/BaseFragment.kt">
@@ -76,7 +75,7 @@
         <error line="65" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/listener/ActivityStarter.kt">
-        <error line="22" column="1" source="standard:final-newline" />
+        <error line="19" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/listener/OnBackPressedListener.kt">
         <error line="5" column="1" source="standard:final-newline" />
@@ -131,10 +130,7 @@
         <error line="15" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/utils/Constants.kt">
-        <error line="21" column="5" source="standard:comment-spacing" />
-        <error line="25" column="5" source="standard:comment-spacing" />
-        <error line="134" column="5" source="standard:comment-spacing" />
-        <error line="140" column="1" source="standard:final-newline" />
+        <error line="114" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/utils/DataUtils.kt">
         <error line="5" column="51" source="standard:final-newline" />
@@ -143,12 +139,12 @@
         <error line="74" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="84" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="90" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="181" column="1" source="standard:final-newline" />
+        <error line="175" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/common/utils/Utils.kt">
-        <error line="20" column="1" source="standard:final-newline" />
+        <error line="18" column="1" source="standard:final-newline" />
     </file>
     <file name="src/test/java/com/threedollar/common/ExampleUnitTest.kt">
-        <error line="16" column="1" source="standard:final-newline" />
+        <error line="11" column="1" source="standard:final-newline" />
     </file>
 </baseline>

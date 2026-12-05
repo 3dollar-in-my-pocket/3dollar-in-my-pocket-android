@@ -9,7 +9,7 @@ data class AdvertisementResponse(
 ) {
     data class Advertisement(
         @SerializedName("advertisementId")
-        val advertisementId: Int? = null, // 99
+        val advertisementId: Int? = null,
         @SerializedName("title")
         val title: Title? = null,
         @SerializedName("subTitle")
@@ -23,7 +23,7 @@ data class AdvertisementResponse(
         @SerializedName("image")
         val image: Image? = null,
         @SerializedName("metadata")
-        val metadata: MetaData? = null, // null
+        val metadata: MetaData? = null,
     ) {
 
         data class MetaData(
@@ -33,44 +33,44 @@ data class AdvertisementResponse(
 
         data class Background(
             @SerializedName("color")
-            val color: String? = null // #FFFFFF
+            val color: String? = null
         )
 
         data class Extra(
             @SerializedName("content")
-            val content: String? = null, // 인스타 친구하쟈
+            val content: String? = null,
             @SerializedName("fontColor")
-            val fontColor: String? = null // #ffffff
+            val fontColor: String? = null
         )
 
         data class Image(
             @SerializedName("height")
-            val height: Int? = null, // 328
+            val height: Int? = null,
             @SerializedName("url")
-            val url: String? = null, // https://storage.threedollars.co.kr/popup/v1-1771b1cc-fb16-4286-999b-6c7f188e29d8.png
+            val url: String? = null,
             @SerializedName("width")
-            val width: Int? = null // 343
+            val width: Int? = null
         )
 
         data class Link(
             @SerializedName("type")
-            val type: String? = null, // WEB
+            val type: String? = null,
             @SerializedName("url")
-            val url: String? = null // https://www.instagram.com/rolling_moongzzi/
+            val url: String? = null
         )
 
         data class SubTitle(
             @SerializedName("content")
-            val content: String? = null, // 눈뭉찌와 벼리는 행복을 찾아서 굴러와찌!우리랑 같이 놀래?
+            val content: String? = null,
             @SerializedName("fontColor")
-            val fontColor: String? = null // #969696
+            val fontColor: String? = null
         )
 
         data class Title(
             @SerializedName("content")
-            val content: String? = null, // 쩝쩝박사 눈뭉찌 등장!
+            val content: String? = null,
             @SerializedName("fontColor")
-            val fontColor: String? = null // #0F0F0F
+            val fontColor: String? = null
         )
     }
 }

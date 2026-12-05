@@ -26,7 +26,7 @@ object UserInfoMapper {
             activity = UserActivityModel(
                 reviewsCount = response.activities.writeReviewCount,
                 storesCount = response.activities.createStoreCount,
-                pollsCount = 0, // Poll count not available in Activities
+                pollsCount = 0,
                 medalCount = response.ownedMedals.size,
                 favoriteStoresCount = response.activities.favoriteStoreCount,
                 existsFavoriteFolder = response.activities.favoriteStoreCount > 0,

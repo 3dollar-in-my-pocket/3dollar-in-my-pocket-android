@@ -21,9 +21,6 @@ object SDStoreCtaSectionDefaults {
     val ButtonSpacing = 8.dp
 }
 
-/**
- * CTA 섹션: 제목·부제와 왼쪽 아래 텍스트 버튼(예: 사장님 앱 소개보기).
- */
 @Composable
 fun SDStoreCtaSection(
     model: SDStoreCtaSectionModel,

@@ -38,9 +38,6 @@ import com.zion830.threedollars.ui.my.page.data.toMyPageShop
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 마이페이지 쿠폰 섹션. 사용 가능한 쿠폰을 가로 카드로 보여주고, 카드·헤더 개수를 탭하면 내 쿠폰함으로 간다.
- */
 @Composable
 internal fun MyPageCouponSection(
     page: IssuedCouponPageModel,

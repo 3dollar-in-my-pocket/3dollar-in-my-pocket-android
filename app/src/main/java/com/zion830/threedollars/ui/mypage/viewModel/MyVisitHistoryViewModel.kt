@@ -41,7 +41,6 @@ class MyVisitHistoryViewModel @Inject constructor(
 
     private val _isEditMode = MutableStateFlow(false)
 
-    /** 편집 모드면 모든 항목에 삭제 버튼을 보이고, 항목을 눌러도 가게 상세로 가지 않는다. */
     val isEditMode: StateFlow<Boolean> = _isEditMode.asStateFlow()
 
     private val _deleteResult = MutableSharedFlow<MyVisitDeleteResult>(extraBufferCapacity = 1)
@@ -56,7 +55,6 @@ class MyVisitHistoryViewModel @Inject constructor(
         _isEditMode.value = false
     }
 
-    /** 확인 팝업에서 삭제를 눌렀을 때만 부른다. 삭제 가능 기간은 서버가 판단한다. */
     fun deleteVisit(item: MyVisitHistoryV2) {
         val visitId = item.visit.visitId?.takeIf { it.isNotBlank() } ?: return
         if (!MyVisitDeletePolicy.isDeletable(item.visit.createdAt)) return

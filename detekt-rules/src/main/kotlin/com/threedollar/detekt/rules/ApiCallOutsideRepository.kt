@@ -9,10 +9,6 @@ import io.gitlab.arturbosch.detekt.api.Rule
 import io.gitlab.arturbosch.detekt.api.Severity
 import org.jetbrains.kotlin.psi.KtImportDirective
 
-/**
- * R4: UI 계층(ViewModel·Activity·Fragment·`ui` 패키지)에서 Retrofit API 인터페이스를 직접 쓰지 않는다.
- * iOS `no_network_manager_outside_network` 와 같다.
- */
 class ApiCallOutsideRepository(config: Config = Config.empty) : Rule(config) {
     override val issue = Issue(
         id = javaClass.simpleName,
