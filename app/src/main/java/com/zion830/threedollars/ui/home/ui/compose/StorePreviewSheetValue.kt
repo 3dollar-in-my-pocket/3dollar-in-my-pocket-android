@@ -23,11 +23,16 @@ internal data class StorePreviewSheetOffsets(
         StorePreviewSheetValue.Collapsed -> if (canCollapse) collapsedOffset else previewOffset
     }
 
-    fun settleValue(currentOffset: Float, velocityY: Float): StorePreviewSheetValue {
+    fun settleValue(currentOffset: Float, velocityY: Float, from: StorePreviewSheetValue): StorePreviewSheetValue {
         val projected = (currentOffset + velocityY * StoreDetailSheetSpec.MOMENTUM_PROJECTION_SECONDS)
             .coerceIn(detailOffset, lowestOffset)
-        val candidates = if (canCollapse) StorePreviewSheetValue.entries else listOf(StorePreviewSheetValue.Detail, StorePreviewSheetValue.Preview)
-        return candidates.minBy { abs(offsetOf(it) - projected) }
+        return reachableValues(from).minBy { abs(offsetOf(it) - projected) }
+    }
+
+    private fun reachableValues(from: StorePreviewSheetValue): List<StorePreviewSheetValue> {
+        val values = if (canCollapse) StorePreviewSheetValue.entries else listOf(StorePreviewSheetValue.Detail, StorePreviewSheetValue.Preview)
+        val fromIndex = values.indexOf(from).takeIf { it >= 0 } ?: values.indexOf(StorePreviewSheetValue.Preview)
+        return values.filterIndexed { index, _ -> abs(index - fromIndex) <= 1 }
     }
 
     companion object {

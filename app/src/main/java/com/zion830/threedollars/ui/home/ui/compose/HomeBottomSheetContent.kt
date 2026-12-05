@@ -158,7 +158,7 @@ private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
 
 private val StorePreviewDefaultHeight = 400.dp
-private val StorePreviewCollapsedBottomSpacing = 16.dp
+private val StorePreviewCollapsedBottomSpacing = 10.dp
 
 @Composable
 internal fun HomeBottomSheetContent(
@@ -224,6 +224,12 @@ internal fun HomeBottomSheetContent(
             )
         }
         val collapsedContentBounds = remember { StorePreviewCollapsedContentBounds() }
+        val previewPositionModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onPreviewPositioned)
+        }
+        val collapsedContentModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onCollapsedContentPositioned)
+        }
         val storePreviewSheetOffsets = StorePreviewSheetOffsets(
             detailOffset = storeDetailFullOffsetPx,
             previewOffset = storePreviewOffsetPx,
@@ -335,7 +341,11 @@ internal fun HomeBottomSheetContent(
 
         fun settleStorePreview(velocityY: Float) {
             animateStorePreviewTo(
-                value = storePreviewSheetOffsets.settleValue(currentOffset = sheetOffsetPx, velocityY = velocityY),
+                value = storePreviewSheetOffsets.settleValue(
+                    currentOffset = sheetOffsetPx,
+                    velocityY = velocityY,
+                    from = restingStorePreviewValue(),
+                ),
                 initialVelocity = velocityY,
             )
         }
@@ -593,12 +603,9 @@ internal fun HomeBottomSheetContent(
                                     Box(
                                         modifier = Modifier
                                             .onSizeChanged { measuredStorePreviewHeightPx = it.height }
-                                            .onGloballyPositioned(collapsedContentBounds::onPreviewPositioned),
+                                            .then(previewPositionModifier),
                                     ) {
-                                        storePreview(
-                                            true,
-                                            Modifier.onGloballyPositioned(collapsedContentBounds::onCollapsedContentPositioned),
-                                        )
+                                        storePreview(true, collapsedContentModifier)
                                     }
                                 }
                             }

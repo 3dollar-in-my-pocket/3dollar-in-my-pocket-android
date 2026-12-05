@@ -10,7 +10,7 @@ class HomeFocusBoundsFitGateTest {
         val gate = HomeFocusBoundsFitGate()
 
         gate.onMapControlFilterToggled(isTurnedOn = true)
-        val results = List(3) { gate.consumeForListRefresh() }
+        val results = List(3) { gate.consumeForListRequest() }
 
         assertEquals(listOf(true, false, false), results)
     }
@@ -22,29 +22,29 @@ class HomeFocusBoundsFitGateTest {
         gate.onMapControlFilterToggled(isTurnedOn = true)
         gate.onMapControlFilterToggled(isTurnedOn = false)
 
-        assertEquals(false, gate.consumeForListRefresh())
+        assertEquals(false, gate.consumeForListRequest())
     }
 
     @Test
     fun `TH1684_TC3_껐다가_다시_켜면_한번더_맞춘다`() {
         val gate = HomeFocusBoundsFitGate()
         gate.onMapControlFilterToggled(isTurnedOn = true)
-        gate.consumeForListRefresh()
+        gate.consumeForListRequest()
         gate.onMapControlFilterToggled(isTurnedOn = false)
-        gate.consumeForListRefresh()
+        gate.consumeForListRequest()
 
         gate.onMapControlFilterToggled(isTurnedOn = true)
 
-        assertEquals(true, gate.consumeForListRefresh())
+        assertEquals(true, gate.consumeForListRequest())
     }
 
     @Test
-    fun `TH1684_TC3_필터화면을_다시받아_필터가_초기화되면_맞추지_않는다`() {
+    fun `TH1684_TC3_preset_필터화면을_받은뒤_첫_목록요청에서만_지도범위를_맞춘다`() {
         val gate = HomeFocusBoundsFitGate()
-        gate.onMapControlFilterToggled(isTurnedOn = true)
 
-        gate.cancel()
+        gate.armForNextListRequest()
+        val results = List(2) { gate.consumeForListRequest() }
 
-        assertEquals(false, gate.consumeForListRefresh())
+        assertEquals(listOf(true, false), results)
     }
 }

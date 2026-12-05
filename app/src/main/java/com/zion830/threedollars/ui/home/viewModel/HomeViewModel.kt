@@ -512,6 +512,7 @@ class HomeViewModel @Inject constructor(
         landingStoreId: Long? = null,
     ) {
         val requestSerial = if (append) homeListRequestSerial else ++homeListRequestSerial
+        val shouldFitFocusBounds = !append && focusBoundsFitGate.consumeForListRequest()
         viewModelScope.launch(coroutineExceptionHandler) {
             isHomeListLoading = true
             hasRequestedHomeList = true
@@ -573,7 +574,6 @@ class HomeViewModel @Inject constructor(
                     homeListNextCursor = section.cursor?.nextCursor?.takeIf { section.cursor?.hasMore == true }
                     if (!append) {
                         if (!preserveSelectedStore) _nearbyListResetRevision.update { it + 1L }
-                        val shouldFitFocusBounds = focusBoundsFitGate.consumeForListRefresh()
                         if (landingStoreId == null && shouldFitFocusBounds) {
                             section.focusBounds?.let { _focusBounds.tryEmit(it) }
                         }
@@ -954,7 +954,7 @@ class HomeViewModel @Inject constructor(
                             mapControlFilterValues = emptyMap(),
                         )
                     }
-                    focusBoundsFitGate.cancel()
+                    focusBoundsFitGate.armForNextListRequest()
                     _initialMapZoomLevel.value = screen.configuration?.initialMapZoomLevel
                     applyBottomSheetTabs(screen, resetSelection = shouldResetTabSelection(tabId, deepLinkSerial))
                     applyServerSelectionDefaults()

@@ -368,7 +368,8 @@ private fun TimeSelector(
 @Composable
 fun TimePickerBottomSheet(
     selectedTime: String?,
-    onTimeSelected: (String) -> Unit
+    onTimeSelected: (String) -> Unit,
+    isOpening: Boolean = true,
 ) {
     val amText = stringResource(CommonR.string.time_am)
     val pmText = stringResource(CommonR.string.time_pm)
@@ -376,11 +377,11 @@ fun TimePickerBottomSheet(
     val hourOptions = (1..12).toList()
     val minuteOptions = listOf(0, 10, 20, 30, 40, 50)
 
-    val parsedTime = remember(selectedTime) { TimePickerSelection.initial(selectedTime, LocalTime.now()) }
+    val parsedTime = remember(selectedTime, isOpening) { TimePickerSelection.initial(selectedTime, LocalTime.now()) }
 
-    var selectedPeriodIndex by remember { mutableIntStateOf(parsedTime.periodIndex) }
-    var selectedHourIndex by remember { mutableIntStateOf(parsedTime.hourIndex) }
-    var selectedMinuteIndex by remember { mutableIntStateOf(parsedTime.minuteIndex) }
+    var selectedPeriodIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.periodIndex) }
+    var selectedHourIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.hourIndex) }
+    var selectedMinuteIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.minuteIndex) }
 
     Column(
         modifier = Modifier
