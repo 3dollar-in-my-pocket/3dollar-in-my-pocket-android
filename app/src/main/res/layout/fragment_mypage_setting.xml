@@ -105,6 +105,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/push"
                     android:textColor="@color/color_white"
                     android:textSize="14sp" />
@@ -114,8 +116,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/push_description"
-                    android:textColor="@color/gray50" />
+                    android:textColor="@color/gray50"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <ImageView
@@ -159,6 +164,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/push_marketing"
                     android:textColor="@color/color_white"
                     android:textSize="14sp" />
@@ -168,8 +175,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
                     android:text="@string/push_marketing_description"
-                    android:textColor="@color/gray50" />
+                    android:textColor="@color/gray50"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <ImageView

@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.fragment.app.FragmentManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseDialogFragment
 import com.zion830.threedollars.GlobalApplication.Companion.eventTracker
@@ -171,6 +172,10 @@ class MarketingDialog : BaseDialogFragment<DialogMarketingBinding>() {
 
     private fun goWebView(urlRes: Int, titleRes: Int) {
         startActivity(WebActivity.getIntent(requireContext(), getString(urlRes), getString(titleRes)))
+    }
+
+    fun showIfNotShown(fragmentManager: FragmentManager) {
+        if (fragmentManager.findFragmentByTag(TAG) == null) show(fragmentManager, TAG)
     }
 
     companion object {

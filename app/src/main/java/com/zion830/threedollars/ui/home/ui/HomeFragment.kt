@@ -1005,7 +1005,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
             }
         })
-        dialog.show(parentFragmentManager, dialog.tag)
+        dialog.showIfNotShown(parentFragmentManager)
     }
     
     private fun canAskLocationPermissionAgain(): Boolean =
