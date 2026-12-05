@@ -14,9 +14,11 @@ class AppLinkHostTest {
     }
 
     @Test
-    fun `TH1696_TC2_디버그_빌드는_dev_도메인을_앱_링크로_받는다`() {
-        assertTrue(AppLinkHost.matches("https", DEV_HOST))
-        assertFalse(AppLinkHost.matches("https", PROD_HOST))
+    fun `TH1696_TC2_빌드에_설정된_앱_링크_도메인만_받는다`() {
+        val otherHost = if (BuildConfig.APP_LINK_HOST == PROD_HOST) DEV_HOST else PROD_HOST
+
+        assertTrue(AppLinkHost.matches("https", BuildConfig.APP_LINK_HOST))
+        assertFalse(AppLinkHost.matches("https", otherHost))
     }
 
     @Test
