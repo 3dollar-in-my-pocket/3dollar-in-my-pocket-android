@@ -1,5 +1,6 @@
 package com.zion830.threedollars.utils
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.app.Activity
@@ -80,26 +81,39 @@ fun showCustomBlackToast(text: String) {
     }.show()
 }
 
-fun Activity.requestPermissionFirst(permission: String = ACCESS_FINE_LOCATION) {
+/**
+ * 위치 권한 요청 시 함께 요청하는 권한 목록.
+ *
+ * Android 12 이상에서 사용자가 "대략적인 위치"를 고를 수 있도록 FINE 과 COARSE 를 항상 같이 요청한다.
+ */
+val LOCATION_PERMISSIONS: Array<String> = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
+
+/**
+ * 앱에서 처음 권한을 확인할 때만 위치 권한(Android 13 이상은 알림 권한 포함)을 요청한다.
+ */
+fun Activity.requestPermissionFirst() {
     if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.requestPermissions(this, arrayOf(permission, POST_NOTIFICATIONS), 0)
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS + POST_NOTIFICATIONS, 0)
         } else {
-            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
         }
     }
 }
 
-fun Activity.requestPermissionIfNeeds(permission: String = ACCESS_FINE_LOCATION) {
+/**
+ * 위치 권한이 없으면 다시 요청하고, 더 이상 물을 수 없는 상태면 앱 설정 화면을 연다.
+ */
+fun Activity.requestPermissionIfNeeds() {
     when {
         isLocationAvailable() -> return
-        ActivityCompat.shouldShowRequestPermissionRationale(this, permission) -> {
-            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+        ActivityCompat.shouldShowRequestPermissionRationale(this, ACCESS_FINE_LOCATION) -> {
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
         }
 
         else -> {
             if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
-                ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+                ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
             } else {
                 openPermissionSettingPage()
             }
@@ -107,11 +121,23 @@ fun Activity.requestPermissionIfNeeds(permission: String = ACCESS_FINE_LOCATION)
     }
 }
 
-fun isLocationAvailable(): Boolean =
-    ContextCompat.checkSelfPermission(
-        GlobalApplication.getContext(),
-        ACCESS_FINE_LOCATION
-    ) == PackageManager.PERMISSION_GRANTED
+/**
+ * 위치를 받을 수 있는 권한이 있는지 확인한다.
+ *
+ * "정확한 위치"(FINE)와 "대략적인 위치"(COARSE) 중 하나만 허용돼도 위치를 받을 수 있으므로 true 다.
+ * 정확한 위치가 꼭 필요한 기능은 [isPreciseLocationAvailable]을 쓴다.
+ */
+fun isLocationAvailable(): Boolean = isPreciseLocationAvailable() || isPermissionGranted(ACCESS_COARSE_LOCATION)
+
+/**
+ * "정확한 위치"(FINE) 권한이 있는지 확인한다.
+ *
+ * 대략적인 위치는 수 km 오차가 있어 방문 인증(100m 이내)처럼 거리를 엄격히 판정하는 기능에는 쓸 수 없다.
+ */
+fun isPreciseLocationAvailable(): Boolean = isPermissionGranted(ACCESS_FINE_LOCATION)
+
+private fun isPermissionGranted(permission: String): Boolean =
+    ContextCompat.checkSelfPermission(GlobalApplication.getContext(), permission) == PackageManager.PERMISSION_GRANTED
 
 /**
  * 기기의 위치 서비스가 켜져 있는지 확인한다.

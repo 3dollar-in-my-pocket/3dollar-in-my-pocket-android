@@ -2,7 +2,7 @@ package com.threedollar.data.screen
 
 import com.google.gson.Gson
 import com.threedollar.common.sdui.model.element.SDLinkType
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.network.data.screen.HomeNewsSectionResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -22,7 +22,7 @@ class HomeNewsSectionMapperTest {
 
     private fun section(json: String) = gson.fromJson(json, HomeNewsSectionResponse::class.java).asNewsModel()
 
-    private fun contentCards() = realSection().items.filterIsInstance<SDHomeNewsItemModel.ContentCard>()
+    private fun contentCards() = realSection().items.filterIsInstance<SDHomeSectionItemModel.ContentCard>()
 
     // TH-1559 TC1
     @Test
@@ -31,7 +31,7 @@ class HomeNewsSectionMapperTest {
         val model = realSection()
 
         // When
-        val ids = model.items.map { it.cardId }
+        val ids = model.items.map { it.serverId }
 
         // Then
         assertTrue(model.header?.title?.text.orEmpty().contains("우리 동네 가게 소식"))
@@ -107,7 +107,7 @@ class HomeNewsSectionMapperTest {
         val model = realSection()
 
         // When
-        val ad = model.items.filterIsInstance<SDHomeNewsItemModel.AdMob>().single().card
+        val ad = model.items.filterIsInstance<SDHomeSectionItemModel.AdMob>().single().card
 
         // Then
         assertEquals(50, ad.height)
@@ -149,8 +149,8 @@ class HomeNewsSectionMapperTest {
         val empty = section("{}")
 
         // Then
-        assertEquals(listOf("NEWS:1"), model.items.map { it.cardId })
-        assertTrue((model.items.single() as SDHomeNewsItemModel.ContentCard).bodyBlocks.isEmpty())
+        assertEquals(listOf("NEWS:1"), model.items.map { it.serverId })
+        assertTrue((model.items.single() as SDHomeSectionItemModel.ContentCard).bodyBlocks.isEmpty())
         assertTrue(empty.items.isEmpty())
         assertNull(empty.header)
     }

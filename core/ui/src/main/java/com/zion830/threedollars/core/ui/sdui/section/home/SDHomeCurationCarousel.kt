@@ -38,7 +38,7 @@ import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.component.SDCardModel
 import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.zion830.threedollars.core.ui.sdui.component.SDHeader
 import com.zion830.threedollars.core.ui.sdui.component.SDHomeCurationCategoryChip
 import com.zion830.threedollars.core.ui.sdui.component.card.SDAdCurationCard
@@ -56,7 +56,7 @@ object SDHomeCurationDefaults {
 /** 조회·로그·광고 SDK는 호출부에 두고 원본 모델을 콜백과 슬롯에 전달한다. */
 @Composable
 fun SDHomeCurationCarousel(
-    model: SDHomeCurationItemModel.Carousel,
+    model: SDHomeSectionItemModel.Carousel,
     selectedCategoryId: String?,
     onCategoryClick: (SDHomeCurationCategoryFilterModel) -> Unit,
     onCardClick: (ImagePreviewCardModel) -> Unit,

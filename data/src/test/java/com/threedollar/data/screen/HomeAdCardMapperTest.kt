@@ -5,8 +5,7 @@ import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
 import com.threedollar.common.sdui.model.component.SDAdCardModel
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.element.SDLinkType
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
-import com.threedollar.common.serverdriven.model.HomeListCardModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
@@ -36,9 +35,9 @@ class HomeAdCardMapperTest {
         // Then
         assertEquals(
             listOf("S:12806244", "S:12804906", "AD:109", "ADMOB:7e0f5a99-a746-4dbd-88ff-45a334811ad3"),
-            cards.map { it.cardId },
+            cards.map { it.serverId },
         )
-        val ad = (cards[2] as HomeListCardModel.AdCard).card
+        val ad = (cards[2] as SDHomeSectionItemModel.AdCard).card
         assertEquals("AD:109", ad.cardId)
         assertEquals("가3팀이 붕어빵을 판다?", ad.title?.text)
         assertEquals("익선동 팝업에서 슈크림 붕어빵을 먼저 만나보세요", ad.subTitle?.text)
@@ -53,7 +52,7 @@ class HomeAdCardMapperTest {
         assertEquals("advertisement", ad.clickLog?.objectId)
         assertEquals("IMPRESSION", ad.impressionLog?.eventType)
         assertEquals("109", ad.impressionLog?.extraParameters?.get("advertisement_id"))
-        assertTrue(cards[3] is HomeListCardModel.AdMobCard)
+        assertTrue(cards[3] is SDHomeSectionItemModel.AdMob)
     }
 
     // TH-1529 TC2
@@ -64,7 +63,7 @@ class HomeAdCardMapperTest {
         val more = load("HomeCurationCardsWithAdCard.json", HomeCurationCardsResponse::class.java)
 
         // When
-        val carousel = section.asCurationModel().items.first() as SDHomeCurationItemModel.Carousel
+        val carousel = section.asCurationModel().items.first().carousel
         val moreCards = more.asCurationCardsModel().cards
 
         // Then
@@ -81,7 +80,7 @@ class HomeAdCardMapperTest {
             assertNotNull(ad.image?.url)
             assertEquals("POPULAR_SNACKS", ad.impressionLog?.extraParameters?.get("carouselId"))
         }
-        assertTrue((section.asCurationModel().items[1] as SDHomeCurationItemModel.AdMob).card is SDAdMobCardModel)
+        assertTrue(section.asCurationModel().items[1] is SDHomeSectionItemModel.AdMob)
     }
 
     // TH-1529 TC7
@@ -92,7 +91,7 @@ class HomeAdCardMapperTest {
         val curation = load("HomeCurationCardsWithAdCardVariants.json", HomeCurationCardsResponse::class.java)
 
         // When
-        val listAd = list.asModel().cards.filterIsInstance<HomeListCardModel.AdCard>().single().card
+        val listAd = list.asModel().cards.filterIsInstance<SDHomeSectionItemModel.AdCard>().single().card
         val curationAd = curation.asCurationCardsModel().cards.filterIsInstance<SDAdCardModel>().single()
 
         // Then
@@ -122,7 +121,7 @@ class HomeAdCardMapperTest {
         // Then
         assertEquals(
             listOf("S:12806244", "S:12804906", "AD:109", "ADMOB:7e0f5a99-a746-4dbd-88ff-45a334811ad3"),
-            listCards.map { it.cardId },
+            listCards.map { it.serverId },
         )
         assertEquals(4, curationCards.size)
         assertTrue(curationCards.none { it.cardId == "NEW:1" })

@@ -68,6 +68,12 @@ import com.zion830.threedollars.ui.feed.model.FeedListUiEffect
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
 import com.zion830.threedollars.ui.feed.model.FeedLocation
 import com.zion830.threedollars.ui.feed.viewModel.FeedListViewModel
+import com.zion830.threedollars.ui.home.ui.compose.HomeSectionItemActions
+import com.threedollar.common.sdui.model.component.SDAdMobCardModel
+import com.threedollar.common.sdui.model.element.SDLogModel
+import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.threedollar.common.sdui.model.section.home.basicCards
 import com.zion830.threedollars.ui.home.adapter.AroundStoreMapViewRecyclerAdapter
 import com.zion830.threedollars.ui.home.data.HomeListCardFavorite
 import com.zion830.threedollars.ui.home.data.HomeStoreLanding
@@ -95,6 +101,7 @@ import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiEffects
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiNavigationBarRoute
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiRoute
 import com.zion830.threedollars.ui.storeDetail.sdui.viewModel.StoreDetailSduiViewModel
+import com.zion830.threedollars.utils.LOCATION_PERMISSIONS
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.SizeUtils
 import com.zion830.threedollars.utils.getCurrentLocationName
@@ -186,9 +193,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
+    ) {
         when {
-            results[Manifest.permission.ACCESS_FINE_LOCATION] == true -> {
+            // "대략적인 위치"만 허용해도 FINE 결과는 false 이므로 권한 상태로 다시 판정한다.
+            isLocationAvailable() -> {
                 onLocationPermissionGranted()
             }
             shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION) -> {
@@ -204,9 +212,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     // Android 13+ 알림 권한을 따로 요청하면 위치 권한 다이얼로그와 겹쳐 한쪽이 자동 거부될 수 있어 함께 요청한다.
     private val startUpPermissions: Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+        LOCATION_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS
     } else {
-        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        LOCATION_PERMISSIONS
     }
 
     override fun initView() {
@@ -408,27 +416,50 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     ?.takeIf { it.additionalInfos?.storeId == null || it.additionalInfos?.storeId == selectedStoreId?.toString() }
                 val storePreviewSections = storeDetailViewModel.previewSections.collectAsStateWithLifecycle().value
                 val nearbyListResetRevision = viewModel.nearbyListResetRevision.collectAsStateWithLifecycle().value
+                val nearbyCarousels = viewModel.nearbyCarousels.collectAsStateWithLifecycle().value
+                val nearbyActions = remember {
+                    homeSectionItemActions(
+                        onCarouselCategoryClick = viewModel::selectNearbyCarouselCategory,
+                        onCarouselRetry = viewModel::retryNearbyCarousel,
+                        onCarouselCardVisible = viewModel::onNearbyCarouselCardVisible,
+                        onItemVisible = viewModel::onSectionItemVisible,
+                    )
+                }
+                val curationActions = remember {
+                    homeSectionItemActions(
+                        onCarouselCategoryClick = viewModel::selectCurationCategory,
+                        onCarouselRetry = viewModel::retryCurationCarousel,
+                        onCarouselCardVisible = viewModel::onCurationCarouselCardVisible,
+                        onItemVisible = viewModel::onCurationSectionItemVisible,
+                    )
+                }
+                val newsActions = remember {
+                    homeSectionItemActions(
+                        onCarouselCategoryClick = { carousel, category ->
+                            feedListViewModel.dispatch(FeedListUiIntent.OnCarouselCategoryClick(carousel, category))
+                        },
+                        onCarouselRetry = { feedListViewModel.dispatch(FeedListUiIntent.OnCarouselRetry(it)) },
+                        onCarouselCardVisible = { carouselId, cardId, log ->
+                            feedListViewModel.dispatch(FeedListUiIntent.OnCarouselCardVisible(carouselId, cardId, log))
+                        },
+                        onItemVisible = { feedListViewModel.dispatch(FeedListUiIntent.OnItemVisible(it)) },
+                        onAdMobLoadFailed = { feedListViewModel.dispatch(FeedListUiIntent.OnAdMobLoadFailed(it.cardId)) },
+                    )
+                }
                 HomeBottomSheetContent(
                     homeListSection = homeListSection,
                     nearbyListResetRevision = nearbyListResetRevision,
+                    nearbyCarousels = nearbyCarousels,
+                    nearbyActions = nearbyActions,
                     curationState = curationState,
+                    curationActions = curationActions,
                     onCurationTabClick = viewModel::selectCurationTab,
-                    onCurationCategoryClick = viewModel::selectCurationCategory,
-                    onCurationCardClick = viewModel::openCurationCard,
-                    onCurationCardVisible = viewModel::onCurationCardVisible,
-                    onCurationAdCardVisible = viewModel::onCurationAdCardVisible,
                     onRetryCuration = viewModel::retryHomeCurationSection,
-                    onRetryCurationCarousel = viewModel::retryCurationCarousel,
-                    onCurationHeaderAction = viewModel::onCurationHeaderAction,
                     feedState = feedState,
+                    newsActions = newsActions,
                     onFeedIntent = feedListViewModel::dispatch,
                     storeScreen = storeScreen,
-                    onCardClick = ::selectHomeListCard,
-                    onCardFavoriteClick = viewModel::toggleHomeListCardFavorite,
                     onLoadNextPage = viewModel::fetchNextHomeListSection,
-                    onAdMobClick = viewModel::sendClickAdMobCard,
-                    onAdCardClick = viewModel::openAdCard,
-                    onHomeListCardVisible = viewModel::onHomeListCardVisible,
                     onStorePreviewClick = { viewModel.setStoreDetailExpanded(true) },
                     fullListTopPx = homeBottomSheetFullListTopPx,
                     onFullListBackgroundVisibleChange = { isVisible ->
@@ -614,7 +645,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
                 launch {
                     viewModel.homeListSection.collect { section ->
-                        val cards = section.cards.filterIsInstance<HomeListCardModel.BasicCard>()
+                        val cards = section.cards.basicCards()
                         if (cards.isEmpty()) {
                             naverMapFragment.clearMarker()
                             return@collect
@@ -636,7 +667,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 launch {
                     combine(viewModel.storeLanding, viewModel.homeListSection) { landing, section ->
                         landing?.takeIf { target ->
-                            section.cards.filterIsInstance<HomeListCardModel.BasicCard>()
+                            section.cards.basicCards()
                                 .none { it.storePreviewStoreIdOrNull() == target.storeId }
                         }?.location
                     }.collect { position ->
@@ -703,6 +734,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 launch {
                     viewModel.homeListFavoriteToast.collect { messageRes ->
                         showToast(messageRes)
+                    }
+                }
+                launch {
+                    viewModel.homeListFavoriteChanges.collect { change ->
+                        feedListViewModel.dispatch(FeedListUiIntent.OnStoreFavoriteChanged(change.storeId, change.isFavorite))
                     }
                 }
                 launch {
@@ -843,6 +879,34 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     /**
+     * 세 탭 목록의 모듈 콜백. 가게 카드·캐러셀 카드·광고·소식 카드는 어느 탭에서 눌러도 같은 곳으로 가고,
+     * 칩 재조회·노출처럼 탭이 소유한 것만 인자로 받는다.
+     */
+    private fun homeSectionItemActions(
+        onCarouselCategoryClick: (SDHomeSectionItemModel.Carousel, SDHomeCurationCategoryFilterModel) -> Unit,
+        onCarouselRetry: (SDHomeSectionItemModel.Carousel) -> Unit,
+        onCarouselCardVisible: (carouselId: String, cardId: String, impressionLog: SDLogModel?) -> Unit,
+        onItemVisible: (SDHomeSectionItemModel) -> Unit,
+        onAdMobLoadFailed: (SDAdMobCardModel) -> Unit = {},
+    ) = HomeSectionItemActions(
+        onBasicCardClick = ::selectHomeListCard,
+        onBasicCardFavoriteClick = viewModel::toggleHomeListCardFavorite,
+        onCarouselCategoryClick = onCarouselCategoryClick,
+        onCarouselRetry = onCarouselRetry,
+        onCarouselCardClick = viewModel::openCurationCard,
+        onCarouselCardVisible = onCarouselCardVisible,
+        onCarouselHeaderAction = viewModel::onCurationHeaderAction,
+        onContentCardClick = { feedListViewModel.dispatch(FeedListUiIntent.OnContentCardClick(it)) },
+        onContentImageClick = { card, blockIndex, imageIndex ->
+            feedListViewModel.dispatch(FeedListUiIntent.OnImageClick(card, blockIndex, imageIndex))
+        },
+        onAdMobClick = viewModel::sendClickAdMobCard,
+        onAdMobLoadFailed = onAdMobLoadFailed,
+        onAdCardClick = viewModel::openAdCard,
+        onItemVisible = onItemVisible,
+    )
+
+    /**
      * 홈 리스트 카드 탭: 지도를 그 가게로 옮기고 마커를 선택한 뒤 미리보기 시트를 띄운다(iOS 동일).
      * 가게 id 를 알 수 없는 카드만 링크로 바로 상세를 연다.
      */
@@ -868,7 +932,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
 
     private fun currentHomeListCards(): List<HomeListCardModel.BasicCard> {
-        return viewModel.homeListSection.value.cards.filterIsInstance<HomeListCardModel.BasicCard>()
+        return viewModel.homeListSection.value.cards.basicCards()
     }
 
     private fun currentHomeListCard(): HomeListCardModel.BasicCard? {

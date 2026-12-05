@@ -2,6 +2,7 @@ package com.zion830.threedollars.ui.home.data
 
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.analytics.ParameterName
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.serverdriven.model.HomeListCardHeaderModel
 import com.threedollar.common.serverdriven.model.HomeListCardMetadataModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
@@ -122,7 +123,7 @@ class HomeListCardFavoriteTest {
         val target = card(cardId = "S:1", storeId = "1", isSubscriber = false)
         val other = card(cardId = "S:2", storeId = "2", isSubscriber = false)
         val withoutStoreInfo = card(cardId = "S:3", storeId = null, isSubscriber = false)
-        val empty = HomeListCardModel.EmptyCard(type = "EMPTY_CARD", cardId = "E:1")
+        val empty = SDHomeSectionItemModel.EmptyCard(HomeListCardModel.EmptyCard(type = "EMPTY_CARD", cardId = "E:1"))
 
         // When
         val updated = HomeListCardFavorite.withFavorite(
@@ -153,7 +154,7 @@ class HomeListCardFavoriteTest {
         )
 
         // When
-        val merged = (firstPage + nextPage).distinctBy { it.cardId }
+        val merged = (firstPage + nextPage).distinctBy { it.key }
 
         // Then
         assertEquals(2, merged.size)
@@ -195,14 +196,14 @@ class HomeListCardFavoriteTest {
         assertTrue(results.all { it == null })
     }
 
-    private fun List<HomeListCardModel>.basicCard(index: Int): HomeListCardModel.BasicCard =
-        this[index] as HomeListCardModel.BasicCard
+    private fun List<SDHomeSectionItemModel>.basicCard(index: Int): HomeListCardModel.BasicCard =
+        (this[index] as SDHomeSectionItemModel.BasicCard).card
 
     private fun card(
         cardId: String = "S:1",
         storeId: String?,
         isSubscriber: Boolean,
-    ): HomeListCardModel.BasicCard = HomeListCardModel.BasicCard(
+    ): SDHomeSectionItemModel.BasicCard = SDHomeSectionItemModel.BasicCard(HomeListCardModel.BasicCard(
         type = "BASIC_CARD",
         cardId = cardId,
         header = HomeListCardHeaderModel(title = SDTextModel(text = "가게", isHtml = false)),
@@ -215,5 +216,5 @@ class HomeListCardFavoriteTest {
         storeInfo = storeId?.let {
             HomeListCardStoreInfoModel(storeId = it, storeType = "USER_STORE", isSubscriber = isSubscriber)
         },
-    )
+    ))
 }

@@ -41,7 +41,7 @@ import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDTextModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyBlockModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyHeadingModel
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSummaryModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
 import com.zion830.threedollars.core.ui.sdui.element.SDChip
@@ -55,13 +55,14 @@ import com.zion830.threedollars.ui.feed.model.FeedBadgeText
  */
 @Composable
 internal fun FeedCard(
-    card: SDHomeNewsItemModel.ContentCard,
+    card: SDHomeSectionItemModel.ContentCard,
     onClick: () -> Unit,
     onImageClick: (blockIndex: Int, imageIndex: Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .shadow(elevation = 4.dp, shape = shape, ambientColor = CARD_SHADOW, spotColor = CARD_SHADOW)
             .background(ColorWhite, shape)
@@ -82,7 +83,7 @@ internal fun FeedCard(
 }
 
 @Composable
-private fun FeedCardTopRow(card: SDHomeNewsItemModel.ContentCard) {
+private fun FeedCardTopRow(card: SDHomeSectionItemModel.ContentCard) {
     if (card.badge?.text == null && card.trailingText == null) return
     Row(
         modifier = Modifier

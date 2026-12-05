@@ -16,7 +16,7 @@ import com.zion830.threedollars.databinding.ActivityStoreCertificationBinding
 import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreCertificationViewModel
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.isLocationServiceEnabled
-import com.zion830.threedollars.utils.isLocationAvailable
+import com.zion830.threedollars.utils.isPreciseLocationAvailable
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,7 +49,7 @@ class StoreCertificationActivity :
 
     @SuppressLint("MissingPermission")
     private fun requestCurrentLocation(onResult: (LatLng?) -> Unit) {
-        if (!isLocationAvailable() || !isLocationServiceEnabled()) {
+        if (!isPreciseLocationAvailable() || !isLocationServiceEnabled()) {
             onResult(null)
             return
         }

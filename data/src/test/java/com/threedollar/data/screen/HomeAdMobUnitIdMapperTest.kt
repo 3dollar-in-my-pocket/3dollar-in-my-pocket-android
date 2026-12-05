@@ -2,8 +2,7 @@ package com.threedollar.data.screen
 
 import com.google.gson.Gson
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
-import com.threedollar.common.serverdriven.model.HomeListCardModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
@@ -27,11 +26,11 @@ class HomeAdMobUnitIdMapperTest {
         val response = load("HomeListSectionWithAdMobUnitId.json", HomeListSectionResponse::class.java)
 
         // When
-        val adMob = response.asModel().cards.filterIsInstance<HomeListCardModel.AdMobCard>().single()
+        val adMob = response.asModel().cards.filterIsInstance<SDHomeSectionItemModel.AdMob>().single().card
 
         // Then
         assertEquals("ca-app-pub-5385646520024289/3147975229", adMob.adUnitId)
-        assertEquals(50, adMob.heightDp)
+        assertEquals(50, adMob.height)
     }
 
     // TH-1565 TC1
@@ -41,7 +40,7 @@ class HomeAdMobUnitIdMapperTest {
         val response = load("HomeCurationSectionWithAdMobUnitId.json", HomeCurationSectionResponse::class.java)
 
         // When
-        val adMob = response.asCurationModel().items.filterIsInstance<SDHomeCurationItemModel.AdMob>().single()
+        val adMob = response.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.AdMob>().single()
 
         // Then
         assertEquals("ca-app-pub-5385646520024289/6488454438", adMob.card.adUnitId)
@@ -69,13 +68,13 @@ class HomeAdMobUnitIdMapperTest {
         val cards = load("HomeCurationCardsWithDevice.json", HomeCurationCardsResponse::class.java)
 
         // When
-        val listAdMob = list.asModel().cards.filterIsInstance<HomeListCardModel.AdMobCard>()
-        val sectionAdMob = section.asCurationModel().items.filterIsInstance<SDHomeCurationItemModel.AdMob>()
+        val listAdMob = list.asModel().cards.filterIsInstance<SDHomeSectionItemModel.AdMob>()
+        val sectionAdMob = section.asCurationModel().items.filterIsInstance<SDHomeSectionItemModel.AdMob>()
         val carouselAdMob = cards.asCurationCardsModel().cards.filterIsInstance<SDAdMobCardModel>()
 
         // Then
         assertTrue(listAdMob.isNotEmpty() && sectionAdMob.isNotEmpty() && carouselAdMob.isNotEmpty())
-        listAdMob.forEach { assertNull(it.adUnitId) }
+        listAdMob.forEach { assertNull(it.card.adUnitId) }
         sectionAdMob.forEach { assertNull(it.card.adUnitId) }
         carouselAdMob.forEach { assertNull(it.adUnitId) }
     }

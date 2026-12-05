@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -32,14 +31,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -54,20 +51,17 @@ import base.compose.Gray30
 import base.compose.Gray70
 import base.compose.PretendardFontFamily
 import base.compose.dpToSp
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.LoadAdError
 import com.threedollar.common.compose.utils.toColor
-import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.component.SDHeaderModel
-import com.threedollar.common.sdui.model.section.SDAdMobSlotHeight
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
-import com.zion830.threedollars.BuildConfig
 import com.zion830.threedollars.core.ui.component.compose.LottieFishLoading
 import com.zion830.threedollars.core.ui.sdui.element.SDText
-import com.zion830.threedollars.ui.ads.AdMobUnitId
-import com.zion830.threedollars.ui.ads.SduiAdMobSlot
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
 import com.zion830.threedollars.ui.feed.model.FeedListUiState
+import com.zion830.threedollars.ui.home.ui.compose.HomeSectionListStates
+import com.zion830.threedollars.ui.home.ui.compose.HomeSectionItemActions
+import com.zion830.threedollars.ui.home.ui.compose.HomeSectionListStyle
+import com.zion830.threedollars.ui.home.ui.compose.HomeSectionVisibleItemsEffect
+import com.zion830.threedollars.ui.home.ui.compose.homeSectionItems
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -79,6 +73,8 @@ internal fun FeedListScreen(
     state: FeedListUiState,
     onIntent: (FeedListUiIntent) -> Unit,
     listState: LazyListState,
+    listStates: HomeSectionListStates,
+    actions: HomeSectionItemActions,
     modifier: Modifier = Modifier,
 ) {
     FeedPagingTrigger(
@@ -86,25 +82,37 @@ internal fun FeedListScreen(
         canLoadMore = state.canLoadMore,
         onLoadNextPage = { onIntent(FeedListUiIntent.OnLoadNextPage) },
     )
-    FeedVisibleCardTracker(listState = listState, onCardVisible = { onIntent(FeedListUiIntent.OnCardVisible(it)) })
+    HomeSectionVisibleItemsEffect(
+        listState = listState,
+        items = state.visibleItems,
+        tracker = listStates.visibleTracker,
+        onVisible = actions.onItemVisible,
+    )
 
     LazyColumn(
         state = listState,
         modifier = modifier
             .fillMaxSize()
             .background(Gray0),
-        contentPadding = PaddingValues(horizontal = HORIZONTAL_PADDING_DP.dp, vertical = 16.dp),
+        contentPadding = PaddingValues(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        state.header?.let { header -> item(key = HEADER_ITEM_KEY) { FeedListHeader(header) } }
+        val framePadding = Modifier.padding(horizontal = HORIZONTAL_PADDING_DP.dp)
+        state.header?.let { header -> item(key = HEADER_ITEM_KEY) { FeedListHeader(header, framePadding) } }
         when {
-            state.showsSkeleton -> items(SKELETON_COUNT, key = { "skeleton:$it" }) { FeedCardSkeleton() }
+            state.showsSkeleton -> items(SKELETON_COUNT, key = { "skeleton:$it" }) { FeedCardSkeleton(framePadding) }
             state.isFailed -> item(key = ERROR_ITEM_KEY) {
                 FeedErrorContent(onRetry = { onIntent(FeedListUiIntent.OnRetry) })
             }
             state.isEmpty -> item(key = EMPTY_ITEM_KEY) { FeedEmptyContent() }
             else -> {
-                feedItems(items = state.visibleItems, onIntent = onIntent)
+                homeSectionItems(
+                    items = state.visibleItems,
+                    carousels = state.carouselState,
+                    listStates = listStates,
+                    style = HomeSectionListStyle.NEWS,
+                    actions = actions,
+                )
                 if (state.isLoading) {
                     item(key = LOADING_ITEM_KEY) {
                         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -117,35 +125,9 @@ internal fun FeedListScreen(
     }
 }
 
-private fun LazyListScope.feedItems(
-    items: List<SDHomeNewsItemModel>,
-    onIntent: (FeedListUiIntent) -> Unit,
-) {
-    items(
-        items = items,
-        key = { FeedListItemKey.of(it.cardId) },
-        contentType = { if (it is SDHomeNewsItemModel.AdMob) "ADMOB_CARD" else "CONTENT_CARD" },
-    ) { item ->
-        when (item) {
-            is SDHomeNewsItemModel.ContentCard -> FeedCard(
-                card = item,
-                onClick = { onIntent(FeedListUiIntent.OnContentCardClick(item.cardId)) },
-                onImageClick = { blockIndex, imageIndex ->
-                    onIntent(FeedListUiIntent.OnImageClick(item.cardId, blockIndex, imageIndex))
-                },
-            )
-            is SDHomeNewsItemModel.AdMob -> FeedAdMobCard(
-                card = item.card,
-                onClick = { onIntent(FeedListUiIntent.OnAdMobClick(item.cardId)) },
-                onLoadFailed = { onIntent(FeedListUiIntent.OnAdMobLoadFailed(item.cardId)) },
-            )
-        }
-    }
-}
-
 @Composable
-private fun FeedListHeader(header: SDHeaderModel) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+private fun FeedListHeader(header: SDHeaderModel, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         header.title?.let {
             SDText(
                 model = it,
@@ -168,7 +150,7 @@ private fun FeedListHeader(header: SDHeaderModel) {
 }
 
 @Composable
-private fun FeedCardSkeleton() {
+private fun FeedCardSkeleton(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "feed_skeleton")
     val alpha by transition.animateFloat(
         initialValue = 1f,
@@ -178,7 +160,7 @@ private fun FeedCardSkeleton() {
     )
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(ColorWhite, shape)
             .padding(16.dp)
@@ -276,58 +258,6 @@ private fun FeedEmptyContent() {
             textAlign = TextAlign.Center,
         )
     }
-}
-
-/**
- * 서버 애드몹 카드. 서버 높이·광고 단위로 그리고(debug 는 테스트 단위), 끝내 못 불러오면 [onLoadFailed] 로 자리를 접는다.
- */
-@Composable
-private fun FeedAdMobCard(
-    card: SDAdMobCardModel,
-    onClick: () -> Unit,
-    onLoadFailed: () -> Unit,
-) {
-    val context = LocalContext.current
-    val currentOnClick by rememberUpdatedState(onClick)
-    val currentOnLoadFailed by rememberUpdatedState(onLoadFailed)
-    val fallbackAdUnitId = context.getString(CommonR.string.admob_feed_list_banner)
-    SduiAdMobSlot(
-        adUnitId = AdMobUnitId.resolve(serverUnitId = card.adUnitId, fallbackUnitId = fallbackAdUnitId, isDebug = BuildConfig.DEBUG),
-        fallbackAdUnitId = fallbackAdUnitId,
-        heightDp = SDAdMobSlotHeight.resolve(card.height),
-        adListener = remember {
-            object : AdListener() {
-                override fun onAdClicked() = currentOnClick()
-                override fun onAdFailedToLoad(error: LoadAdError) = currentOnLoadFailed()
-            }
-        },
-    )
-}
-
-/** 화면에 들어온 카드의 cardId 를 알린다. 같은 카드가 계속 보이는 동안에는 다시 알리지 않는다. */
-@Composable
-private fun FeedVisibleCardTracker(listState: LazyListState, onCardVisible: (String) -> Unit) {
-    val currentOnCardVisible by rememberUpdatedState(onCardVisible)
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            val layoutInfo = listState.layoutInfo
-            val viewportEnd = layoutInfo.viewportEndOffset
-            layoutInfo.visibleItemsInfo
-                .filter { it.offset < viewportEnd && it.offset + it.size > layoutInfo.viewportStartOffset }
-                .mapNotNull { FeedListItemKey.cardIdOrNull(it.key) }
-                .toSet()
-        }
-            .distinctUntilChanged()
-            .collect { cardIds -> cardIds.forEach(currentOnCardVisible) }
-    }
-}
-
-private object FeedListItemKey {
-    private const val CARD_PREFIX = "card:"
-
-    fun of(cardId: String): String = CARD_PREFIX + cardId
-
-    fun cardIdOrNull(key: Any): String? = (key as? String)?.takeIf { it.startsWith(CARD_PREFIX) }?.removePrefix(CARD_PREFIX)
 }
 
 @Composable

@@ -4,14 +4,14 @@ import com.google.gson.annotations.SerializedName
 
 data class HomeCurationSectionResponse(
     @SerializedName("items")
-    val items: List<HomeCurationItemResponse>? = emptyList(),
+    val items: List<HomeSectionItemResponse>? = emptyList(),
     @SerializedName("impressionLog")
     val impressionLog: SDImpressionLogResponse? = null,
 )
 
 data class HomeNewsSectionResponse(
     @SerializedName("header") val header: SDHeaderResponse? = null,
-    @SerializedName("items") val items: List<HomeNewsItemResponse>? = emptyList(),
+    @SerializedName("items") val items: List<HomeSectionItemResponse>? = emptyList(),
     @SerializedName("cursor") val cursor: HomeNewsCursorResponse? = null,
     @SerializedName("impressionLog") val impressionLog: SDImpressionLogResponse? = null,
 )
@@ -19,18 +19,6 @@ data class HomeNewsSectionResponse(
 data class HomeNewsCursorResponse(
     @SerializedName("nextCursor") val nextCursor: String? = null,
     @SerializedName("hasMore") val hasMore: Boolean? = false,
-)
-
-data class HomeNewsItemResponse(
-    @SerializedName("type") val type: String? = null,
-    @SerializedName("cardId") val cardId: String? = null,
-    @SerializedName("header") val header: HomeNewsCardHeaderResponse? = null,
-    @SerializedName("bodyBlocks") val bodyBlocks: List<HomeNewsBodyBlockResponse>? = emptyList(),
-    @SerializedName("link") val link: SDLinkResponse? = null,
-    @SerializedName("height") val height: Int? = null,
-    @SerializedName("adUnitId") val adUnitId: String? = null,
-    @SerializedName("clickLog") val clickLog: SDClickLogResponse? = null,
-    @SerializedName("impressionLog") val impressionLog: SDImpressionLogResponse? = null,
 )
 
 data class HomeNewsCardHeaderResponse(
@@ -58,20 +46,6 @@ data class HomeNewsBodyHeadingResponse(
     @SerializedName("leadingImage") val leadingImage: SDImageResponse? = null,
     @SerializedName("title") val title: SDTextResponse? = null,
     @SerializedName("trailingImages") val trailingImages: List<SDImageResponse>? = emptyList(),
-)
-
-data class HomeCurationItemResponse(
-    @SerializedName("type") val type: String? = null,
-    @SerializedName("carouselId") val carouselId: String? = null,
-    @SerializedName("header") val header: SDHeaderResponse? = null,
-    @SerializedName("defaultCategoryId") val defaultCategoryId: String? = null,
-    @SerializedName("categoryFilters") val categoryFilters: List<HomeCurationCategoryFilterResponse>? = emptyList(),
-    @SerializedName("cards") val cards: List<HomeCurationCardResponse>? = emptyList(),
-    @SerializedName("cardId") val cardId: String? = null,
-    @SerializedName("height") val height: Int? = null,
-    @SerializedName("adUnitId") val adUnitId: String? = null,
-    @SerializedName("clickLog") val clickLog: SDClickLogResponse? = null,
-    @SerializedName("impressionLog") val impressionLog: SDImpressionLogResponse? = null,
 )
 
 data class HomeCurationCategoryFilterResponse(

@@ -1,5 +1,7 @@
 package com.zion830.threedollars.ui.feed
 
+import com.zion830.threedollars.ui.home.data.serverId
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.element.SDLinkType
 import com.zion830.threedollars.ui.feed.FeedNewsFixtures.adMobCard
 import com.zion830.threedollars.ui.feed.FeedNewsFixtures.newsCard
@@ -32,7 +34,7 @@ class FeedNewsSectionStateTest {
 
         // Then
         assertEquals(FeedNewsFixtures.header, loaded.header)
-        assertEquals(listOf("NEWS:c", "NEWS:a", "NEWS:b"), loaded.items.map { it.cardId })
+        assertEquals(listOf("NEWS:c", "NEWS:a", "NEWS:b"), loaded.items.map { it.serverId })
     }
 
     // TH-1559 TC1
@@ -61,8 +63,8 @@ class FeedNewsSectionStateTest {
 
         // Then
         assertEquals(serverItems, loaded.items)
-        assertEquals(listOf("NEWS:b"), noAd.items.map { it.cardId })
-        assertEquals(50, loaded.adMobCard("ADMOB:00f3ad1c")?.card?.height)
+        assertEquals(listOf("NEWS:b"), noAd.items.map { it.serverId })
+        assertEquals(50, loaded.items.filterIsInstance<SDHomeSectionItemModel.AdMob>().single { it.card.cardId == "ADMOB:00f3ad1c" }.card.height)
     }
 
     // TH-1559 TC4
@@ -77,7 +79,7 @@ class FeedNewsSectionStateTest {
         // Then
         assertEquals("MjAyNjExMjYxMDMwMDA", first.nextCursor)
         assertTrue(first.canLoadMore)
-        assertEquals(listOf("ADMOB:00f3ad1c", "NEWS:3", "NEWS:2", "NEWS:1"), next.items.map { it.cardId })
+        assertEquals(listOf("ADMOB:00f3ad1c", "NEWS:3", "NEWS:2", "NEWS:1"), next.items.map { it.serverId })
         assertFalse(next.canLoadMore)
     }
 
@@ -102,8 +104,8 @@ class FeedNewsSectionStateTest {
         val loaded = loading().appendPage(pageOf(listOf(adMobCard(), newsCard("12806248")), nextCursor = null))
 
         // When
-        val card = loaded.contentCard("NEWS:12806248")
-        val adAsContent = loaded.contentCard("ADMOB:00f3ad1c")
+        val card = loaded.items.filterIsInstance<SDHomeSectionItemModel.ContentCard>().firstOrNull { it.cardId == "NEWS:12806248" }
+        val adAsContent = loaded.items.filterIsInstance<SDHomeSectionItemModel.ContentCard>().firstOrNull { it.cardId == "ADMOB:00f3ad1c" }
 
         // Then
         assertEquals(SDLinkType.APP_SCHEME, card?.link?.type)
@@ -193,7 +195,7 @@ class FeedNewsSectionStateTest {
         val reloaded = hidden.changeLocation(FeedLocation.of(map = 37.5 to 127.0, device = null), 2L).startReload()
 
         // Then
-        assertEquals(listOf("NEWS:a"), hidden.visibleItems.map { it.cardId })
+        assertEquals(listOf("NEWS:a"), hidden.visibleItems.map { it.serverId })
         assertEquals(2, hidden.items.size)
         assertTrue(reloaded.hiddenAdCardIds.isEmpty())
     }

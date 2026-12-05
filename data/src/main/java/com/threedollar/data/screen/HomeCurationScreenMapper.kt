@@ -17,15 +17,15 @@ import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
 import com.threedollar.common.sdui.model.element.SDTextModel
+import com.threedollar.common.sdui.model.section.SDAdMobSlotHeight
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyBlockModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsBodyHeadingModel
-import com.threedollar.common.sdui.model.section.home.SDHomeNewsItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
 import com.threedollar.common.sdui.model.section.home.SDHomeNewsSummaryModel
 import com.threedollar.common.sdui.model.section.home.SDHomeTabAppearanceModel
@@ -34,10 +34,10 @@ import com.threedollar.network.data.screen.HomeBottomSheetTabResponse
 import com.threedollar.network.data.screen.HomeCurationCardResponse
 import com.threedollar.network.data.screen.HomeCurationCardsResponse
 import com.threedollar.network.data.screen.HomeCurationCategoryFilterResponse
-import com.threedollar.network.data.screen.HomeCurationItemResponse
 import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeNewsBodyBlockResponse
-import com.threedollar.network.data.screen.HomeNewsItemResponse
+import com.threedollar.network.data.screen.HomeNewsCardHeaderResponse
+import com.threedollar.network.data.screen.HomeSectionItemResponse
 import com.threedollar.network.data.screen.HomeNewsSectionResponse
 import com.threedollar.network.data.screen.SDButtonResponse
 import com.threedollar.network.data.screen.SDChipResponse
@@ -50,52 +50,39 @@ import com.threedollar.network.data.screen.SDSurfaceStyleResponse
 import com.threedollar.network.data.screen.SDTextResponse
 
 fun HomeCurationSectionResponse.asCurationModel(): SDHomeCurationSectionModel = SDHomeCurationSectionModel(
-    items = items.orEmpty().map { it.asCurationItemModel() },
+    items = items.asHomeSectionItems(),
     impressionLog = impressionLog?.asSduiLogModel(),
 )
 
-/** 모르는 `type` 이나 `cardId` 가 없는 항목은 그릴 수 없으므로 뺀다. */
+/** 모르는 `type` 이나 식별자가 없는 항목은 그릴 수 없으므로 뺀다. */
 fun HomeNewsSectionResponse.asNewsModel(): SDHomeNewsSectionModel = SDHomeNewsSectionModel(
     header = header?.asSduiModel(),
-    items = items.orEmpty().mapNotNull { it.asNewsItemModelOrNull() },
+    items = items.asHomeSectionItems(),
     nextCursor = cursor?.nextCursor,
     hasMore = cursor?.hasMore ?: false,
     impressionLog = impressionLog?.asSduiLogModel(),
 )
 
-private fun HomeNewsItemResponse.asNewsItemModelOrNull(): SDHomeNewsItemModel? {
+internal fun HomeSectionItemResponse.asHomeContentCardOrNull(): SDHomeSectionItemModel.ContentCard? {
     val id = cardId?.takeIf { it.isNotBlank() } ?: return null
-    return when (type) {
-        "CONTENT_CARD" -> SDHomeNewsItemModel.ContentCard(
-            cardId = id,
-            badge = header?.badge?.asSduiModel(),
-            trailingText = header?.trailingText?.asSduiModel(),
-            summary = header?.summary?.let { summary ->
-                SDHomeNewsSummaryModel(
-                    leadingImage = summary.leadingImage?.asSduiImageOrNull(),
-                    overline = summary.overline?.asSduiModel(),
-                    title = summary.title?.asSduiModel(),
-                    metadata = summary.metadata.orEmpty().map { it.asSduiModel() },
-                )
-            },
-            bodyBlocks = bodyBlocks.orEmpty().map { it.asNewsBodyBlockModel() },
-            link = link?.takeIf { !it.link.isNullOrBlank() }?.asSduiModel(),
-            clickLog = clickLog?.asSduiLogModel(),
-            impressionLog = impressionLog?.asSduiLogModel(),
-        )
-
-        "ADMOB_CARD" -> SDHomeNewsItemModel.AdMob(
-            card = SDAdMobCardModel(
-                cardId = id,
-                height = height ?: 0,
-                adUnitId = adUnitId,
-                clickLog = clickLog?.asSduiLogModel(),
-                impressionLog = impressionLog?.asSduiLogModel(),
-            ),
-        )
-
-        else -> null
-    }
+    val header = headerAs(HomeNewsCardHeaderResponse::class.java)
+    return SDHomeSectionItemModel.ContentCard(
+        cardId = id,
+        badge = header?.badge?.asSduiModel(),
+        trailingText = header?.trailingText?.asSduiModel(),
+        summary = header?.summary?.let { summary ->
+            SDHomeNewsSummaryModel(
+                leadingImage = summary.leadingImage?.asSduiImageOrNull(),
+                overline = summary.overline?.asSduiModel(),
+                title = summary.title?.asSduiModel(),
+                metadata = summary.metadata.orEmpty().map { it.asSduiModel() },
+            )
+        },
+        bodyBlocks = bodyBlocks.orEmpty().map { it.asNewsBodyBlockModel() },
+        link = link?.takeIf { !it.link.isNullOrBlank() }?.asSduiModel(),
+        clickLog = clickLog?.asSduiLogModel(),
+        impressionLog = impressionLog?.asSduiLogModel(),
+    )
 }
 
 private fun HomeNewsBodyBlockResponse.asNewsBodyBlockModel(): SDHomeNewsBodyBlockModel = SDHomeNewsBodyBlockModel(
@@ -138,27 +125,38 @@ private fun HomeBottomSheetTabAppearanceResponse.asSduiModel(): SDHomeTabAppeara
     style = style?.asSduiModel(),
 )
 
-private fun HomeCurationItemResponse.asCurationItemModel(): SDHomeCurationItemModel = when (type) {
-    "CAROUSEL" -> SDHomeCurationItemModel.Carousel(
-        carouselId = carouselId.orEmpty(),
-        header = header?.asSduiModel(),
+internal fun HomeSectionItemResponse.asHomeCarouselOrNull(): SDHomeSectionItemModel.Carousel? {
+    val id = carouselId?.takeIf { it.isNotBlank() } ?: return null
+    return SDHomeSectionItemModel.Carousel(
+        carouselId = id,
+        header = headerAs(SDHeaderResponse::class.java)?.asSduiModel(),
         defaultCategoryId = defaultCategoryId.orEmpty(),
         categoryFilters = categoryFilters.orEmpty().mapNotNull { it.asCurationCategoryModelOrNull() },
         cards = cards.orEmpty().mapNotNull { it.asCurationCardModelOrNull() },
+        impressionLog = impressionLog?.asSduiLogModel(),
     )
-
-    "ADMOB_CARD" -> SDHomeCurationItemModel.AdMob(
-        card = SDAdMobCardModel(
-            cardId = cardId.orEmpty(),
-            height = height ?: 0,
-            adUnitId = adUnitId,
-            clickLog = clickLog?.asSduiLogModel(),
-            impressionLog = impressionLog?.asSduiLogModel(),
-        ),
-    )
-
-    else -> SDHomeCurationItemModel.Unknown(rawType = type)
 }
+
+/** 섹션 바로 아래 애드몹. 높이는 광고 슬롯 최소 높이 아래로 내려가지 않게 맞춘다. */
+internal fun HomeSectionItemResponse.asHomeAdMobCard(): SDAdMobCardModel = SDAdMobCardModel(
+    cardId = cardId.orEmpty(),
+    height = SDAdMobSlotHeight.resolve(height),
+    adUnitId = adUnitId,
+    clickLog = clickLog?.asSduiLogModel(),
+    impressionLog = impressionLog?.asSduiLogModel(),
+)
+
+internal fun HomeSectionItemResponse.asHomeAdCard(): SDAdCardModel = sduiAdCardModel(
+    cardId = cardId,
+    title = title,
+    subTitle = subTitle,
+    labels = labels,
+    image = image,
+    trailingIcon = trailingIcon,
+    link = link,
+    clickLog = clickLog,
+    impressionLog = impressionLog,
+)
 
 private fun HomeCurationCategoryFilterResponse.asCurationCategoryModelOrNull(): SDHomeCurationCategoryFilterModel? {
     val id = categoryId?.takeIf { it.isNotBlank() } ?: return null

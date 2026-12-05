@@ -1,6 +1,7 @@
 package com.threedollar.data.screen
 
 import com.google.gson.Gson
+import com.threedollar.common.sdui.model.section.home.basicCards
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.network.data.screen.HomeListSectionResponse
 import org.junit.Assert.assertEquals
@@ -18,7 +19,7 @@ class HomeListCardStoreInfoMapperTest {
     )
 
     private fun HomeListSectionResponse.basicCard(cardId: String): HomeListCardModel.BasicCard =
-        asModel().cards.filterIsInstance<HomeListCardModel.BasicCard>().first { it.cardId == cardId }
+        asModel().cards.basicCards().first { it.cardId == cardId }
 
     // TH-1589 TC1
     @Test

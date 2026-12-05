@@ -1,7 +1,7 @@
 package com.zion830.threedollars.ui.home.data
 
 import com.threedollar.common.analytics.ParameterName
-import com.threedollar.common.serverdriven.model.HomeListCardModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.serverdriven.model.HomeListCardStoreInfoModel
 import com.threedollar.common.R as CommonR
 
@@ -10,16 +10,17 @@ internal object HomeListCardFavorite {
 
     /** 찜 토글에 성공한 가게의 카드만 [isFavorite] 로 바꾼다. 같은 가게 카드가 여러 장이면 모두 바꾼다. */
     fun withFavorite(
-        cards: List<HomeListCardModel>,
+        cards: List<SDHomeSectionItemModel>,
         storeId: String,
         isFavorite: Boolean,
-    ): List<HomeListCardModel> {
-        return cards.map { card ->
-            val storeInfo = (card as? HomeListCardModel.BasicCard)?.storeInfo
+    ): List<SDHomeSectionItemModel> {
+        return cards.map { item ->
+            val basic = item as? SDHomeSectionItemModel.BasicCard
+            val storeInfo = basic?.card?.storeInfo
             if (storeInfo == null || storeInfo.storeId != storeId || storeInfo.isSubscriber == isFavorite) {
-                card
+                item
             } else {
-                card.copy(storeInfo = storeInfo.copy(isSubscriber = isFavorite))
+                basic.copy(card = basic.card.copy(storeInfo = storeInfo.copy(isSubscriber = isFavorite)))
             }
         }
     }

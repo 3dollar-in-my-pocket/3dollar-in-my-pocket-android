@@ -12,7 +12,7 @@ import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
-import com.threedollar.common.sdui.model.section.home.SDHomeCurationItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
 import com.threedollar.common.sdui.model.section.home.SDHomeTabAppearanceModel
 
@@ -48,7 +48,7 @@ object HomeCurationPreviewFixtures {
     )
 
     val cardsByCarousel: Map<String, SDHomeCurationCardsModel> = section.items
-        .filterIsInstance<SDHomeCurationItemModel.Carousel>()
+        .filterIsInstance<SDHomeSectionItemModel.Carousel>()
         .associate { it.carouselId to SDHomeCurationCardsModel(it.cards) }
 
     private fun tab(id: String, viewType: String, title: String, defaultSelected: Boolean) = SDHomeBottomSheetTabModel(
@@ -59,7 +59,7 @@ object HomeCurationPreviewFixtures {
         defaultSelected = defaultSelected,
     )
 
-    private fun carousel(id: String, title: String, categories: List<Pair<String, String>>) = SDHomeCurationItemModel.Carousel(
+    private fun carousel(id: String, title: String, categories: List<Pair<String, String>>) = SDHomeSectionItemModel.Carousel(
         carouselId = id,
         header = SDHeaderModel(html(title, size = 20, weight = 700)),
         defaultCategoryId = categories.first().first,
