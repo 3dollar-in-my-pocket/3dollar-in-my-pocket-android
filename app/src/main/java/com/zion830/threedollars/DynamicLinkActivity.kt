@@ -46,7 +46,6 @@ class DynamicLinkActivity : AppCompatActivity() {
         const val STORE_CONTRIBUTORS = "store-contributors"
         const val STORE_IMAGES = "images"
 
-        /** 하단 탭 선택 딥링크 `{scheme}://tab?id={탭 id}` (TH-1650). MainActivity 로 넘기는 extra 키이기도 하다. */
         const val TAB = "tab"
 
         private const val LINK = "link"
@@ -63,7 +62,6 @@ class DynamicLinkActivity : AppCompatActivity() {
         private const val TAB_ID = "tabId"
         private const val VIEW = "view"
 
-        /** 앱 안의 화면에서 링크를 열 때 쓴다. 목록 딥링크가 현재 화면 위에 쌓이도록 [EXTRA_IN_APP] 을 붙인다. */
         fun launch(context: Context, link: String) {
             Intent(context, DynamicLinkActivity::class.java).apply {
                 putExtra(LINK, link)
@@ -73,7 +71,6 @@ class DynamicLinkActivity : AppCompatActivity() {
             }
         }
 
-        /** 푸시처럼 앱 밖에서 들어온 링크를 열 때 쓴다. 가게 링크가 상세 대신 홈 지도 + 가게 시트로 랜딩한다. */
         fun getExternalIntent(context: Context, link: String): Intent =
             Intent(context, DynamicLinkActivity::class.java).apply {
                 putExtra(LINK, link)
@@ -100,7 +97,6 @@ class DynamicLinkActivity : AppCompatActivity() {
             }
         }
 
-        // TH-1071: 미로그인이면 링크 화면을 열지 않고 로그인으로 보낸다. 로그인 뒤 같은 링크를 다시 연다(TH-1070).
         if (!GlobalApplication.isLoggedIn && !deeplink.isGuestAllowed()) {
             startActivity(LoginActivity.getIntent(this, pendingLink = deeplink.toString()))
             finish()
@@ -111,7 +107,6 @@ class DynamicLinkActivity : AppCompatActivity() {
         handleDeepLinkNavigation(deeplink, isExternal = isExternal)
     }
 
-    /** 즐겨찾기 공유(bookmark)는 미로그인 열람을 지원한다(FavoriteViewerActivity 가 가게 이동 시 로그인을 요청). */
     private fun Uri.isGuestAllowed(): Boolean = (lastPathSegment ?: host) == BOOKMARK
 
     private fun handleDeepLinkNavigation(deeplink: Uri, isExternal: Boolean) {
@@ -252,10 +247,6 @@ class DynamicLinkActivity : AppCompatActivity() {
         finish()
     }
 
-    /**
-     * 가게 상세 위에 목록([listIntent])을 연다. 앱 안(피드·가게 상세 등)에서 열었으면 지금 화면 위에 쌓아
-     * 뒤로가기로 원래 화면에 돌아오게 하고, 푸시·외부 링크로 열었으면 홈부터 백스택을 새로 만든다.
-     */
     private fun startStoreListStack(storeId: String, listIntent: Intent) {
         val storeDetailIntent = StoreDetailSduiActivity.getIntent(this, storeId)
         if (intent.getBooleanExtra(EXTRA_IN_APP, false)) {

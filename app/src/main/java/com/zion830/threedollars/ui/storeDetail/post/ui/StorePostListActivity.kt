@@ -83,9 +83,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
-/**
- * 사장님 가게 소식 목록 (딥링크 `postList?storeId=`). iOS `BossStorePostListViewController` 와 같은 화면.
- */
 @AndroidEntryPoint
 class StorePostListActivity : AppCompatActivity() {
 

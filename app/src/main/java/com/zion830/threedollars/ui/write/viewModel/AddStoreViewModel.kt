@@ -369,19 +369,12 @@ class AddStoreViewModel @Inject constructor(
         val hasPrice = !menu.price.isNullOrBlank()
         val hasCount = menu.count != null
 
+        val isNamelessWithOnlyPriceOrCount = !hasName && hasPrice != hasCount
+        val isNamedWithPriceButNoCount = hasName && hasPrice && !hasCount
+
         return when {
-            // 메뉴명 없고 가격/수량 중 하나만 있으면 비어있게
-            !hasName && hasPrice && !hasCount -> {
-                menu.copy(price = "", count = null)
-            }
-            !hasName && !hasPrice && hasCount -> {
-                menu.copy(price = "", count = null)
-            }
-            // 메뉴명 있고 가격 있는데 수량 없으면 수량 1로
-            hasName && hasPrice && !hasCount -> {
-                menu.copy(count = 1)
-            }
-            // 메뉴명 없고 가격/수량 둘 다 있으면 그대로 사용
+            isNamelessWithOnlyPriceOrCount -> menu.copy(price = "", count = null)
+            isNamedWithPriceButNoCount -> menu.copy(count = DEFAULT_MENU_COUNT)
             else -> menu
         }
     }
@@ -410,9 +403,15 @@ class AddStoreViewModel @Inject constructor(
             } else null
         }
 
-        // 각 카테고리별로 최소 1개 메뉴 보장
+        return menuRequests + emptyMenusForCategoriesWithoutMenu(categories, menuRequests)
+    }
+
+    private fun emptyMenusForCategoriesWithoutMenu(
+        categories: List<SelectCategoryModel>,
+        menuRequests: List<MenuModelRequest>,
+    ): List<MenuModelRequest> {
         val categoriesWithMenu = menuRequests.map { it.category }.toSet()
-        val missingCategoryMenus = categories
+        return categories
             .filter { it.menuType.categoryId !in categoriesWithMenu }
             .map { category ->
                 MenuModelRequest(
@@ -423,8 +422,6 @@ class AddStoreViewModel @Inject constructor(
                     description = null
                 )
             }
-
-        return menuRequests + missingCategoryMenus
     }
 
     private fun submitNewStore() {
@@ -599,3 +596,5 @@ class AddStoreViewModel @Inject constructor(
         loadCurrentLocation()
     }
 }
+
+private const val DEFAULT_MENU_COUNT = 1

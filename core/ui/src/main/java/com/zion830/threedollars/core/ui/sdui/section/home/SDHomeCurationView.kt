@@ -12,10 +12,6 @@ import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.zion830.threedollars.core.ui.sdui.component.SDHomeBottomSheetTabs
 
-/**
- * 홈 시트 탭과 선택된 탭의 목록 자리. 세 탭 목록은 같은 모듈 렌더러로 그려야 해서 호출부가 슬롯으로 넘긴다.
- * 선택·통신 상태·핸들은 호출부가 소유한다.
- */
 @Composable
 fun SDHomeCurationView(
     tabs: SDHomeBottomSheetTabsModel,

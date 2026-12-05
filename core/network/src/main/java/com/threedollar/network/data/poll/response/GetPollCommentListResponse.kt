@@ -27,81 +27,81 @@ data class GetPollCommentListResponse(
         ) {
             data class Sticker(
                 @SerializedName("stickerId")
-                var stickerId: String? = null, // LIKE
+                var stickerId: String? = null,
                 @SerializedName("emoji")
                 var emoji: String? = null,
                 @SerializedName("count")
-                var count: Int? = null, // 0
+                var count: Int? = null,
                 @SerializedName("reactedByMe")
-                var reactedByMe: Boolean? = null // false
+                var reactedByMe: Boolean? = null
             )
 
             data class Comment(
                 @SerializedName("commentId")
-                var commentId: String? = null, // string
+                var commentId: String? = null,
                 @SerializedName("content")
-                var content: String? = null, // string
+                var content: String? = null,
                 @SerializedName("createdAt")
-                var createdAt: String? = null, // 2023-10-14T15:13:29
+                var createdAt: String? = null,
                 @SerializedName("isOwner")
-                var isOwner: Boolean? = null, // true
+                var isOwner: Boolean? = null,
                 @SerializedName("status")
-                var status: String? = null, // ACTIVE
+                var status: String? = null,
                 @SerializedName("updatedAt")
-                var updatedAt: String? = null // 2023-10-14T15:13:29
+                var updatedAt: String? = null
             )
 
             data class CommentReport(
                 @SerializedName("reportedByMe")
-                var reportedByMe: Boolean? = null // true
+                var reportedByMe: Boolean? = null
             )
 
             data class CommentWriter(
                 @SerializedName("medal")
                 var medal: Medal? = null,
                 @SerializedName("name")
-                var name: String? = null, // string
+                var name: String? = null,
                 @SerializedName("socialType")
-                var socialType: String? = null, // KAKAO
+                var socialType: String? = null,
                 @SerializedName("userId")
-                var userId: Int? = null // 0
+                var userId: Int? = null
             ) {
                 data class Medal(
                     @SerializedName("acquisition")
                     var acquisition: Acquisition? = null,
                     @SerializedName("createdAt")
-                    var createdAt: String? = null, // 2023-10-14T15:13:29
+                    var createdAt: String? = null,
                     @SerializedName("disableIconUrl")
-                    var disableIconUrl: String? = null, // string
+                    var disableIconUrl: String? = null,
                     @SerializedName("iconUrl")
-                    var iconUrl: String? = null, // string
+                    var iconUrl: String? = null,
                     @SerializedName("introduction")
-                    var introduction: String? = null, // string
+                    var introduction: String? = null,
                     @SerializedName("medalId")
-                    var medalId: Int? = null, // 0
+                    var medalId: Int? = null,
                     @SerializedName("name")
-                    var name: String? = null, // string
+                    var name: String? = null,
                     @SerializedName("updatedAt")
-                    var updatedAt: String? = null // 2023-10-14T15:13:29
+                    var updatedAt: String? = null
                 ) {
                     data class Acquisition(
                         @SerializedName("description")
-                        var description: String? = null // string
+                        var description: String? = null
                     )
                 }
             }
 
             data class Poll(
                 @SerializedName("isWriter")
-                var isWriter: Boolean? = null, // true
+                var isWriter: Boolean? = null,
                 @SerializedName("selectedOptions")
                 var selectedOptions: List<SelectedOption?>? = null
             ) {
                 data class SelectedOption(
                     @SerializedName("name")
-                    var name: String? = null, // string
+                    var name: String? = null,
                     @SerializedName("optionId")
-                    var optionId: String? = null // string
+                    var optionId: String? = null
                 )
             }
         }
@@ -109,8 +109,8 @@ data class GetPollCommentListResponse(
 
     data class Cursor(
         @SerializedName("hasMore")
-        var hasMore: Boolean? = null, // true
+        var hasMore: Boolean? = null,
         @SerializedName("nextCursor")
-        var nextCursor: String? = null // string
+        var nextCursor: String? = null
     )
 }

@@ -88,12 +88,6 @@ object SDStoreInfoV2SectionDefaults {
     const val COLLAPSED_MENU_ITEM_COUNT = 6
 }
 
-/**
- * INFO_V2 섹션: 사장님 가게의 대표 사진 갤러리, 상세 정보(SNS·소개), 계좌 카드, 메뉴 목록.
- * 상세 정보나 메뉴가 없으면 빈 카드를 보여주고, 메뉴는 6개까지만 보여준 뒤 `메뉴 N개 더보기` 로 펼친다.
- *
- * @param onImageClick 갤러리 사진을 탭하면 전체 사진 목록과 탭한 위치를 넘긴다.
- */
 @Composable
 fun SDStoreInfoV2Section(
     model: SDStoreInfoV2SectionModel,
@@ -222,9 +216,6 @@ private fun DetailTextRow(row: SDStoreInfoV2SectionModel.DetailRow) {
     }
 }
 
-/**
- * 서버가 상세 정보 카드를 주지 않았을 때 항목 이름만 보여주는 빈 카드.
- */
 @Composable
 private fun DetailEmptyCard() {
     Column(
@@ -384,9 +375,6 @@ private fun MenuEmptyView() {
     }
 }
 
-/**
- * 복사 버튼 이벤트에는 복사할 계좌 문구가 없으므로 화면에 보이는 계좌 텍스트를 담아 올린다.
- */
 private fun SDButtonModel.withAccountNumber(account: SDChipModel?): SDButtonModel {
     val action = customAction ?: return this
     if (!action.param(SDCustomActionModel.ACCOUNT_NUMBER).isNullOrBlank()) return this

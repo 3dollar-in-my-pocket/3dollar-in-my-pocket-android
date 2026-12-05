@@ -84,11 +84,6 @@ import com.zion830.threedollars.ui.write.ui.compose.menuCategoryEditorItems
 import com.zion830.threedollars.ui.write.ui.compose.rememberScrollToAddedMenu
 import java.io.File
 
-/**
- * AI 메뉴 인식 흐름(사진 선택 모달 → 로딩 → 결과)을 [content] 위에 얹는다.
- * [content]에는 사진 선택 모달을 여는 함수가 전달되고, 이 흐름에서 이미 인식을 썼으면 null 이 전달된다(진입점 숨김).
- * 결과를 [등록하기] 하면 [onCompleted]로 카테고리·메뉴를 넘긴다.
- */
 @Composable
 fun MenuExtractionHost(
     viewModel: MenuExtractionViewModel,
@@ -129,7 +124,6 @@ fun MenuExtractionHost(
         content(
             if (isAvailable) {
                 {
-                    // 메뉴 입력 중이던 키보드가 모달·결과 화면 위에 남지 않도록 포커스를 푼다.
                     focusManager.clearFocus(force = true)
                     isPhotoSourceVisible = true
                 }
@@ -200,9 +194,6 @@ fun MenuExtractionHost(
     }
 }
 
-/**
- * 음식 카테고리 선택 화면 타이틀 아래 진입 배너.
- */
 @Composable
 fun MenuExtractionBanner(
     onClick: () -> Unit,

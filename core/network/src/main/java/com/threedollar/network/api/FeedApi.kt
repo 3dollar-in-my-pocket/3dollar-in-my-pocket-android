@@ -9,7 +9,6 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface FeedApi {
-    /** 지역 피드 등 피드 티켓별 카드 목록. 지도 좌표가 없으면 서버가 `missing_map_location_parameter` 로 실패한다. */
     @GET("/api/v1/feed-ticket/{ticketId}/feeds")
     suspend fun getFeeds(
         @Path("ticketId") ticketId: String,

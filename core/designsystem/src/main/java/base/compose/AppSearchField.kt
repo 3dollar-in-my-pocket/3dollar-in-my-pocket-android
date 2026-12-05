@@ -31,9 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.zion830.threedollars.core.designsystem.R
 
-/**
- * 피그마 SearchField. 왼쪽 아이콘 + 입력 + 지우기 버튼(입력값이 있을 때만).
- */
 @Composable
 fun AppSearchField(
     value: String,

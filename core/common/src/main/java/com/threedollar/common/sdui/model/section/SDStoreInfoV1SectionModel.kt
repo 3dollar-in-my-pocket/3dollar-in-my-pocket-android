@@ -27,7 +27,6 @@ data class SDStoreInfoV1SectionModel(
         INLINE_OPTION
     }
 
-    /** 타입별로 채워지는 필드가 다르다. 모르는 [type]은 null 이 되어 렌더링에서 빠진다. */
     data class Row(
         val type: RowType?,
         val label: SDTextModel?,

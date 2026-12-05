@@ -62,7 +62,6 @@ class PopupViewModel @Inject constructor(private val homeRepository: HomeReposit
         }
     }
 
-    // GA Events
     fun sendClickAdvertisement(advertisementId: String) {
         LogManager.sendEvent(
             ClickEvent(

@@ -49,10 +49,6 @@ import com.zion830.threedollars.core.ui.sdui.element.SDImage
 import com.zion830.threedollars.core.ui.sdui.element.SDText
 import com.zion830.threedollars.ui.feed.model.FeedBadgeText
 
-/**
- * 동네 소식 카드(`CONTENT_CARD`). 배지·경과 시간 → 가게 요약 → 본문 블록 순서로 서버 값을 그대로 그린다.
- * 카드를 누르면 [onClick], 본문 사진을 누르면 [onImageClick](블록 위치, 사진 위치)을 부른다.
- */
 @Composable
 internal fun FeedCard(
     card: SDHomeSectionItemModel.ContentCard,
@@ -106,7 +102,6 @@ private fun FeedCardTopRow(card: SDHomeSectionItemModel.ContentCard) {
     }
 }
 
-/** 이모지는 문구와 떼어 따로 그려야 기기 이모지 폰트와 상관없이 글자가 배지 가운데에 온다 ([FeedBadgeText]). */
 @Composable
 private fun FeedBadge(badge: SDChipModel, modifier: Modifier = Modifier) {
     val text = badge.text ?: return
@@ -212,7 +207,6 @@ private fun FeedBodyHeading(heading: SDHomeNewsBodyHeadingModel) {
     }
 }
 
-/** 사진은 서버 `style` 크기대로 그려서 한 번에 보이는 개수가 사진 크기에 따라 정해진다. */
 @Composable
 private fun FeedBodyImages(images: List<SDImageModel>, onImageClick: (Int) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

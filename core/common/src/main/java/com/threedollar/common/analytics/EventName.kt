@@ -1,9 +1,5 @@
 package com.threedollar.common.analytics
 
-/**
- * Type-safe event names
- * Matches iOS EventName enum
- */
 enum class EventName(val value: String) {
     Click("click"),
     IMPRESSION("impression"),

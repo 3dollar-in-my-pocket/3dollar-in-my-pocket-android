@@ -22,12 +22,8 @@ import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreEditSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreImageSectionModel
 
-/**
- * 탭 이벤트를 실행할 일로 번역한다. 네트워크·화면 전환은 하지 않고 무엇을 할지만 정한다.
- */
 object StoreDetailActionResolver {
 
-    /** 상세 화면이 알고 있는 현재 가게 정보. */
     data class Context(
         val storeId: String,
         val isBossStore: Boolean,
@@ -176,10 +172,6 @@ object StoreDetailActionResolver {
         return latitude to longitude
     }
 
-    /**
-     * 가게 사진 섹션 카드 탭은 가게 사진 전체 목록 뷰어(삭제 가능)를 탭한 사진 위치로 연다 (iOS `PhotoDetailViewController` 와 동일).
-     * 섹션 카드는 사진 목록 첫 부분과 같은 순서라 카드 위치를 시작 위치로 쓴다.
-     */
     private fun Context.storePhotos(storeId: String, action: SDCustomActionModel): StoreDetailDestination.StorePhotos {
         val cards = sections.filterIsInstance<SDStoreImageSectionModel>()
             .flatMap { it.cards.orEmpty() }

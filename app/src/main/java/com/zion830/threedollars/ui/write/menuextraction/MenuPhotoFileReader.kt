@@ -16,15 +16,10 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import javax.inject.Inject
 
-/**
- * 메뉴판 사진을 업로드용 multipart 로 만든다. 큰 사진은 긴 변 [MAX_IMAGE_SIDE_PX] 이하 JPEG 로 줄여
- * 업로드·인식 시간을 줄인다.
- */
 class MenuPhotoFileReader @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    /** 카메라 앱이 촬영 결과를 쓸 빈 파일의 content uri. */
     fun createCaptureUri(): Uri {
         photoDirectory().listFiles()
             ?.filter { it.name.startsWith(CAPTURE_FILE_PREFIX) }
@@ -33,7 +28,6 @@ class MenuPhotoFileReader @Inject constructor(
         return FileProvider.getUriForFile(context, "${context.packageName}$FILE_PROVIDER_SUFFIX", file)
     }
 
-    /** 이전 업로드·촬영 파일은 지우고 [uri] 사진만 남긴다. 읽기·저장에 실패하면 null 이다. */
     suspend fun readAsFile(uri: Uri): File? = withContext(Dispatchers.IO) {
         runCatching {
             val bitmap = decodeScaled(uri) ?: return@runCatching null

@@ -6,9 +6,6 @@ import com.threedollar.domain.home.data.store.SectionTypeModel
 import com.threedollar.domain.home.data.store.StickerModel
 import com.threedollar.domain.store.model.NewsPostPageModel
 
-/**
- * 사장님 가게 소식 목록 상태. 페이지·좋아요 반영은 순수 함수로 두어 유닛 테스트한다.
- */
 @Immutable
 data class StorePostListUiState(
     val posts: List<NewsPostModel> = emptyList(),
@@ -16,7 +13,6 @@ data class StorePostListUiState(
     val hasMore: Boolean = true,
     val isLoading: Boolean = false,
 ) {
-    /** iOS 와 같이 첫 소식의 가게명으로 타이틀을 만든다. 소식이 없으면 비어 있다. */
     val storeName: String
         get() = posts.firstOrNull()?.storeName.orEmpty()
 
@@ -50,21 +46,14 @@ sealed interface StorePostListUiEffect {
     data class ShowErrorAlert(val message: String?) : StorePostListUiEffect
 }
 
-/** 좋아요 버튼이 대표하는 스티커. 서버가 스티커를 내려주지 않아도 기본 좋아요로 그린다. */
 val NewsPostModel.likeSticker: StickerModel
     get() = stickers.firstOrNull() ?: StickerModel(stickerId = DEFAULT_STICKER_ID, emoji = "", count = 0, reactedByMe = false)
 
-/** 이미지 섹션만 뷰어·가로 스크롤에 쓴다. 알 수 없는 섹션 타입은 건너뛴다. */
 val NewsPostModel.imageSections
     get() = sections.filter { it.sectionType == SectionTypeModel.IMAGE }
 
-/**
- * 좋아요 API 에 보낼 스티커 id. 이미 누른 상태면 null 을 보내 취소한다
- * ([com.threedollar.domain.store.repository.StoreRepository.putStorePostSticker] 규약).
- */
 fun NewsPostModel.likeRequestStickerId(): String? = likeSticker.takeUnless { it.reactedByMe }?.stickerId
 
-/** 좋아요 API 성공 후 반영할 소식. 첫 스티커의 눌림 상태를 뒤집고 개수를 ±1 한다. */
 fun NewsPostModel.toggledLike(): NewsPostModel {
     val sticker = likeSticker
     val reacted = !sticker.reactedByMe

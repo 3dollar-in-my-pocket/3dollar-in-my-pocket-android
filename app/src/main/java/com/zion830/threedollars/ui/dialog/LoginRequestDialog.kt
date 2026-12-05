@@ -138,9 +138,6 @@ class LoginRequestDialog : BottomSheetDialogFragment() {
                     viewModel.loginResult.collect {
                         when (it) {
                             is LoginResultModel.Success -> {
-                                /**
-                                 * TODO - ViewModel or Data layer로 위임해야 합니다.
-                                 */
                                 LegacySharedPrefUtils.saveUserId(it.userId)
                                 LegacySharedPrefUtils.saveAccessToken(it.token)
                                 FirebaseMessaging.getInstance().token.addOnCompleteListener { firebaseToken ->

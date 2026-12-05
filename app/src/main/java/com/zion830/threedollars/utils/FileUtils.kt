@@ -39,9 +39,6 @@ object FileUtils {
         return getFileSize(uri) < IMAGE_MAX_SIZE
     }
 
-    /**
-     * 사진 업로드용 multipart 목록을 만든다. 용량 제한을 넘는 사진이 하나라도 있으면 null 이다.
-     */
     fun toImageParts(uris: List<Uri?>, partName: String = IMAGE_PART_NAME): List<MultipartBody.Part>? {
         val parts = ArrayList<MultipartBody.Part>()
         uris.forEach { uri ->

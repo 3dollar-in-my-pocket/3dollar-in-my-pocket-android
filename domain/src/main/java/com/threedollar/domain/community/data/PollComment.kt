@@ -13,47 +13,47 @@ data class PollComment(
         val stickers: List<StickerModel> = emptyList(),
     ) {
         data class Comment(
-            val commentId: String, // string
-            val content: String, // string
-            val createdAt: String, // 2023-10-14T15:13:29
-            val isOwner: Boolean, // true
-            val status: String, // ACTIVE
-            val updatedAt: String // 2023-10-14T15:13:29
+            val commentId: String,
+            val content: String,
+            val createdAt: String,
+            val isOwner: Boolean,
+            val status: String,
+            val updatedAt: String
         )
 
         data class CommentReport(
-            val reportedByMe: Boolean // true
+            val reportedByMe: Boolean
         )
 
         data class CommentWriter(
             val medal: Medal,
-            val name: String, // string
-            val socialType: String, // KAKAO
-            val userId: Int // 0
+            val name: String,
+            val socialType: String,
+            val userId: Int
         ) {
             data class Medal(
                 val acquisition: Acquisition,
-                val createdAt: String, // 2023-10-14T15:13:29
-                val disableIconUrl: String, // string
-                val iconUrl: String, // string
-                val introduction: String, // string
-                val medalId: Int, // 0
-                val name: String, // string
-                val updatedAt: String // 2023-10-14T15:13:29
+                val createdAt: String,
+                val disableIconUrl: String,
+                val iconUrl: String,
+                val introduction: String,
+                val medalId: Int,
+                val name: String,
+                val updatedAt: String
             ) {
                 data class Acquisition(
-                    val description: String // string
+                    val description: String
                 )
             }
         }
 
         data class Poll(
-            val isWriter: Boolean, // true
+            val isWriter: Boolean,
             val selectedOptions: List<SelectedOption>
         ) {
             data class SelectedOption(
-                val name: String, // string
-                val optionId: String // string
+                val name: String,
+                val optionId: String
             )
         }
     }

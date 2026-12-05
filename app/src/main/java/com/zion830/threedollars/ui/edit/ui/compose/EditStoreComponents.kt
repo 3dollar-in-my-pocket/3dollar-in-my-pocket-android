@@ -74,9 +74,6 @@ fun EditStoreTopBar(
     }
 }
 
-/**
- * 헤더 영역 (제목 + 부제 + 수정 배지)
- */
 @Composable
 fun EditStoreHeader(
     title: String,
@@ -125,11 +122,6 @@ fun EditStoreHeader(
     }
 }
 
-/**
- * 섹션 카드 (가게 위치/정보/메뉴)
- * description을 사용하면 기존처럼 단일 라인 표시
- * content를 사용하면 커스텀 컨텐츠 표시 (가게 정보 상세용)
- */
 @Composable
 fun EditSectionCard(
     title: String,
@@ -192,11 +184,6 @@ fun EditSectionCard(
 }
 
 
-/**
- * 가게 정보 상세 행 (체크마크 + 라벨 + 값)
- * hasData가 true면 핑크 체크마크와 값 표시
- * hasData가 false면 체크 없이 "제보된 정보가 없어요" 표시
- */
 @Composable
 fun StoreInfoDetailRow(
     label: String,
@@ -238,9 +225,6 @@ fun StoreInfoDetailRow(
     }
 }
 
-/**
- * 선택 가능한 칩 (단일/다중 선택)
- */
 @Composable
 fun SelectableChip(
     label: String,
@@ -282,9 +266,6 @@ fun SelectableChip(
     }
 }
 
-/**
- * 요일 선택 원형 버튼 (월~일)
- */
 @Composable
 fun DayCircleButton(
     day: DayOfTheWeekType,
@@ -312,9 +293,6 @@ fun DayCircleButton(
     }
 }
 
-/**
- * 시간 선택 행 (시작시간 ~ 종료시간)
- */
 @Composable
 fun TimePickerRow(
     startTime: String?,
@@ -383,9 +361,6 @@ private fun TimeBox(
     }
 }
 
-/**
- * 섹션 제목 + 다중선택 힌트
- */
 @Composable
 fun SectionHeader(
     title: String,
@@ -416,9 +391,6 @@ fun SectionHeader(
     }
 }
 
-/**
- * 닫기 확인 다이얼로그
- */
 @Composable
 fun ExitConfirmDialog(
     onDismiss: () -> Unit,
@@ -522,9 +494,6 @@ fun RetrySubmitDialog(
 
 val MainButtonHeight = 64.dp
 
-/**
- * 하단 메인 버튼 (수정 완료)
- */
 @Composable
 fun MainButton(
     text: String,
@@ -549,8 +518,6 @@ fun MainButton(
         )
     }
 }
-
-// ===================== Previews =====================
 
 @Preview(showBackground = true)
 @Composable

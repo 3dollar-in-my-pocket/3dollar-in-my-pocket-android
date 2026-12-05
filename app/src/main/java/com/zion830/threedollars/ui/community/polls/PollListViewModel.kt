@@ -78,7 +78,6 @@ class PollListViewModel @Inject constructor(private val communityRepository: Com
         }
     }
 
-    // GA Events - Poll List
     fun sendClickPoll(pollId: String) {
         LogManager.sendEvent(
             ClickEvent(

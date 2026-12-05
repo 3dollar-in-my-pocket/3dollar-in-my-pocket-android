@@ -39,7 +39,6 @@ import retrofit2.http.Query
 
 interface NewServiceApi {
 
-    // 리뷰
     @POST("/api/v2/store/review")
     suspend fun saveReview(
         @Body newReviewRequest: NewReviewRequest
@@ -62,7 +61,6 @@ interface NewServiceApi {
         @Path("reviewId") reviewId: Long,
     ): Response<BaseResponse<String>>
 
-    // 가게 검색
     @GET("/api/v2/store")
     suspend fun getStoreInfo(
         @Query("latitude") latitude: Double,
@@ -110,7 +108,6 @@ interface NewServiceApi {
     @PUT("/api/v1/user/medal")
     suspend fun updateMyMedals(@Body updateMedalRequest: UpdateMedalRequest): Response<BaseResponse<User>>
 
-    // faq
     @GET("/api/v2/faq/categories")
     suspend fun getFAQCategory(): Response<FAQCategoryResponse>
 

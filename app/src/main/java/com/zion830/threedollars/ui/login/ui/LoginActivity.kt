@@ -171,9 +171,6 @@ class LoginActivity : BaseActivity<ActivityLoginBinding, LoginViewModel>({ Activ
                     viewModel.loginResult.collect {
                         when (it) {
                             is LoginResultModel.Success -> {
-                                /**
-                                 * TODO - ViewModel or Data layer로 위임해야 합니다.
-                                 */
                                 LegacySharedPrefUtils.saveUserId(it.userId)
                                 LegacySharedPrefUtils.saveAccessToken(it.token)
                                 FirebaseMessaging.getInstance().token.addOnCompleteListener { firebaseToken ->
@@ -215,7 +212,6 @@ class LoginActivity : BaseActivity<ActivityLoginBinding, LoginViewModel>({ Activ
         }
     }
 
-    /** 로그인 완료 후 메인으로 간다. 로그인 전에 열려던 링크가 있으면 메인 위에서 이어서 연다(TH-1070). */
     private fun startMainAndFinish() {
         startActivity(MainActivity.getIntent(this, resumeLink = intent.getStringExtra(PENDING_LINK)))
         finish()
@@ -243,12 +239,10 @@ class LoginActivity : BaseActivity<ActivityLoginBinding, LoginViewModel>({ Activ
         private const val SESSION_EXPIRED = "sessionExpired"
         private const val PENDING_LINK = "pendingLink"
 
-        /** [pendingLink]: 로그인 성공 뒤 이어서 열 딥링크(TH-1070). */
         fun getIntent(context: Context, pendingLink: String? = null) = Intent(context, LoginActivity::class.java).apply {
             if (!pendingLink.isNullOrBlank()) putExtra(PENDING_LINK, pendingLink)
         }
 
-        /** 세션 만료로 로그인이 필요할 때 사용하는 Intent. 기존 화면 스택을 모두 정리한다. */
         fun getSessionExpiredIntent(context: Context, pendingLink: String? = null) =
             getIntent(context, pendingLink).apply {
                 putExtra(SESSION_EXPIRED, true)

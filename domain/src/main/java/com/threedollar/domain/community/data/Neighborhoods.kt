@@ -4,13 +4,13 @@ data class Neighborhoods(
     val neighborhoods: List<Neighborhood>,
 ) {
     data class Neighborhood(
-        val description: String, // string
+        val description: String,
         val districts: List<District>,
-        val province: String, // string
+        val province: String,
     ) {
         data class District(
-            val description: String = "", // string
-            val district: String = "", // string
+            val description: String = "",
+            val district: String = "",
         )
     }
 }

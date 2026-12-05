@@ -156,7 +156,6 @@ private const val StorePreviewReviewLineHeight = 18
 private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
 
-/** 미리보기 응답 전 시트 높이. 한 번 그린 뒤에는 마지막으로 잰 높이를 유지한다 (iOS `StorePreviewLayout.defaultVisibleHeight`). */
 private val StorePreviewDefaultHeight = 400.dp
 
 @Composable
@@ -514,7 +513,6 @@ internal fun HomeBottomSheetContent(
             containerHeightPx = containerHeightPx,
             currentOffset = sheetOffsetPx,
         ).roundToInt()
-        // 가게 상세는 시트가 tip 에 있을 때도 full 높이로 미리 그려 두어야 올릴 때 바로 보인다.
         val sheetHeight = with(density) {
             if (storeScreen != null && storeDetailContent != null) {
                 (containerHeightPx - storeDetailFullOffsetPx).toDp()
@@ -561,7 +559,6 @@ internal fun HomeBottomSheetContent(
                         storeDetailContent?.invoke(showsStoreDetail) {
                             storePreview?.invoke(false)
                         }
-                        // 올리는 도중 상세로 바뀌어도 드래그를 받던 미리보기는 그대로 두어야 손을 뗐을 때 스냅이 이어진다.
                         if (!storeDetailExpanded || !isShowingStoreDetail) {
                             Box(
                                 modifier = Modifier
@@ -803,7 +800,6 @@ private fun HomeListContent(
     }
 }
 
-/** 요즘 뜨는 탭 목록. 섹션 로딩·오류·빈 상태 밖에서는 다른 탭과 같은 모듈 렌더러로 그린다. */
 @Composable
 private fun HomeCurationListContent(
     state: HomeCurationUiState,
@@ -1062,10 +1058,6 @@ private fun MetadataRows(
     }
 }
 
-/**
- * @param shrinkChipIndex 줄이 넘칠 때 말줄임되는 칩. 카테고리 줄은 첫 칩(카테고리 목록), 영업 상태 줄은 끝 칩이
- * 줄어야 "영업 중"·"영업 종료" 가 "…" 로 가려지지 않는다.
- */
 @Composable
 private fun MetadataRow(
     chips: List<SDChipModel>,

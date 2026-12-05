@@ -96,21 +96,8 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
     private var isShowOverlay = true
 
-    /**
-     * 지도가 최초 카메라 위치로 이동했는지 여부.
-     *
-     * 지도 SDK는 준비 직후 자체 기본 위치(서울시청)에 카메라를 두고 변경 이벤트를 발생시킨다.
-     * 이 값을 저장된 지도 위치로 남기면 다음 실행에서 현재 위치를 요청하지 않고 그 위치로 이동해버리므로,
-     * 실제 위치가 정해지기 전까지는 [mapPosition]을 갱신하지 않는다.
-     */
     private var isInitialCameraPlaced = false
 
-    /**
-     * 서버가 내려준 최초 지도 줌 레벨.
-     *
-     * 첫 카메라 배치보다 응답이 먼저 도착하면 그 배치에 함께 적용하고, 늦게 도착하면 줌만 따로 맞춘다.
-     * 어느 쪽이든 최초 1회만 적용하고, 이후 사용자가 조작한 줌은 건드리지 않는다.
-     */
     private var initialZoomLevel: Double? = null
     private var isInitialZoomLevelApplied = false
 
@@ -158,12 +145,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         initMapUiSetting(map)
     }
 
-    /**
-     * 뷰와 함께 파괴된 지도의 참조를 끊는다.
-     *
-     * 뷰가 파괴된 뒤 도착한 위치 콜백이 파괴된 지도의 내 위치 오버레이를 건드리면,
-     * 이후 새로 만든 지도에서 내 위치 아이콘이 그려지지 않는다(홈 진입 직후 팝업이 뜨는 경우).
-     */
     override fun onDestroyView() {
         naverMap = null
         super.onDestroyView()
@@ -230,10 +211,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         )
     }
 
-    /**
-     * 홈 목록 마커와 별개로 마커 하나를 [position] 에 둔다. 목록에 없는 가게로 랜딩했을 때 쓴다.
-     * null 이면 지운다.
-     */
     fun updateLandingStoreMarker(@DrawableRes drawableRes: Int, position: LatLng?) {
         if (position == null || naverMap == null) {
             landingStoreMarker?.map = null
@@ -274,9 +251,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
                             markers[position].icon = OverlayImage.fromBitmap(resource)
                         }
 
-                        override fun onLoadCleared(placeholder: Drawable?) {
-                            // 로드가 취소되거나 메모리가 정리될 때 호출됩니다.
-                        }
+                        override fun onLoadCleared(placeholder: Drawable?) = Unit
                     })
 
                 val markerWidth = if (isSelected) {
@@ -324,9 +299,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
                                 this@apply.icon = OverlayImage.fromBitmap(resource)
                             }
 
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                                // 로드가 취소되거나 메모리가 정리될 때 호출됩니다.
-                            }
+                            override fun onLoadCleared(placeholder: Drawable?) = Unit
                         })
                     this.width = context?.convertDpToPx(item.markerModel!!.unSelected.width.toFloat())?.toInt() ?: this.width
                     this.height = context?.convertDpToPx(item.markerModel!!.unSelected.height.toFloat())?.toInt() ?: this.height
@@ -478,11 +451,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         markers.addAll(newMarkers)
     }
 
-    /**
-     * 현재 위치를 받아 카메라를 옮긴다.
-     *
-     * @param zoomLevel 이동하면서 함께 적용할 줌 레벨. null 이면 현재 줌을 유지한다.
-     */
     @SuppressLint("MissingPermission")
     fun moveToCurrentLocation(
         showAnim: Boolean = false,
@@ -551,11 +519,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         sharedPrefUtils.saveUserLastLocation(latitude = position.latitude, longitude = position.longitude)
     }
 
-    /**
-     * 마지막으로 확인된 사용자 위치. 저장된 값이 없으면 null.
-     *
-     * 위치 획득에 실패했을 때 서울 중심 좌표로 떨어지기 전에 우선 사용한다.
-     */
     fun getCachedUserLocation(): LatLng? =
         sharedPrefUtils.getUserLastLocation()?.let { (latitude, longitude) -> LatLng(latitude, longitude) }
 
@@ -583,12 +546,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     private fun Location.toLatLng(): LatLng = LatLng(latitude, longitude)
 
     private companion object {
-        /**
-         * 위치 수신 대기 시간.
-         *
-         * 실내나 측위가 느린 환경에서 5초는 첫 fix를 받기에 부족해 기본 위치로 떨어지는 경우가 잦았다.
-         * iOS는 타임아웃 없이 첫 fix까지 기다린다.
-         */
         const val CURRENT_LOCATION_TIMEOUT_MILLIS = 10_000L
         const val CLICK_CURRENT_LOCATION_EVENT = "click_current_location"
     }
@@ -597,12 +554,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         isShowOverlay = isVisible
     }
 
-    /**
-     * 서버가 내려준 최초 지도 줌 레벨을 적용한다.
-     *
-     * 아직 첫 카메라 배치 전이면 값만 보관했다가 그 배치에 함께 적용하고,
-     * 이미 배치된 뒤라면 줌만 애니메이션으로 맞춘다.
-     */
     fun applyInitialZoomLevel(zoomLevel: Double) {
         if (isInitialZoomLevelApplied) return
 
@@ -668,9 +619,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         return CameraUpdate.scrollAndZoomTo(position, zoomLevel)
     }
 
-    open fun onMyLocationLoaded(position: LatLng) {
-        // do nothing
-    }
+    open fun onMyLocationLoaded(position: LatLng) = Unit
 
     fun getMapCenterLatLng() = naverMap?.cameraPosition?.target ?: NaverMapUtils.DEFAULT_LOCATION
 

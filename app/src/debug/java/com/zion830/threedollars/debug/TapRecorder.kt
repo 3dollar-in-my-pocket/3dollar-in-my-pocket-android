@@ -25,10 +25,6 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import kotlin.math.hypot
 
-/**
- * 화면 탭을 가로채 "직전에 무엇을 눌렀는지"(요소·화면·캡처)를 [GALogStore]에 남긴다. 이벤트는 그대로 원래 콜백으로 넘긴다.
- * iOS `DebugTapRecordingWindow` 와 같은 역할.
- */
 class TapRecordingWindowCallback(
     private val activity: Activity,
     private val delegate: Window.Callback,
@@ -80,7 +76,6 @@ class TapRecordingWindowCallback(
             window.callback = TapRecordingWindowCallback(activity, current, store, isRecordingEnabled)
         }
 
-        /** DEV 버튼·메뉴·알림 카드를 누른 건 앱 탭이 아니다. */
         private fun isOnDebugOverlay(decorView: View, x: Float, y: Float): Boolean {
             val overlay = decorView.findViewWithTag<ViewGroup>(DebugOverlay.OVERLAY_TAG) ?: return false
             val composeRoot = overlay.getChildAt(0) as? ViewRootForTest ?: return false
@@ -93,10 +88,6 @@ class TapRecordingWindowCallback(
             return displayText(target)?.let { "\"$it\" ${target.javaClass.simpleName}" } ?: target.javaClass.simpleName
         }
 
-        /**
-         * 탭을 실제로 받을 뷰. 터치 분배처럼 위에 겹친 레이어부터 보되, 클릭을 받지 않는 레이어(빈 컨테이너, 디버그 오버레이,
-         * 탭 위치에 요소가 없는 Compose 레이어)는 통과해 아래 형제 뷰를 찾는다.
-         */
         private fun findTouchTarget(view: View, x: Float, y: Float): View? {
             if (view.visibility != View.VISIBLE || view.tag == DebugOverlay.OVERLAY_TAG || !view.containsWindowPoint(x, y)) return null
             if (view is ViewGroup) {
@@ -133,7 +124,6 @@ class TapRecordingWindowCallback(
             return null
         }
 
-        /** Compose 화면은 뷰 하나라 semantics 트리에서 탭 위치의 가장 안쪽 요소를 찾는다. */
         private fun describeCompose(root: ViewRootForTest, x: Float, y: Float): String? = runCatching {
             val path = mutableListOf<SemanticsNode>()
             var node: SemanticsNode? = root.semanticsOwner.rootSemanticsNode

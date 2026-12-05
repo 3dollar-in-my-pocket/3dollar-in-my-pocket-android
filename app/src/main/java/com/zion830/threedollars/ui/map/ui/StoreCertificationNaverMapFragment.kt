@@ -6,6 +6,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.naver.maps.geometry.LatLng
 import com.naver.maps.map.NaverMap
+import com.naver.maps.map.UiSettings
 import com.naver.maps.map.overlay.CircleOverlay
 import com.zion830.threedollars.ui.storeDetail.user.ui.StoreCertificationAvailableFragment.Companion.MIN_DISTANCE
 import com.zion830.threedollars.utils.SizeUtils
@@ -19,7 +20,6 @@ class StoreCertificationNaverMapFragment : NaverMapFragment() {
         private const val ARG_LATITUDE = "ARG_LATITUDE"
         private const val ARG_LONGITUDE = "ARG_LONGITUDE"
 
-        // newInstance 메서드를 통해 Fragment 생성 및 인자 전달
         fun newInstance(latLng: LatLng): StoreCertificationNaverMapFragment {
             return StoreCertificationNaverMapFragment().apply {
                 arguments = Bundle().apply {
@@ -50,7 +50,11 @@ class StoreCertificationNaverMapFragment : NaverMapFragment() {
         addCircle(latLng, MIN_DISTANCE.toDouble())
 
         initFindLocationButton()
-        map.uiSettings.setLogoMargin(SizeUtils.dpToPx(30f), 0, 0, 0) // 로고 가려지도록
+        map.uiSettings.hideLogo()
+    }
+
+    private fun UiSettings.hideLogo() {
+        setLogoMargin(SizeUtils.dpToPx(30f), 0, 0, 0)
     }
 
     private fun addCircle(latLng: LatLng, radius: Double) {
@@ -77,11 +81,6 @@ class StoreCertificationNaverMapFragment : NaverMapFragment() {
     }
 
     override fun onMyLocationLoaded(position: LatLng) {
-//        viewModel.requestStoreInfo(
-//            viewModel.storeInfo.value?.storeId ?: 0 - 1,
-//            position.latitude,
-//            position.longitude
-//        )
         moveCamera(position)
     }
 }
