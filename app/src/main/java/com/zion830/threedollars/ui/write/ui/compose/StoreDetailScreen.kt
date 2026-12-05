@@ -59,6 +59,7 @@ import com.threedollar.domain.home.data.store.PaymentType
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.utils.TimeUtils
+import java.time.LocalTime
 
 @Composable
 fun StoreDetailScreen(
@@ -375,7 +376,7 @@ fun TimePickerBottomSheet(
     val hourOptions = (1..12).toList()
     val minuteOptions = listOf(0, 10, 20, 30, 40, 50)
 
-    val parsedTime = remember(selectedTime) { parseTimeString(selectedTime) }
+    val parsedTime = remember(selectedTime) { TimePickerSelection.initial(selectedTime, LocalTime.now()) }
 
     var selectedPeriodIndex by remember { mutableIntStateOf(parsedTime.periodIndex) }
     var selectedHourIndex by remember { mutableIntStateOf(parsedTime.hourIndex) }
@@ -442,24 +443,6 @@ fun TimePickerBottomSheet(
 
         Spacer(modifier = Modifier.height(20.dp))
     }
-}
-
-private data class ParsedTime(
-    val periodIndex: Int = 0,
-    val hourIndex: Int = 11,
-    val minuteIndex: Int = 0
-)
-
-private fun parseTimeString(timeString: String?): ParsedTime {
-    if (timeString.isNullOrBlank()) return ParsedTime()
-    val time = TimeUtils.parse(timeString) ?: return ParsedTime()
-
-    val periodIndex = if (time.hour < 12) 0 else 1
-    val hour12 = if (time.hour % 12 == 0) 12 else time.hour % 12
-    val hourIndex = (hour12 - 1).coerceIn(0, 11)
-    val minuteIndex = (time.minute / 10).coerceIn(0, 5)
-
-    return ParsedTime(periodIndex, hourIndex, minuteIndex)
 }
 
 @Composable
