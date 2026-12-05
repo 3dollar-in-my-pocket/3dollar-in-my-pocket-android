@@ -878,7 +878,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/ui/StoreDetailSduiNavigator.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="228" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/sdui/ui/StoreDetailSduiSlots.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -888,7 +887,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/MoreImageAdapter.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="34" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/adapter/MoreReviewAdapter.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -901,10 +899,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="12" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="27" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/MoreImageActivity.kt">
-        <error line="139" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="149" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/ui/StoreCertificationAvailableFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -925,8 +919,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/storeDetail/user/viewModel/StoreDetailViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="66" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="91" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/webview/WebActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />

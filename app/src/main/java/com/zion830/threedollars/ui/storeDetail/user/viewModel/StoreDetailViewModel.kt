@@ -4,6 +4,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
+import androidx.paging.insertHeaderItem
 import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.domain.home.data.store.FavoriteModel
 import com.threedollar.domain.home.data.store.ImageContentModel
@@ -36,11 +38,13 @@ import com.zion830.threedollars.utils.StringUtils
 import com.zion830.threedollars.utils.showCustomBlackToast
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.MultipartBody
@@ -63,7 +67,6 @@ class StoreDetailViewModel @Inject constructor(
     private val _uploadImageStatus: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val uploadImageStatus: SharedFlow<Boolean> get() = _uploadImageStatus
 
-
     private val _photoDeleted: MutableSharedFlow<Boolean> = MutableSharedFlow()
     val photoDeleted: SharedFlow<Boolean> get() = _photoDeleted
 
@@ -75,6 +78,8 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _imagePagingData = MutableStateFlow<PagingData<ImageContentModel>?>(null)
     val imagePagingData get() = _imagePagingData
+    private val recentlyUploadedImages = MutableStateFlow(RecentlyUploadedStoreImages())
+    private var imageJob: Job? = null
 
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData get() = _reviewPagingData
@@ -87,7 +92,6 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _reportReasons = MutableStateFlow<List<ReasonModel>?>(null)
     val reportReasons: StateFlow<List<ReasonModel>?> get() = _reportReasons
-
 
     private val _relatedStoreSection = MutableStateFlow<SDRelatedStoresSectionModel?>(null)
     val relatedStoreSection = _relatedStoreSection.asStateFlow()
@@ -198,7 +202,7 @@ class StoreDetailViewModel @Inject constructor(
             if (result == null) {
                 _serverError.emit("인터넷이 불안정해요.")
             } else {
-                getImage(storeId)
+                recentlyUploadedImages.update { it.prepend(result.data.orEmpty()) }
             }
             _uploadImageStatus.emit(false)
         }
@@ -211,7 +215,10 @@ class StoreDetailViewModel @Inject constructor(
     fun deletePhoto(selectedImage: ImageContentModel?) {
         viewModelScope.launch(coroutineExceptionHandler) {
             selectedImage?.let {
-                homeRepository.deleteImage(selectedImage.imageId).collect { _photoDeleted.emit(it.ok) }
+                homeRepository.deleteImage(selectedImage.imageId).collect {
+                    if (it.ok) recentlyUploadedImages.update { images -> images.remove(selectedImage.imageId) }
+                    _photoDeleted.emit(it.ok)
+                }
             }
         }
     }
@@ -247,12 +254,21 @@ class StoreDetailViewModel @Inject constructor(
     }
 
     fun getImage(storeId: Int) {
-        viewModelScope.launch {
-            homeRepository.getStoreImages(storeId).cachedIn(viewModelScope).collect {
+        imageJob?.cancel()
+        recentlyUploadedImages.value = RecentlyUploadedStoreImages()
+        imageJob = viewModelScope.launch {
+            combine(homeRepository.getStoreImages(storeId).cachedIn(viewModelScope), recentlyUploadedImages) { pagingData, uploaded ->
+                pagingData.withRecentlyUploadedFirst(uploaded)
+            }.collect {
                 _imagePagingData.value = it
             }
         }
     }
+
+    private fun PagingData<ImageContentModel>.withRecentlyUploadedFirst(uploaded: RecentlyUploadedStoreImages) =
+        uploaded.images.asReversed().fold(filter { !uploaded.isUploadedHere(it) }) { pagingData, image ->
+            pagingData.insertHeaderItem(item = image)
+        }
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()

@@ -19,6 +19,7 @@ import com.zion830.threedollars.ui.dialog.DeleteStoreDialog
 import com.zion830.threedollars.ui.dialog.DirectionBottomDialog
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
 import com.zion830.threedollars.ui.dialog.ReviewPhotoDialog
+import com.zion830.threedollars.ui.storeDetail.StorePhotoUploadLimit
 import com.zion830.threedollars.ui.storeDetail.post.ui.StorePostListActivity
 import com.zion830.threedollars.ui.dialog.StorePhotoDialog
 import com.zion830.threedollars.ui.edit.ui.EditStoreFragment
@@ -162,7 +163,7 @@ class StoreDetailSduiNavigator(
     fun onImagesPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
         activity.lifecycleScope.launch {
-            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(uris) }
+            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(StorePhotoUploadLimit.limit(uris)) }
             if (images == null) {
                 showToast(CommonR.string.error_file_size)
             } else {
@@ -225,7 +226,6 @@ class StoreDetailSduiNavigator(
             .show()
     }
 
-
     private fun Context.startActivitySafely(intent: Intent) {
         try {
             startActivity(intent)
@@ -234,7 +234,9 @@ class StoreDetailSduiNavigator(
         }
     }
 
-    private companion object {
-        const val TEL_SCHEME = "tel:"
+    companion object {
+        private const val TEL_SCHEME = "tel:"
+
+        fun imagePickerContract() = StorePhotoUploadLimit.pickerContract()
     }
 }
