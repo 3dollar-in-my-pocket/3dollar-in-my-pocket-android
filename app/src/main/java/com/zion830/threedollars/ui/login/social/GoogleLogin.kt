@@ -63,6 +63,12 @@ internal object GoogleLogin {
             tokenFailed(e)
         } catch (e: IOException) {
             tokenFailed(e)
+        } catch (e: IllegalArgumentException) {
+            tokenFailed(e)
+        } catch (e: IllegalStateException) {
+            tokenFailed(e)
+        } catch (e: SecurityException) {
+            tokenFailed(e)
         }
     }
 

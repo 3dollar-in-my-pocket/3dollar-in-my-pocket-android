@@ -7,7 +7,15 @@ import com.kakao.sdk.common.model.ClientErrorCause
 import com.kakao.sdk.user.UserApiClient
 import com.zion830.threedollars.datasource.model.LoginType
 
+internal enum class KakaoTalkFailureNext { STOP_SILENTLY, FALLBACK_TO_KAKAO_ACCOUNT }
+
 internal fun Throwable.isKakaoLoginCancelled(): Boolean = this is ClientError && reason == ClientErrorCause.Cancelled
+
+internal fun nextStepAfterKakaoTalkFailure(error: Throwable?): KakaoTalkFailureNext =
+    if (error?.isKakaoLoginCancelled() == true) KakaoTalkFailureNext.STOP_SILENTLY else KakaoTalkFailureNext.FALLBACK_TO_KAKAO_ACCOUNT
+
+internal fun resultAfterKakaoAccountFailure(error: Throwable?): SocialLoginResult =
+    if (error?.isKakaoLoginCancelled() == true) SocialLoginResult.Cancelled else SocialLoginResult.Failed
 
 internal object KakaoLogin {
 
@@ -18,21 +26,20 @@ internal object KakaoLogin {
             return
         }
         client.loginWithKakaoTalk(context) { token, error ->
-            when {
-                token != null -> verifyKakaoUser(token, onResult)
-                error?.isKakaoLoginCancelled() == true -> onResult(SocialLoginResult.Cancelled)
-                else -> loginWithKakaoAccount(context, onResult)
+            if (token != null) {
+                verifyKakaoUser(token, onResult)
+                return@loginWithKakaoTalk
+            }
+            when (nextStepAfterKakaoTalkFailure(error)) {
+                KakaoTalkFailureNext.STOP_SILENTLY -> onResult(SocialLoginResult.Cancelled)
+                KakaoTalkFailureNext.FALLBACK_TO_KAKAO_ACCOUNT -> loginWithKakaoAccount(context, onResult)
             }
         }
     }
 
     private fun loginWithKakaoAccount(context: Context, onResult: (SocialLoginResult) -> Unit) {
         UserApiClient.instance.loginWithKakaoAccount(context) { token, error ->
-            when {
-                token != null -> verifyKakaoUser(token, onResult)
-                error?.isKakaoLoginCancelled() == true -> onResult(SocialLoginResult.Cancelled)
-                else -> onResult(SocialLoginResult.Failed)
-            }
+            if (token != null) verifyKakaoUser(token, onResult) else onResult(resultAfterKakaoAccountFailure(error))
         }
     }
 

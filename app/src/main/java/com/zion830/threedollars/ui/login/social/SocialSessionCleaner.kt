@@ -3,15 +3,25 @@ package com.zion830.threedollars.ui.login.social
 import com.kakao.sdk.user.UserApiClient
 import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.datasource.model.LoginType
+import com.zion830.threedollars.utils.LegacySharedPrefUtils
 
 object SocialSessionCleaner {
 
-    fun signOutAll() {
+    fun clearAfterLogout() {
         signOutGoogle()
         signOutKakao()
+        LegacySharedPrefUtils.clearUserInfo()
     }
 
-    fun disconnect(loginType: LoginType) {
+    fun clearAfterAccountDeleted(serverSocialType: String?) {
+        disconnect(resolveLoginType(serverSocialType))
+        LegacySharedPrefUtils.clearUserInfo()
+    }
+
+    internal fun resolveLoginType(serverSocialType: String?, savedLoginType: String? = LegacySharedPrefUtils.getLoginType()): LoginType =
+        LoginType.of(serverSocialType).takeIf { it != LoginType.NONE } ?: LoginType.of(savedLoginType)
+
+    private fun disconnect(loginType: LoginType) {
         when (loginType) {
             LoginType.KAKAO -> {
                 UserApiClient.instance.unlink { }
@@ -21,7 +31,10 @@ object SocialSessionCleaner {
                 GlobalApplication.googleClient.revokeAccess()
                 signOutKakao()
             }
-            LoginType.APPLE, LoginType.NONE -> signOutAll()
+            LoginType.APPLE, LoginType.NONE -> {
+                signOutGoogle()
+                signOutKakao()
+            }
         }
     }
 

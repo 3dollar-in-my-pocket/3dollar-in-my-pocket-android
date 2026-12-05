@@ -25,11 +25,9 @@ import com.zion830.threedollars.GlobalApplication.Companion.eventTracker
 import com.zion830.threedollars.R
 import com.zion830.threedollars.UserInfoViewModel
 import com.zion830.threedollars.databinding.FragmentMypageSettingBinding
-import com.zion830.threedollars.datasource.model.LoginType
 import com.zion830.threedollars.ui.login.social.SocialSessionCleaner
 import com.zion830.threedollars.ui.mypage.model.SocialAccountLabel
 import com.zion830.threedollars.ui.splash.ui.SplashActivity
-import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import com.zion830.threedollars.utils.getMarketingDate
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
@@ -79,8 +77,7 @@ class MyPageSettingFragment :
     private fun initObserve() {
         viewModel.logoutResult.observe(viewLifecycleOwner) {
             if (it) {
-                SocialSessionCleaner.signOutAll()
-                LegacySharedPrefUtils.clearUserInfo()
+                SocialSessionCleaner.clearAfterLogout()
                 startActivity(Intent(requireContext(), SplashActivity::class.java))
                 requireActivity().finish()
             } else {
@@ -198,8 +195,7 @@ class MyPageSettingFragment :
 
     private fun tryDeleteAccount() {
         viewModel.deleteUser {
-            SocialSessionCleaner.disconnect(LoginType.of(LegacySharedPrefUtils.getLoginType()))
-            LegacySharedPrefUtils.clearUserInfo()
+            SocialSessionCleaner.clearAfterAccountDeleted(viewModel.userInfo.value?.socialType)
             requireActivity().finish()
         }
     }
