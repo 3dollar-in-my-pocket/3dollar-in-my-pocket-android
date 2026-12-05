@@ -263,7 +263,7 @@ class HomeViewModel @Inject constructor(
     private fun observeCurrentLocationAddress() {
         viewModelScope.launch {
             currentLocation.collect { location ->
-                val place = searchedPlace?.takeIf { it.location == location }
+                val place = searchedPlace?.takeIf { it.isAt(location) }
                 searchedPlace = place
                 if (place != null) addressLookup.show(place.placeName) else addressLookup.lookup(location)
             }

@@ -15,6 +15,7 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseBottomSheetDialogFragment
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.FragmentNewAddressBinding
+import com.zion830.threedollars.ui.address.AddressLabel
 import com.zion830.threedollars.ui.address.displayTextOrNull
 import com.zion830.threedollars.ui.edit.viewModel.EditStoreContract
 import com.zion830.threedollars.ui.edit.viewModel.EditStoreViewModel
@@ -82,6 +83,7 @@ class EditAddressBottomSheetDialogFragment : BaseBottomSheetDialogFragment<Fragm
                         state.tempLocationAddress.displayTextOrNull(requireContext())?.let {
                             binding.addressTextView.text = it
                         }
+                        binding.finishButton.isEnabled = state.tempLocationAddress != AddressLabel.Loading
                     }
                 }
             }

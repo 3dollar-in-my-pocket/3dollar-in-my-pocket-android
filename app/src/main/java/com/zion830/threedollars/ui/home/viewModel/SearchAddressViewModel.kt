@@ -48,9 +48,10 @@ class SearchAddressViewModel @Inject constructor(
 
     private var searchJob: Job? = null
 
-    fun search(query: String) {
+    fun search(keyword: String) {
         searchJob?.cancel()
-        if (query.isBlank()) {
+        val query = keyword.trim().take(MAX_QUERY_LENGTH)
+        if (query.isEmpty()) {
             _searchResult.value = null
             return
         }
@@ -123,5 +124,9 @@ class SearchAddressViewModel @Inject constructor(
                 )
             )
         )
+    }
+
+    private companion object {
+        const val MAX_QUERY_LENGTH = 80
     }
 }

@@ -19,9 +19,13 @@ class AddressLookup(
     val label: StateFlow<AddressLabel> = _label.asStateFlow()
 
     private var lookupJob: Job? = null
+    private var lookedUpLocation: LatLng? = null
 
     fun lookup(location: LatLng) {
+        if (location == lookedUpLocation) return
+        lookedUpLocation = location
         lookupJob?.cancel()
+        _label.value = AddressLabel.Loading
         lookupJob = scope.launch {
             delay(settleMillis)
             _label.value = addressRepository
@@ -32,11 +36,13 @@ class AddressLookup(
 
     fun show(address: String) {
         lookupJob?.cancel()
+        lookedUpLocation = null
         _label.value = AddressLabel.Found(address)
     }
 
     fun clear() {
         lookupJob?.cancel()
+        lookedUpLocation = null
         _label.value = AddressLabel.Loading
     }
 }

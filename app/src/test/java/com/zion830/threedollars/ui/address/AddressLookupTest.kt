@@ -63,8 +63,31 @@ class AddressLookupTest {
         assertEquals(AddressLabel.NotFound, lookup.label.value)
     }
 
+    @Test
+    fun `TH1686_TC11_조회_응답_전에는_Loading이라_확정할_수_없다`() {
+        lookup.lookup(GANGNAM)
+        repository.complete(Result.success("서울특별시 서초구 서초동 1373"))
+
+        lookup.lookup(SEA)
+
+        assertEquals(AddressLabel.Loading, lookup.label.value)
+    }
+
+    @Test
+    fun `TH1686_TC12_같은_좌표는_다시_조회하지_않는다`() {
+        lookup.lookup(GANGNAM)
+        repository.complete(Result.success("서울특별시 서초구 서초동 1373"))
+
+        lookup.lookup(GANGNAM)
+
+        assertEquals(1, repository.requestCount)
+        assertEquals(AddressLabel.Found("서울특별시 서초구 서초동 1373"), lookup.label.value)
+    }
+
     private class DeferredAddressRepository : AddressRepository {
         var pending = CompletableDeferred<Result<String?>>()
+            private set
+        var requestCount = 0
             private set
 
         fun complete(result: Result<String?>) {
@@ -72,6 +95,7 @@ class AddressLookupTest {
         }
 
         override suspend fun getAddressByLocation(latitude: Double, longitude: Double): Result<String?> {
+            requestCount++
             pending = CompletableDeferred()
             return pending.await()
         }
