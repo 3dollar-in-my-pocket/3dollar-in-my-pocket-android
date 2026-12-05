@@ -227,7 +227,7 @@ class DynamicLinkActivity : AppCompatActivity() {
             TAB -> {
                 val tabId = deeplink.getQueryParameter(ID)
                 startActivity(MainActivity.getIntent(this).apply {
-                    if (!tabId.isNullOrBlank()) putExtra(TAB, tabId)
+                    putExtra(TAB, tabId.orEmpty())
                     flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
                 })
             }
