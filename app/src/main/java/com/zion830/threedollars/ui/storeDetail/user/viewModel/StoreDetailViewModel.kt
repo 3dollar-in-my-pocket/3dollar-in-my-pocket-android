@@ -259,8 +259,8 @@ class StoreDetailViewModel @Inject constructor(
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()
-        deletedReviewIds.value = emptySet()
         reviewJob?.cancel()
+        deletedReviewIds.value = emptySet()
         reviewJob = viewModelScope.launch {
             val serverReviews = homeRepository.getStoreReview(storeId, sortType).cachedIn(this)
             combine(serverReviews, deletedReviewIds) { pagingData, deletedIds ->
@@ -272,10 +272,13 @@ class StoreDetailViewModel @Inject constructor(
     }
 
     fun deleteReview(reviewId: Long) {
+        if (reviewId in deletedReviewIds.value) return
+        deletedReviewIds.update { it + reviewId }
         viewModelScope.launch(coroutineExceptionHandler) {
-            storeRepository.deleteStoreReview(reviewId.toString())
-                .onSuccess { deletedReviewIds.update { it + reviewId } }
-                .onFailure { _serverError.emit(StoreDetailErrorMessage.from(it) ?: StringUtils.getString(CommonR.string.connection_failed)) }
+            storeRepository.deleteStoreReview(reviewId.toString()).onFailure {
+                deletedReviewIds.update { ids -> ids - reviewId }
+                _serverError.emit(StoreDetailErrorMessage.from(it) ?: StringUtils.getString(CommonR.string.connection_failed))
+            }
         }
     }
 
