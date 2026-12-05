@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="14" column="1" source="standard:no-trailing-spaces" />
+        <error line="20" column="1" source="standard:no-trailing-spaces" />
+    </file>
+    <file name="src/androidTest/java/zion830/com/common/ApplicationTest.kt">
+        <error line="26" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/androidTest/java/zion830/com/common/ContextProvider.kt">
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/zion830/com/common/base/BaseBindingAdapter.kt">
+        <error line="64" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/zion830/com/common/base/BaseDiffUtilCallback.kt">
+        <error line="7" column="34" source="standard:colon-spacing" />
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/zion830/com/common/base/BaseRecyclerView.kt">
+        <error line="26" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/zion830/com/common/base/BaseViewHolder.kt">
+        <error line="31" column="1" source="standard:final-newline" />
+    </file>
+</baseline>

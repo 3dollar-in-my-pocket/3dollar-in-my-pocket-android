@@ -1,0 +1,17 @@
+threedollars:
+  active: true
+  ApiCallOutsideRepository:
+    active: true
+  ViewModelUiDependency:
+    active: true
+  ViewModelInheritsBase:
+    active: true
+  HardcodedColor:
+    active: true
+  FileLength:
+    active: true
+    threshold: 800
+  LengthSuppressWithoutReason:
+    active: true
+  NoPrint:
+    active: true
