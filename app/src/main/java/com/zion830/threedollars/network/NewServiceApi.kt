@@ -19,7 +19,6 @@ import com.zion830.threedollars.datasource.model.v2.response.my.MyInfoResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyReviewResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.User
-import com.zion830.threedollars.datasource.model.v2.response.my.UserActivityResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossNearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreDetailResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackFullResponse
@@ -86,13 +85,6 @@ interface NewServiceApi {
         @Query("size") size: Int = 20,
     ): Response<MyStoreResponse>
 
-
-    @GET("/api/v2/user/me")
-    suspend fun getMyInfo(): Response<MyInfoResponse>
-
-    @GET("/api/v1/user/activity")
-    suspend fun getUserActivity(): Response<UserActivityResponse>
-
     @PUT("/api/v2/user/me")
     suspend fun editNickname(@Body editNameRequest: EditNameRequest): Response<MyInfoResponse>
 
@@ -101,9 +93,6 @@ interface NewServiceApi {
 
     @GET("/api/v1/medals")
     suspend fun getMedals(): Response<BaseResponse<List<Medal>>>
-
-    @GET("/api/v1/user/medals")
-    suspend fun getMyMedals(): Response<BaseResponse<List<Medal>>>
 
     @PUT("/api/v1/user/medal")
     suspend fun updateMyMedals(@Body updateMedalRequest: UpdateMedalRequest): Response<BaseResponse<User>>
@@ -186,6 +175,4 @@ interface NewServiceApi {
         @Path("favoriteType") favoriteType: String = FAVORITE_STORE,
         @Body favoriteInfoRequest: FavoriteInfoRequest
     ): Response<BaseResponse<String>>
-
-
 }
