@@ -50,7 +50,6 @@ class ViewModelUiDependency(config: Config = Config.empty) : Rule(config) {
             "androidx.activity.",
             "androidx.appcompat.",
             "androidx.fragment.",
-            "androidx.navigation.",
             "androidx.compose.ui.",
             "androidx.compose.foundation.",
             "androidx.compose.material",

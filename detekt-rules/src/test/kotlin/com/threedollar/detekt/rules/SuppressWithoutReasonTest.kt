@@ -4,8 +4,8 @@ import io.gitlab.arturbosch.detekt.test.lint
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class LengthSuppressWithoutReasonTest {
-    private val rule = LengthSuppressWithoutReason()
+class SuppressWithoutReasonTest {
+    private val rule = SuppressWithoutReason()
 
     @Test
     fun `사유 없는 길이 예외를 잡는다`() {

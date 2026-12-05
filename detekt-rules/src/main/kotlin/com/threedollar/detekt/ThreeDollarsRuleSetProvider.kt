@@ -3,8 +3,8 @@ package com.threedollar.detekt
 import com.threedollar.detekt.rules.ApiCallOutsideRepository
 import com.threedollar.detekt.rules.FileLength
 import com.threedollar.detekt.rules.HardcodedColor
-import com.threedollar.detekt.rules.LengthSuppressWithoutReason
 import com.threedollar.detekt.rules.NoPrint
+import com.threedollar.detekt.rules.SuppressWithoutReason
 import com.threedollar.detekt.rules.ViewModelInheritsBase
 import com.threedollar.detekt.rules.ViewModelUiDependency
 import io.gitlab.arturbosch.detekt.api.Config
@@ -28,7 +28,7 @@ class ThreeDollarsRuleSetProvider : RuleSetProvider {
             ViewModelInheritsBase(config),
             HardcodedColor(config),
             FileLength(config),
-            LengthSuppressWithoutReason(config),
+            SuppressWithoutReason(config),
             NoPrint(config),
         ),
     )

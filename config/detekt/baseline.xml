@@ -190,7 +190,6 @@
     <ID>ReturnCount:FileUtils.kt$FileUtils$fun imagePixelSize(uri: Uri): Pair&lt;Int, Int&gt;?</ID>
     <ID>ReturnCount:HomeFilterScreenMapper.kt$private fun HomeFilterBarResponse.asModelOrNull(): HomeFilterBar?</ID>
     <ID>ReturnCount:HomeFilterScreenMapper.kt$private fun HomeMapControlResponse.asModelOrNull(): HomeMapControl?</ID>
-    <ID>ReturnCount:LengthSuppressWithoutReason.kt$LengthSuppressWithoutReason$private fun KtAnnotationEntry.hasReasonComment(): Boolean</ID>
     <ID>ReturnCount:MenuExtractionCategories.kt$fun List&lt;SelectCategoryModel&gt;.findMenuInputError(): MenuInputError?</ID>
     <ID>ReturnCount:MyCouponsViewModel.kt$MyCouponsViewModel$private fun loadPage(tab: CouponTab)</ID>
     <ID>ReturnCount:NaverMapFragment.kt$NaverMapFragment$private fun applyHomeListMarkerIcon( marker: Marker, chip: SDChipModel?, @DrawableRes drawableRes: Int, )</ID>

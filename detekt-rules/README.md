@@ -22,7 +22,7 @@ baseline 은 줄어들기만 해야 한다. 새 위반을 baseline 에 넣어 �
 | `ViewModelInheritsBase` | R5 | `viewmodel_inherits_base` | `*ViewModel` 이 androidx `ViewModel`/`AndroidViewModel` 직접 상속 |
 | `HardcodedColor` | R7 | `no_uicolor_literal` | `Color(0xFF…)`, `parseColor("#…")`, `Color.rgb(…)` 리터럴 (core:designsystem 제외) |
 | `FileLength` | R8 | `file_length` (800) | 800줄 넘는 파일 |
-| `LengthSuppressWithoutReason` | R8 | `length_disable_reason` | 사유 주석 없는 `@Suppress("LargeClass" / "LongMethod" / "FileLength")` |
+| `SuppressWithoutReason` | R8 | `length_disable_reason` | 사유 주석 없는 `@Suppress("LargeClass" / "LongMethod" / "FileLength")` |
 | `NoPrint` | R9 | `no_print` | `print` / `println` / `System.out.println` |
 
 기본 규칙 임계값: `LargeClass` 500 (iOS `type_body_length`), `LongMethod` 100 (iOS `function_body_length`). 줄 길이 200 은 ktlint(`.editorconfig`)가 본다.

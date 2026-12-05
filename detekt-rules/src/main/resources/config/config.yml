@@ -11,7 +11,7 @@ threedollars:
   FileLength:
     active: true
     threshold: 800
-  LengthSuppressWithoutReason:
+  SuppressWithoutReason:
     active: true
   NoPrint:
     active: true

@@ -26,8 +26,9 @@ threedollars:
   FileLength:                      # R8 (iOS file_length 800)
     active: true
     threshold: 800
-  LengthSuppressWithoutReason:     # R8
+  SuppressWithoutReason:           # R8 — 이 규칙들을 @Suppress 할 땐 사유 주석 필수
     active: true
+    rules: ['LargeClass', 'LongMethod', 'FileLength']
   NoPrint:                         # R9
     active: true
     excludes: ['**/test/**', '**/androidTest/**']
