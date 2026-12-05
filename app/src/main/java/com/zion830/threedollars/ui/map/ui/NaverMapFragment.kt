@@ -158,6 +158,17 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         initMapUiSetting(map)
     }
 
+    /**
+     * 뷰와 함께 파괴된 지도의 참조를 끊는다.
+     *
+     * 뷰가 파괴된 뒤 도착한 위치 콜백이 파괴된 지도의 내 위치 오버레이를 건드리면,
+     * 이후 새로 만든 지도에서 내 위치 아이콘이 그려지지 않는다(홈 진입 직후 팝업이 뜨는 경우).
+     */
+    override fun onDestroyView() {
+        naverMap = null
+        super.onDestroyView()
+    }
+
     private fun initMapUiSetting(map: NaverMap) {
         binding.btnFindLocation.setOnClickListener {
             FirebaseAnalytics.getInstance(requireContext()).logEvent(CLICK_CURRENT_LOCATION_EVENT, Bundle())
