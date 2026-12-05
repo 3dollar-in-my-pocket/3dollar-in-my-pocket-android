@@ -38,6 +38,7 @@ internal fun StorePreviewSduiContent(
     onImageClick: (imageUrls: List<String>, index: Int) -> Unit,
     onAddPhotoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    collapsedContentModifier: Modifier = Modifier,
     showHeaderButtons: Boolean = true,
     sections: List<SDSectionModel> = emptyList(),
     onAdClick: (SDLogModel?) -> Unit = {},
@@ -50,7 +51,7 @@ internal fun StorePreviewSduiContent(
     } else {
         0.dp
     }
-    val slots = remember(showHeaderButtons, canSave, isFavorite, onAddPhotoClick) {
+    val slots = remember(showHeaderButtons, canSave, isFavorite, onAddPhotoClick, collapsedContentModifier) {
         SDStorePreviewSectionSlots(
             headerTrailing = if (showHeaderButtons) {
                 {
@@ -79,6 +80,7 @@ internal fun StorePreviewSduiContent(
             headerTrailingWidth = headerTrailingWidth,
             imagesTrailing = onAddPhotoClick?.let { onAdd -> { rowHeight -> AddPhotoTile(tileSize = rowHeight, onClick = onAdd) } },
             bodiesAsCarousel = true,
+            summaryModifier = collapsedContentModifier,
         )
     }
     val orderedSections = sections.takeIf { list -> list.any { it is SDStorePreviewSectionModel } } ?: listOf(preview)
