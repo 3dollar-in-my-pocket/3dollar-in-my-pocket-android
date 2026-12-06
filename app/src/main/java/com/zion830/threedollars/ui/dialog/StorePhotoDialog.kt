@@ -18,7 +18,7 @@ import com.threedollar.common.listener.OnSnapPositionChangeListener
 import com.threedollar.common.listener.SnapOnScrollListener
 import com.zion830.threedollars.databinding.FragmentStorePhotoBinding
 import com.zion830.threedollars.ui.storeDetail.user.adapter.StoreImageSliderAdapter
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StorePhotoViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
@@ -26,7 +26,7 @@ import com.threedollar.common.R as CommonR
 
 @AndroidEntryPoint
 class StorePhotoDialog : DialogFragment() {
-    private val viewModel: StoreDetailViewModel by activityViewModels()
+    private val viewModel: StorePhotoViewModel by activityViewModels()
 
     private lateinit var binding: FragmentStorePhotoBinding
     private var currentPosition = 0

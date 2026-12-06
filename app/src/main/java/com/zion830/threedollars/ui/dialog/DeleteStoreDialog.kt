@@ -4,10 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.threedollar.domain.home.data.store.DeleteType
@@ -17,15 +13,9 @@ import com.threedollar.common.ext.textPartColor
 import com.zion830.threedollars.R
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.databinding.DialogDeleteBinding
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
-import com.zion830.threedollars.utils.showToast
-import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
 
-@AndroidEntryPoint
 class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
-    private val viewModel: StoreDetailViewModel by activityViewModels()
     override val screenName: ScreenName = ScreenName.REPORT_STORE
 
     private lateinit var deleteType: DeleteType
@@ -49,22 +39,6 @@ class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
         binding.tvTitle2.textPartColor("3건 이상", requireContext().getColor(DesignSystemR.color.gray80))
 
         initButton()
-        initFlow()
-    }
-
-    private fun initFlow() {
-        if (onSubmit != null) return
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.CREATED) {
-                launch {
-                    viewModel.serverError.collect {
-                        it?.let {
-                            showToast(it)
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private fun initButton() {
@@ -72,15 +46,8 @@ class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
             dismiss()
         }
         binding.btnFinish.onSingleClick {
-            onSubmit?.let { submit ->
-                submit(deleteType)
-                dismiss()
-                return@onSingleClick
-            }
-            viewModel.sendClickReportStore(deleteType.key)
-            viewModel.deleteStore(deleteType)
+            onSubmit?.invoke(deleteType)
             dismiss()
-            activity?.finish()
         }
         binding.rgReason.setOnCheckedChangeListener { _, checkedId ->
             when (checkedId) {

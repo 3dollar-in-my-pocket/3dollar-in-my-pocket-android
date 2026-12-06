@@ -23,7 +23,7 @@ import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.ActivityMoreImageBinding
 import com.zion830.threedollars.ui.dialog.StorePhotoDialog
 import com.zion830.threedollars.ui.storeDetail.user.adapter.MoreImageAdapter
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StorePhotoViewModel
 import com.zion830.threedollars.utils.FileUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
@@ -33,9 +33,9 @@ import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
 
 @AndroidEntryPoint
-class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailViewModel>({ ActivityMoreImageBinding.inflate(it) }) {
+class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StorePhotoViewModel>({ ActivityMoreImageBinding.inflate(it) }) {
 
-    override val viewModel: StoreDetailViewModel by viewModels()
+    override val viewModel: StorePhotoViewModel by viewModels()
 
     private var progressDialog: AlertDialog? = null
 

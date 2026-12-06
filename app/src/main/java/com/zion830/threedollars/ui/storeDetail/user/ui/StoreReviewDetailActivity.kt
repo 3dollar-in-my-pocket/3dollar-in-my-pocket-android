@@ -21,7 +21,7 @@ import com.zion830.threedollars.databinding.ActivityStoreReviewDetailBinding
 import com.zion830.threedollars.ui.review.ReviewWriteBottomSheet
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
 import com.zion830.threedollars.ui.storeDetail.user.adapter.MoreReviewAdapter
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreReviewListViewModel
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
@@ -30,8 +30,8 @@ import zion830.com.common.base.onSingleClick
 
 @AndroidEntryPoint
 class StoreReviewDetailActivity :
-    BaseActivity<ActivityStoreReviewDetailBinding, StoreDetailViewModel>({ ActivityStoreReviewDetailBinding.inflate(it) }) {
-    override val viewModel: StoreDetailViewModel by viewModels()
+    BaseActivity<ActivityStoreReviewDetailBinding, StoreReviewListViewModel>({ ActivityStoreReviewDetailBinding.inflate(it) }) {
+    override val viewModel: StoreReviewListViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,10 +49,10 @@ class StoreReviewDetailActivity :
             object : OnItemClickListener<ReviewContentModel> {
                 override fun onClick(item: ReviewContentModel) {
                     if (item.review.isOwner) {
-                        viewModel.sendClickDeleteReviewFromList()
+                        viewModel.sendClickDeleteReview()
                         ReviewWriteBottomSheet.showForEdit(supportFragmentManager, storeId, storeName = "", review = item.review)
                     } else {
-                        viewModel.sendClickReportReviewFromList()
+                        viewModel.sendClickReportReview()
                         if (item.reviewReport.reportedByMe) {
                             showAlreadyReportDialog()
                         } else {
@@ -97,7 +97,7 @@ class StoreReviewDetailActivity :
         }
 
         binding.reviewWriteTextView.onSingleClick {
-            viewModel.sendClickWriteReviewFromList()
+            viewModel.sendClickWriteReview()
             showAddReviewDialog()
         }
     }
@@ -133,7 +133,7 @@ class StoreReviewDetailActivity :
                         ReviewSortType.LOWEST_RATING
                     }
                 }
-                viewModel.sendClickSortReviewList(reviewSortType.name)
+                viewModel.sendClickSort(reviewSortType.name)
                 viewModel.getReview(storeId, reviewSortType)
             }
 
