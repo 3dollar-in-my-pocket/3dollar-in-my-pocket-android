@@ -1,10 +1,8 @@
 package com.zion830.threedollars.ui.storeDetail.contributor.ui
 
 import android.content.Context
-import android.content.Intent
-import com.threedollar.common.ext.openUrl
 import com.threedollar.common.serverdriven.model.SDLinkModel
-import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.openAppLink
 import javax.inject.Inject
 
 class StoreContributorActionHandler @Inject constructor() {
@@ -20,18 +18,6 @@ class StoreContributorActionHandler @Inject constructor() {
 
     fun onAction(action: SDLinkModel) {
         val currentContext = context ?: return
-        when (action.type.uppercase()) {
-            "APP_SCHEME" -> {
-                currentContext.startActivity(
-                    Intent(currentContext, DynamicLinkActivity::class.java).apply {
-                        putExtra("link", action.link)
-                    }
-                )
-            }
-
-            "WEB" -> {
-                currentContext.openUrl(action.link)
-            }
-        }
+        currentContext.openAppLink(action.type, action.link)
     }
 }
