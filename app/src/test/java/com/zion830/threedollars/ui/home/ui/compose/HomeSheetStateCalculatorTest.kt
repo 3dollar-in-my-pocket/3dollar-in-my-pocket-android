@@ -209,8 +209,8 @@ class HomeSheetStateCalculatorTest {
 
         assertEquals(HomeSheetValue.Minimized, settled)
         assertEquals(HomeSheetValue.Minimized, flung)
-        assertEquals(88f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = true), 0f)
-        assertEquals(20f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = false), 0f)
+        assertEquals(80f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = true), 0f)
+        assertEquals(24f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = false), 0f)
     }
 
     @Test
