@@ -29,6 +29,10 @@ class WebTabSessionStore @Inject constructor(
 
     fun existingSession(tabId: String): WebTabSession? = sessions[tabId]
 
+    fun pauseAll() {
+        sessions.values.forEach(WebTabSession::pause)
+    }
+
     fun destroyAll() {
         sessions.values.forEach(WebTabSession::destroy)
         sessions.clear()

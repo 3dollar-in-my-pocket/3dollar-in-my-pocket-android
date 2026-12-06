@@ -2,6 +2,7 @@ package com.zion830.threedollars.ui.main
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.SystemClock
 import android.view.View
@@ -12,16 +13,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.LinearLayout
-import androidx.compose.ui.platform.ComposeView
-import androidx.core.view.isVisible
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import base.compose.AppTop
-import base.compose.AppTopTheme
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.ui.webview.InAppBrowserRequest
 import java.io.ByteArrayInputStream
-import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 class WebTabSession(
@@ -36,19 +31,8 @@ class WebTabSession(
     private var lastLoad: WebTabLoadPolicy.LoadRecord? = null
     private var onCanGoBackChanged: ((Boolean) -> Unit)? = null
 
-    private val topBar = ComposeView(context).apply {
-        isVisible = false
-        setContent {
-            AppTop(
-                title = null,
-                theme = AppTopTheme.Light,
-                onBackClick = ::goBack,
-                backContentDescription = context.getString(CommonR.string.cd_back),
-            )
-        }
-    }
-
     private val refreshLayout = SwipeRefreshLayout(context).apply {
+        setBackgroundColor(Color.WHITE)
         setColorSchemeResources(DesignSystemR.color.red)
         setOnRefreshListener { reloadCurrentPage() }
         setOnChildScrollUpCallback { _, _ -> webView.canScrollVertically(-1) || !scrollTopTracker.isContentAtTop }
@@ -56,12 +40,7 @@ class WebTabSession(
 
     private var webView: WebView = createWebView()
 
-    val view: View = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setBackgroundColor(Color.WHITE)
-        addView(topBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(refreshLayout, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-    }
+    val view: View get() = refreshLayout
 
     val canGoBack: Boolean get() = webView.canGoBack()
 
@@ -69,19 +48,16 @@ class WebTabSession(
         onCanGoBackChanged = listener
     }
 
-    fun preload(width: Int, height: Int) {
+    fun preload(parking: ViewGroup) {
         if (lastLoad != null) return
-        if (view.parent == null && width > 0 && height > 0) {
-            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
-            view.layout(0, 0, width, height)
-        }
+        if (view.parent == null) parking.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         analyticsGate.hold()
         loadInitialPage()
     }
 
     fun enter() {
         val action = WebTabLoadPolicy.actionOnEnter(lastLoad, accessToken(), nowMillis())
-        releaseAnalytics(reattachHeldTagScript = action == WebTabLoadPolicy.Action.Keep)
+        releaseAnalytics(reattachHeldTagScript = action.reattachesHeldAnalytics)
         when (action) {
             WebTabLoadPolicy.Action.LoadInitialPage -> {
                 if (lastLoad != null) replaceWebView()
@@ -173,7 +149,6 @@ class WebTabSession(
     }
 
     private fun updateCanGoBack(canGoBack: Boolean) {
-        topBar.isVisible = canGoBack
         onCanGoBackChanged?.invoke(canGoBack)
     }
 
@@ -198,6 +173,11 @@ class WebTabSession(
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             super.doUpdateVisitedHistory(view, url, isReload)
             if (view === webView) updateCanGoBack(view.canGoBack())
+        }
+
+        override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+            super.onPageStarted(view, url, favicon)
+            if (view === webView) scrollTopTracker.onPageStarted()
         }
 
         override fun onPageFinished(view: WebView, url: String?) {

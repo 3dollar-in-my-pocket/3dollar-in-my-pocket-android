@@ -10,7 +10,7 @@ class WebTabScrollTopTracker {
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    var isContentAtTop: Boolean = true
+    var isContentAtTop: Boolean = false
         private set
 
     @SuppressLint("JavascriptInterface")
@@ -18,8 +18,11 @@ class WebTabScrollTopTracker {
         webView.addJavascriptInterface(Bridge(), BRIDGE_NAME)
     }
 
+    fun onPageStarted() {
+        isContentAtTop = false
+    }
+
     fun onPageFinished(webView: WebView) {
-        isContentAtTop = true
         webView.evaluateJavascript(INSTALL_SCRIPT, null)
     }
 
@@ -32,12 +35,16 @@ class WebTabScrollTopTracker {
 
     private companion object {
         const val BRIDGE_NAME = "ThreeDollarsWebTab"
-        const val INSTALL_SCRIPT = "(function(){if(window.__threeDollarsScrollTopTracker){return;}" +
-            "window.__threeDollarsScrollTopTracker=true;var verticalTop=0;var lastAtTop=true;" +
-            "document.addEventListener('scroll',function(e){var t=e.target;" +
-            "if(t&&t.nodeType===1&&t.scrollHeight>t.clientHeight){verticalTop=t.scrollTop;}" +
-            "var atTop=window.scrollY<=0&&verticalTop<=0;" +
-            "if(atTop!==lastAtTop){lastAtTop=atTop;$BRIDGE_NAME.onScrollTopChanged(atTop);}}," +
-            "{capture:true,passive:true});})();"
+        const val INSTALL_SCRIPT = "(function(){var w=window;" +
+            "if(w.__threeDollarsScrollTop){$BRIDGE_NAME.onScrollTopChanged(w.__threeDollarsScrollTop());return;}" +
+            "var scrolled=new Set();" +
+            "function isVertical(e){return e&&e.nodeType===1&&e.scrollHeight>e.clientHeight;}" +
+            "function track(e){if(!isVertical(e)){return;}if(e.scrollTop>0){scrolled.add(e);}else{scrolled.delete(e);}}" +
+            "function atTop(){scrolled.forEach(function(e){if(!e.isConnected||e.scrollTop<=0){scrolled.delete(e);}});" +
+            "return w.scrollY<=0&&scrolled.size===0;}" +
+            "document.querySelectorAll('*').forEach(track);" +
+            "var last=atTop();w.__threeDollarsScrollTop=atTop;$BRIDGE_NAME.onScrollTopChanged(last);" +
+            "document.addEventListener('scroll',function(e){track(e.target);var now=atTop();" +
+            "if(now!==last){last=now;$BRIDGE_NAME.onScrollTopChanged(now);}},{capture:true,passive:true});})();"
     }
 }

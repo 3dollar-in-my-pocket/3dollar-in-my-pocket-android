@@ -3,6 +3,8 @@ package com.zion830.threedollars.ui.main
 import com.zion830.threedollars.ui.main.WebTabLoadPolicy.Action
 import com.zion830.threedollars.ui.main.WebTabLoadPolicy.LoadRecord
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WebTabLoadPolicyTest {
@@ -47,5 +49,12 @@ class WebTabLoadPolicyTest {
         assertEquals(Action.Keep, justBefore)
         assertEquals(Action.ReloadCurrentPage, atStale)
         assertEquals(10 * 60 * 1000L, WebTabLoadPolicy.STALE_INTERVAL_MILLIS)
+    }
+
+    @Test
+    fun `TH1660_TC11_로드를_유지할때만_막아둔_GA스크립트를_다시붙여_page_view를_한번보낸다`() {
+        assertTrue(Action.Keep.reattachesHeldAnalytics)
+        assertFalse(Action.LoadInitialPage.reattachesHeldAnalytics)
+        assertFalse(Action.ReloadCurrentPage.reattachesHeldAnalytics)
     }
 }

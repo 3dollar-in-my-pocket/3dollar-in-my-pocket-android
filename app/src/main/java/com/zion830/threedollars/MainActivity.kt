@@ -10,15 +10,18 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.StateListDrawable
 import android.os.Bundle
 import android.view.Menu
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withResumed
 import androidx.navigation.NavController
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -53,6 +56,7 @@ import com.zion830.threedollars.ui.main.MainTabDestination
 import com.zion830.threedollars.ui.main.MainTabResolver
 import com.zion830.threedollars.ui.main.MainTabStore
 import com.zion830.threedollars.ui.main.WebTabFragment
+import com.zion830.threedollars.ui.main.WebTabParkingLayout
 import com.zion830.threedollars.ui.main.WebTabSessionStore
 import com.zion830.threedollars.ui.main.WebTabUrl
 import com.zion830.threedollars.ui.popup.PopupViewModel
@@ -173,18 +177,24 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         webTabPreloadJob?.cancel()
         webTabPreloadJob = lifecycleScope.launch {
             delay(WEB_TAB_PRELOAD_DELAY_MILLIS)
-            preloadWebTabs()
+            withResumed { preloadWebTabs() }
         }
     }
 
     private fun preloadWebTabs() {
         val shownTabId = currentTab()?.id
-        val width = binding.navHostFragment.width
-        val height = binding.navHostFragment.height
         mainTabs.forEach { tab ->
             val destination = tab.destination as? MainTabDestination.Web ?: return@forEach
             if (tab.id == shownTabId) return@forEach
-            webTabSessionStore.session(tab.id, destination.url).preload(width, height)
+            webTabSessionStore.session(tab.id, destination.url).preload(webTabParkingLayout())
+        }
+    }
+
+    private fun webTabParkingLayout(): WebTabParkingLayout {
+        binding.container.children.filterIsInstance<WebTabParkingLayout>().firstOrNull()?.let { return it }
+        val host = binding.navHostFragment
+        return WebTabParkingLayout(this).also { parking ->
+            binding.container.addView(parking, 0, FrameLayout.LayoutParams(host.width, host.height))
         }
     }
 
@@ -264,7 +274,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             sendTabClickLog(tab)
             when {
                 isShowingOtherTabScreen(tab) -> openTab(tab)
-                tab.destination is MainTabDestination.Web && currentTab()?.id == tab.id ->
+                !isTabChangingByDeepLink && tab.destination is MainTabDestination.Web && currentTab()?.id == tab.id ->
                     webTabSessionStore.existingSession(tab.id)?.scrollToTopAndRefresh()
             }
         }
@@ -396,6 +406,11 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         else -> null
     }
 
+    override fun onStop() {
+        webTabSessionStore.pauseAll()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         webTabSessionStore.destroyAll()
         super.onDestroy()
@@ -429,6 +444,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
                 return
             }
         }
+        if (goBackInShownWebTab()) return
         val navController = binding.navHostFragment.findNavController()
         when (navController.currentDestination?.id) {
             R.id.navigation_popup -> navController.navigateUp()
@@ -436,6 +452,13 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             R.id.navigation_home -> dispatchBackToNextHandler()
             else -> navController.navigate(R.id.navigation_home)
         }
+    }
+
+    private fun goBackInShownWebTab(): Boolean {
+        val tab = currentTab()?.takeIf { it.destination is MainTabDestination.Web } ?: return false
+        val session = webTabSessionStore.existingSession(tab.id)?.takeIf { it.canGoBack } ?: return false
+        session.goBack()
+        return true
     }
 
     private fun dispatchBackToNextHandler() {

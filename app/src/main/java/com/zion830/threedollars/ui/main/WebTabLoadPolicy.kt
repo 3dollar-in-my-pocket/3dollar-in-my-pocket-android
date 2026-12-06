@@ -4,10 +4,10 @@ object WebTabLoadPolicy {
 
     const val STALE_INTERVAL_MILLIS: Long = 10 * 60 * 1000L
 
-    enum class Action {
-        LoadInitialPage,
-        ReloadCurrentPage,
-        Keep,
+    enum class Action(val reattachesHeldAnalytics: Boolean) {
+        LoadInitialPage(reattachesHeldAnalytics = false),
+        ReloadCurrentPage(reattachesHeldAnalytics = false),
+        Keep(reattachesHeldAnalytics = true),
     }
 
     data class LoadRecord(
