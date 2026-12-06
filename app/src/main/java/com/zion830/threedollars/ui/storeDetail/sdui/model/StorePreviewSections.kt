@@ -1,5 +1,6 @@
 package com.zion830.threedollars.ui.storeDetail.sdui.model
 
+import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDSectionType
@@ -12,6 +13,18 @@ import com.threedollar.common.sdui.model.section.SDUnknownSectionModel
 object StorePreviewSections {
 
     const val IMPRESSION_KEY_PREFIX = "preview-"
+
+    sealed interface SectionAction {
+        data class Run(val resolution: StoreDetailActionResolver.Resolution) : SectionAction
+        data class ExpandDetail(val scrollIndex: Int?) : SectionAction
+    }
+
+    fun sectionAction(event: SDActionEvent, context: StoreDetailActionResolver.Context): SectionAction =
+        when (val resolution = StoreDetailActionResolver.resolve(event, context)) {
+            StoreDetailActionResolver.Resolution.Ignore -> SectionAction.ExpandDetail(scrollIndex = null)
+            is StoreDetailActionResolver.Resolution.ScrollTo -> SectionAction.ExpandDetail(scrollIndex = resolution.index)
+            else -> SectionAction.Run(resolution)
+        }
 
     fun from(sections: List<SDSectionModel>?): List<SDSectionModel> {
         var hasPreview = false

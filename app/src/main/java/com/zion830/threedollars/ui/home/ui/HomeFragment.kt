@@ -403,6 +403,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     viewModel = storeDetailViewModel,
                     navigator = storeDetailNavigator,
                     listState = storeDetailListState,
+                    onExpandDetail = { viewModel.setStoreDetailExpanded(true) },
                 )
                 val storePreview = storeDetailViewModel.preview.collectAsStateWithLifecycle().value
                     ?.takeIf { it.additionalInfos?.storeId == null || it.additionalInfos?.storeId == selectedStoreId?.toString() }
@@ -488,10 +489,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                                 showHeaderButtons = showHeaderButtons,
                                 sections = if (showHeaderButtons) storePreviewSections else emptyList(),
                                 onAdClick = { storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnAdClick(it)) },
-                                onDetailSectionAction = { event ->
-                                    storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnPreviewSectionClick(event.clickLog))
-                                    viewModel.setStoreDetailExpanded(true)
-                                },
+                                onDetailSectionAction = { storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnPreviewSectionAction(it)) },
                                 onImpression = { key, log ->
                                     storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnImpression(key, log))
                                 },
