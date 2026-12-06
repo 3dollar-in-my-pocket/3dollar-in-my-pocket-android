@@ -28,7 +28,6 @@ import com.threedollar.domain.home.data.store.ReviewSortType
 import com.threedollar.domain.home.data.store.SaveImagesModel
 import com.threedollar.domain.home.data.store.UploadFileModel
 import com.threedollar.domain.home.data.store.UserStoreDetailModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.repository.HomeRepository
 import com.threedollar.domain.home.request.PlaceRequest
 import com.threedollar.domain.home.request.PlaceType
@@ -114,16 +113,6 @@ class HomeRepositoryImpl @Inject constructor(
                 error = it.error,
             )
         }
-
-    override fun getMyInfo(): Flow<BaseResponse<UserModel>> = homeRemoteDataSource.getMyInfo().map {
-        BaseResponse(
-            ok = it.ok,
-            data = it.data?.asModel(),
-            message = it.message,
-            resultCode = it.resultCode,
-            error = it.error,
-        )
-    }
 
     override fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>> =
         homeRemoteDataSource.putMarketingConsent(MarketingConsentRequest(marketingConsent))
@@ -312,6 +301,6 @@ class HomeRepositoryImpl @Inject constructor(
         PlacePagingDataSource(placeType = placeType.asType(), serverApi = serverApi)
     }.flow
 
-    override fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
-        = homeRemoteDataSource.putStickers(storeId, reviewId, stickers)
+    override fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>> =
+        homeRemoteDataSource.putStickers(storeId, reviewId, stickers)
 }

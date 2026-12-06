@@ -13,7 +13,7 @@ import javax.inject.Inject
 class LoginRemoteDataSourceImpl @Inject constructor(private val serverApi: ServerApi) : LoginRemoteDataSource {
 
     override fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>> = flow {
-        emit(apiResult(serverApi.putMarketingConsent(MarketingConsentRequest(marketingConsent))))
+        emit(apiResult(serverApi.patchMarketingConsent(MarketingConsentRequest(marketingConsent))))
     }
 
     override fun putPushInformation(pushToken: String): Flow<BaseResponse<String>> = flow {

@@ -46,7 +46,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         viewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
     }
 
-    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(StoreDetailSduiNavigator.imagePickerContract()) { uris ->
         navigator.onImagesPicked(uris)
     }
 
@@ -59,7 +59,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
             launchImagePicker = {
                 imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
-            onClose = ::finish,
+            onClose = ::finishWithStoreChanged,
         )
     }
 
@@ -72,6 +72,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         setContentView(R.layout.activity_store_detail_sdui)
         applyFragmentContainerInsets()
         supportFragmentManager.setFragmentResultListener(EditStoreFragment.STORE_EDITED_RESULT_KEY, this) { _, _ ->
+            setResult(RESULT_OK)
             viewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
         }
 
@@ -105,6 +106,11 @@ class StoreDetailSduiActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.dispatch(StoreDetailSduiUiIntent.OnDisplayed)
+    }
+
+    private fun finishWithStoreChanged() {
+        setResult(RESULT_OK)
+        finish()
     }
 
     override fun finish() {

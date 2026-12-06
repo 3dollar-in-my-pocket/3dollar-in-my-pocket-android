@@ -3,6 +3,7 @@ package com.zion830.threedollars.ui.storeDetail.sdui.viewModel
 import androidx.lifecycle.viewModelScope
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.UdfViewModel
+import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDStorePreviewSectionModel
@@ -109,13 +110,14 @@ class StoreDetailSduiViewModel @Inject constructor(
             StoreDetailSduiUiIntent.OnDisplayed -> onDisplayed()
             is StoreDetailSduiUiIntent.OnImpression -> onImpression(intent.key, intent.log)
             is StoreDetailSduiUiIntent.OnAdClick -> logger.click(intent.log)
+            is StoreDetailSduiUiIntent.OnPreviewSectionAction -> onPreviewSectionAction(intent.event)
             is StoreDetailSduiUiIntent.ScrollToFragment -> scrollToFragment(intent.fragment)
             is StoreDetailSduiUiIntent.OnReviewDeleteConfirmed -> deleteReview(intent.reviewId)
             is StoreDetailSduiUiIntent.OnCouponUseConfirmed -> useCoupon(intent.issuedKey)
             is StoreDetailSduiUiIntent.OnStoreReportSubmit -> reportStore(intent.deleteReasonType)
             is StoreDetailSduiUiIntent.OnReviewReportSubmit -> reportReview(intent)
             is StoreDetailSduiUiIntent.OnImagesSelected -> uploadImages(intent.images)
-            StoreDetailSduiUiIntent.OnStoreChanged -> fetch(keepContent = true)
+            StoreDetailSduiUiIntent.OnStoreChanged -> refreshStore()
             is StoreDetailSduiUiIntent.OnDisplayItemDisplayed -> displayItemController.onDisplayed(intent.item)
             is StoreDetailSduiUiIntent.OnVisitInducementClick -> displayItemController.onVisitClick(intent.isOpened)
             is StoreDetailSduiUiIntent.OnDisappearanceReasonClick -> displayItemController.onReasonClick(intent.reason)
@@ -150,7 +152,12 @@ class StoreDetailSduiViewModel @Inject constructor(
         if (intent.withPreview) fetchPreview(intent.storeId)
     }
 
-    private fun fetchPreview(storeId: String) {
+    private fun refreshStore() {
+        fetch(keepContent = true)
+        if (previewStore.value != null) fetchPreview(stateStore.value.storeId, logsPageView = false)
+    }
+
+    private fun fetchPreview(storeId: String, logsPageView: Boolean = true) {
         launch {
             val screen = storeRepository.getStorePreviewScreen(storeId = storeId, lat = latitude, lng = longitude)
                 .getOrNull()
@@ -158,9 +165,10 @@ class StoreDetailSduiViewModel @Inject constructor(
             val sections = StorePreviewSections.from(screen.sections)
             val preview = sections.filterIsInstance<SDStorePreviewSectionModel>().firstOrNull() ?: return@launch
             if (stateStore.value.storeId != storeId) return@launch
-            logger.pageView(screen.viewLog)
-            previewSectionsStore.value = sections
+            if (logsPageView) logger.pageView(screen.viewLog)
+            previewSectionsStore.value = threadPostEmbedLoader.applyEmbeds(sections)
             previewStore.value = preview
+            resolvePreviewThreadPostEmbeds()
             stateStore.update {
                 if (it.hasContent) {
                     it
@@ -217,6 +225,13 @@ class StoreDetailSduiViewModel @Inject constructor(
         }
     }
 
+    private fun resolvePreviewThreadPostEmbeds() {
+        viewModelScope.launch {
+            threadPostEmbedLoader.fetchPendingEmbeds(previewSectionsStore.value)
+            previewSectionsStore.update { threadPostEmbedLoader.applyEmbeds(it) }
+        }
+    }
+
     private fun resolveThreadPostEmbeds() {
         viewModelScope.launch {
             if (!threadPostEmbedLoader.fetchPendingEmbeds(stateStore.value.sections)) return@launch
@@ -270,29 +285,46 @@ class StoreDetailSduiViewModel @Inject constructor(
 
     private fun onAction(intent: StoreDetailSduiUiIntent.OnAction) {
         logger.click(intent.event.clickLog)
+        perform(StoreDetailActionResolver.resolve(intent.event, actionContext()), refreshesPreview = false)
+    }
+
+    private fun onPreviewSectionAction(event: SDActionEvent) {
+        logger.click(event.clickLog)
+        when (val action = StorePreviewSections.sectionAction(event, actionContext())) {
+            is StorePreviewSections.SectionAction.ExpandDetail ->
+                sendEffect(StoreDetailSduiUiEffect.ExpandDetail(scrollIndex = action.scrollIndex))
+            is StorePreviewSections.SectionAction.Run -> perform(action.resolution, refreshesPreview = true)
+        }
+    }
+
+    private fun actionContext(): StoreDetailActionResolver.Context {
         val current = stateStore.value
-        val context = StoreDetailActionResolver.Context(
+        return StoreDetailActionResolver.Context(
             storeId = current.storeId,
             isBossStore = current.storeType == BOSS_STORE,
             storeName = current.storeName,
             sections = current.sections,
         )
-        when (val resolution = StoreDetailActionResolver.resolve(intent.event, context)) {
+    }
+
+    private fun perform(resolution: Resolution, refreshesPreview: Boolean) {
+        when (resolution) {
             is Resolution.Navigate -> sendEffect(StoreDetailSduiUiEffect.Navigate(resolution.destination))
             is Resolution.ScrollTo -> sendEffect(StoreDetailSduiUiEffect.ScrollToSection(resolution.index))
             is Resolution.LikeReview -> launch {
                 storeRepository.putStoreReviewSticker(resolution.storeId, resolution.reviewId, resolution.stickerId)
-                    .refreshOrShowError()
+                    .refreshOrShowError(refreshesPreview = refreshesPreview)
             }
             is Resolution.LikePost -> launch {
                 storeRepository.putStorePostSticker(resolution.storeId, resolution.postId, resolution.stickerId)
-                    .refreshOrShowError()
+                    .refreshOrShowError(refreshesPreview = refreshesPreview)
             }
             is Resolution.IssueCoupon -> launch {
                 storeRepository.issueStoreCoupon(resolution.storeId, resolution.couponId)
-                    .refreshOrShowError(successMessage = CommonR.string.store_detail_coupon_issued)
+                    .refreshOrShowError(successMessage = CommonR.string.store_detail_coupon_issued, refreshesPreview = refreshesPreview)
             }
             is Resolution.ReportReview -> fetchReviewReportReasons(resolution)
+            is Resolution.ReportStore -> fetchStoreReportReasons(resolution)
             Resolution.Ignore -> Unit
         }
     }
@@ -327,10 +359,11 @@ class StoreDetailSduiViewModel @Inject constructor(
 
     private fun reportStore(deleteReasonType: String) {
         val storeId = stateStore.value.storeId.toIntOrNull() ?: return
+        logger.reportStoreClick(deleteReasonType)
         launch {
             val response = homeRepository.deleteStore(storeId, deleteReasonType).first()
             if (response.ok) {
-                sendEffect(StoreDetailSduiUiEffect.Close(messageRes = CommonR.string.report_completed))
+                sendEffect(StoreDetailSduiUiEffect.Close(messageRes = CommonR.string.store_report_completed))
             } else {
                 sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(response.message))
             }
@@ -365,6 +398,16 @@ class StoreDetailSduiViewModel @Inject constructor(
         }
     }
 
+    private fun fetchStoreReportReasons(resolution: Resolution.ReportStore) = launch {
+        val response = homeRepository.getReportReasons(ReportReasonsGroupType.STORE).first()
+        val reasons = response.data?.reasonModels.orEmpty()
+        if (response.ok && reasons.isNotEmpty()) {
+            sendEffect(StoreDetailSduiUiEffect.Navigate(StoreDetailDestination.ReportStore(resolution.storeId, reasons)))
+        } else {
+            sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(response.message))
+        }
+    }
+
     private fun fetchReviewReportReasons(resolution: Resolution.ReportReview) = launch {
         val response = homeRepository.getReportReasons(ReportReasonsGroupType.REVIEW).first()
         if (response.ok) {
@@ -379,10 +422,11 @@ class StoreDetailSduiViewModel @Inject constructor(
         }
     }
 
-    private fun Result<Unit>.refreshOrShowError(successMessage: Int? = null) {
+    private fun Result<Unit>.refreshOrShowError(successMessage: Int? = null, refreshesPreview: Boolean = false) {
         onSuccess {
             successMessage?.let { sendEffect(StoreDetailSduiUiEffect.ShowToast(messageRes = it)) }
             fetch(keepContent = true)
+            if (refreshesPreview) fetchPreview(stateStore.value.storeId, logsPageView = false)
         }
         onFailure { sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(StoreDetailErrorMessage.from(it))) }
     }

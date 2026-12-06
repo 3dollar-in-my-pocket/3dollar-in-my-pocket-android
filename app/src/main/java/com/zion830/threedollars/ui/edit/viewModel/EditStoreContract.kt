@@ -7,6 +7,7 @@ import com.threedollar.domain.home.data.store.PaymentType
 import com.threedollar.domain.home.data.store.SelectCategoryModel
 import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
+import com.zion830.threedollars.ui.address.AddressLabel
 import com.zion830.threedollars.ui.dialog.category.StoreCategory
 import java.io.File
 
@@ -20,6 +21,7 @@ object EditStoreContract {
         val address: String = "",
         val selectedLocation: LatLng? = null,
         val tempLocation: LatLng? = null,
+        val tempLocationAddress: AddressLabel = AddressLabel.Loading,
         val selectCategoryList: List<SelectCategoryModel> = emptyList(),
         val storeCategories: List<StoreCategory> = emptyList(),
         val selectedPaymentMethods: Set<PaymentType> = emptySet(),
@@ -143,6 +145,7 @@ object EditStoreContract {
         data class SetSelectedCategoryId(val categoryId: String?) : Intent
         data class AddMenuToCategory(val categoryId: String) : Intent
         data class RemoveMenuFromCategory(val categoryId: String, val menuIndex: Int) : Intent
+        data class MoveMenuInCategory(val categoryId: String, val fromIndex: Int, val toIndex: Int) : Intent
         data class UpdateMenuInCategory(
             val categoryId: String,
             val menuIndex: Int,

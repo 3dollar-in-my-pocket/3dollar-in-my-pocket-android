@@ -14,7 +14,6 @@ import com.threedollar.network.data.store.StoreReviewDetailResponse
 import com.threedollar.network.data.store.SaveImagesResponse
 import com.threedollar.network.data.store.UploadFileResponse
 import com.threedollar.network.data.store.UserStoreResponse
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.request.MarketingConsentRequest
 import com.threedollar.network.request.PlaceRequest
 import com.threedollar.network.request.PlaceType
@@ -44,8 +43,6 @@ interface HomeRemoteDataSource {
         deviceLatitude: Double,
         deviceLongitude: Double,
     ): Flow<BaseResponse<BossStoreResponse>>
-
-    fun getMyInfo(): Flow<BaseResponse<UserResponse>>
 
     fun putMarketingConsent(marketingConsentRequest: MarketingConsentRequest): Flow<BaseResponse<String>>
 
@@ -106,5 +103,5 @@ interface HomeRemoteDataSource {
 
     fun deletePlace(placeType: PlaceType, placeId: String): Flow<BaseResponse<String>>
 
-    fun putStickers(storeId: String, reviewId: String, stickers:List<String>): Flow<BaseResponse<String>>
+    fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
 }

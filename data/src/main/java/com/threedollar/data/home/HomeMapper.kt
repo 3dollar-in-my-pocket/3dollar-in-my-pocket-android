@@ -68,9 +68,7 @@ import com.threedollar.domain.home.data.store.VisitorModel
 import com.threedollar.domain.home.data.store.VisitsModel
 import com.threedollar.domain.home.data.store.WriterType
 import com.threedollar.domain.home.data.user.AcquisitionModel
-import com.threedollar.domain.home.data.user.DeviceModel
 import com.threedollar.domain.home.data.user.MedalModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.request.FilterConditionsTypeModel
 import com.threedollar.domain.home.request.MenuModelRequest
 import com.threedollar.domain.home.request.OpeningHourRequest
@@ -140,9 +138,7 @@ import com.threedollar.network.data.store.Visitor
 import com.threedollar.network.data.store.Visits
 import com.threedollar.network.data.store.WriterResponse
 import com.threedollar.network.data.user.Acquisition
-import com.threedollar.network.data.user.Device
 import com.threedollar.network.data.user.Medal
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.request.FilterConditionsType
 import com.threedollar.network.request.MenuRequest
 import com.threedollar.network.request.ReportReviewRequest
@@ -180,21 +176,6 @@ fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2 {
         ),
     )
 }
-
-fun UserResponse.asModel() = UserModel(
-    createdAt = createdAt,
-    deviceModel = device.asModel(),
-    marketingConsent = marketingConsent,
-    medalModel = medal.asModel(),
-    name = name,
-    socialType = socialType,
-    updatedAt = updatedAt,
-    userId = userId,
-)
-
-fun Device.asModel() = DeviceModel(
-    isSetupNotification = isSetupNotification,
-)
 
 fun Medal.asModel() = MedalModel(
     acquisitionModel = acquisition?.asModel(),
@@ -479,8 +460,7 @@ fun UserStoreResponse.asModel(): UserStoreDetailModel = UserStoreDetailModel(
     tags = tags?.asModel() ?: TagsModel(),
     uniqueContributorCount = uniqueContributorCount ?: 0,
     visits = visits?.asModel() ?: VisitsModel(),
-
-    )
+)
 
 fun Creator.asModel(): CreatorModel = CreatorModel(
     medal = medal?.asModel() ?: MedalModel(),
@@ -513,7 +493,6 @@ fun StoreReviewDetailResponse.asModel() = ReviewContentModel(
     stickers = stickers?.map { it.asModel() } ?: listOf(),
     comments = comments.asModel()
 )
-
 
 fun ContentListCommentResponse.asModel(): List<CommentModel> =
     contents.map { it.asModel() }
@@ -611,8 +590,7 @@ fun UserStoreMenu.asModel() = UserStoreMenuModel(
     menuId = menuId ?: 0,
     name = name,
     price = price,
-
-    )
+)
 
 fun MenuV3.asModel() = UserStoreMenuModel(
     category = category.asModel(),
@@ -783,4 +761,3 @@ fun FilterConditionsTypeModel.asType() = when (this) {
     FilterConditionsTypeModel.RECENT_ACTIVITY -> FilterConditionsType.RECENT_ACTIVITY
     FilterConditionsTypeModel.NO_RECENT_ACTIVITY -> FilterConditionsType.NO_RECENT_ACTIVITY
 }
-

@@ -17,7 +17,6 @@ import com.threedollar.domain.home.data.store.ReviewSortType
 import com.threedollar.domain.home.data.store.SaveImagesModel
 import com.threedollar.domain.home.data.store.UploadFileModel
 import com.threedollar.domain.home.data.store.UserStoreDetailModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.request.PlaceRequest
 import com.threedollar.domain.home.request.PlaceType
 import com.threedollar.domain.home.request.ReportReasonsGroupType
@@ -29,7 +28,7 @@ import okhttp3.MultipartBody
 interface HomeRepository {
 
     fun getAroundStores(
-        distanceM:Double,
+        distanceM: Double,
         categoryIds: Array<String>?,
         targetStores: Array<String>?,
         mapLatitude: Double,
@@ -49,8 +48,6 @@ interface HomeRepository {
         visitHistoriesCount: Int?,
         filterVisitStartDate: String,
     ): Flow<BaseResponse<UserStoreDetailModel>>
-
-    fun getMyInfo(): Flow<BaseResponse<UserModel>>
 
     fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>>
 
@@ -94,7 +91,6 @@ interface HomeRepository {
 
     fun putUserStore(userStoreModelRequest: UserStoreModelRequest, storeId: Int): Flow<BaseResponse<PostUserStoreModel>>
 
-
     fun reportStoreReview(storeId: Int, reviewId: Long, reportReviewModelRequest: ReportReviewModelRequest): Flow<BaseResponse<String>>
 
     fun getReportReasons(reportReasonsGroupType: ReportReasonsGroupType): Flow<BaseResponse<ReportReasonsModel>>
@@ -105,5 +101,5 @@ interface HomeRepository {
 
     fun getPlace(placeType: PlaceType): Flow<PagingData<PlaceModel>>
 
-    fun putStickers(storeId: String, reviewId: String, stickers:List<String>): Flow<BaseResponse<String>>
+    fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
 }
