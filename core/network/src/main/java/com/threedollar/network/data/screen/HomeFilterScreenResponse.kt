@@ -138,6 +138,10 @@ data class HomeFilterButtonStyleResponse(
 data class HomeFilterCurrentCategoryResponse(
     @SerializedName("fontColor")
     val fontColor: String? = null,
+    @SerializedName("fontSize")
+    val fontSize: Double? = null,
+    @SerializedName("fontWeight")
+    val fontWeight: Int? = null,
     @SerializedName("style")
     val style: HomeFilterSurfaceStyleResponse? = null,
     @SerializedName("clickLog")

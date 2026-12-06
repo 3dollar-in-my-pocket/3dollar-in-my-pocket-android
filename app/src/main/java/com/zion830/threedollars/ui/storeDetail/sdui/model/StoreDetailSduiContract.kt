@@ -92,6 +92,7 @@ sealed interface StoreDetailSduiUiEffect {
 @Immutable
 sealed interface StoreDetailDestination {
     data class OpenLink(val link: SDLink) : StoreDetailDestination
+    data class OpenExternal(val url: String) : StoreDetailDestination
     data class Share(val url: String) : StoreDetailDestination
     data class Directions(val latitude: Double, val longitude: Double, val storeName: String) : StoreDetailDestination
     data class CopyAddress(val address: String) : StoreDetailDestination
