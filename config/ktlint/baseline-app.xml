@@ -42,9 +42,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="66" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="81" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="468" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/MyFragmentsStarterImpl.kt">
         <error line="17" column="13" source="standard:keyword-spacing" />

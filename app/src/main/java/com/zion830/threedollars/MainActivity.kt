@@ -53,6 +53,7 @@ import com.zion830.threedollars.ui.main.MainTabDestination
 import com.zion830.threedollars.ui.main.MainTabResolver
 import com.zion830.threedollars.ui.main.MainTabStore
 import com.zion830.threedollars.ui.main.WebTabFragment
+import com.zion830.threedollars.ui.main.WebTabSessionStore
 import com.zion830.threedollars.ui.main.WebTabUrl
 import com.zion830.threedollars.ui.popup.PopupViewModel
 import com.zion830.threedollars.ui.webview.WebActivity
@@ -60,9 +61,10 @@ import com.zion830.threedollars.utils.isLocationServiceEnabled
 import com.zion830.threedollars.utils.isLocationAvailable
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ ActivityHomeBinding.inflate(it) }) {
@@ -73,11 +75,13 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     @Inject
     lateinit var mainTabStore: MainTabStore
 
+    @Inject
+    lateinit var webTabSessionStore: WebTabSessionStore
+
     override val viewModel: UserInfoViewModel by viewModels()
     private val myPageViewModel: MyPageViewModel by viewModels()
     private val popupViewModel: PopupViewModel by viewModels()
     private val homeViewModel: HomeViewModel by viewModels()
-
 
     private lateinit var navHostFragment: NavHostFragment
     private lateinit var fusedLocationProviderClient: FusedLocationProviderClient
@@ -89,6 +93,8 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     private var isFirstCreate = false
 
     private var pendingTabId: String? = null
+
+    private var webTabPreloadJob: Job? = null
 
     override fun initView() {
         setDarkSystemBars()
@@ -113,7 +119,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         binding.navView.itemIconTintList = null
         mainTabs = MainTabResolver.resolve(mainTabStore.tabs, WebTabUrl.baseUrl(BuildConfig.DEBUG))
         buildTabMenu()
-        if (mainTabStore.tabs == null) loadTabsWithoutSplash(navController)
+        if (mainTabStore.tabs == null) loadTabsWithoutSplash(navController) else scheduleWebTabPreload()
 
         viewModel.msgTextId.observe(this) {
             binding.container.showSnack(it, color = DesignSystemR.color.color_main_red)
@@ -159,7 +165,32 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
                 pendingTabId = null
                 selectTabById(tabId)
             }
+            scheduleWebTabPreload()
         }
+    }
+
+    private fun scheduleWebTabPreload() {
+        webTabPreloadJob?.cancel()
+        webTabPreloadJob = lifecycleScope.launch {
+            delay(WEB_TAB_PRELOAD_DELAY_MILLIS)
+            preloadWebTabs()
+        }
+    }
+
+    private fun preloadWebTabs() {
+        val shownTabId = currentTab()?.id
+        val width = binding.navHostFragment.width
+        val height = binding.navHostFragment.height
+        mainTabs.forEach { tab ->
+            val destination = tab.destination as? MainTabDestination.Web ?: return@forEach
+            if (tab.id == shownTabId) return@forEach
+            webTabSessionStore.session(tab.id, destination.url).preload(width, height)
+        }
+    }
+
+    private fun currentTab(): MainTab? {
+        val entry = binding.navHostFragment.findNavController().currentBackStackEntry ?: return null
+        return tabShownAt(entry.destination.id, entry.arguments)
     }
 
     private fun checkTab(tab: MainTab) {
@@ -231,7 +262,11 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         binding.navView.setOnItemReselectedListener { item ->
             val tab = tabOf(item.itemId) ?: return@setOnItemReselectedListener
             sendTabClickLog(tab)
-            if (isShowingOtherTabScreen(tab)) openTab(tab)
+            when {
+                isShowingOtherTabScreen(tab) -> openTab(tab)
+                tab.destination is MainTabDestination.Web && currentTab()?.id == tab.id ->
+                    webTabSessionStore.existingSession(tab.id)?.scrollToTopAndRefresh()
+            }
         }
         if (isFirstCreate) binding.navView.post { selectInitialTab() }
         navigateToMedalPageWithDeepLink(intent)
@@ -361,6 +396,11 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         else -> null
     }
 
+    override fun onDestroy() {
+        webTabSessionStore.destroyAll()
+        super.onDestroy()
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == 5000) {
@@ -465,11 +505,11 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         }
     }
 
-
     companion object {
 
         private const val EXTRA_RESUME_LINK = "extra_resume_link"
         private const val TAB_ICON_SIZE_DP = 24
+        private const val WEB_TAB_PRELOAD_DELAY_MILLIS = 1500L
         private val TAB_DESTINATION_IDS = setOf(
             R.id.navigation_home,
             R.id.navigation_write,
