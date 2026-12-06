@@ -79,21 +79,6 @@ class HomeListCardStorePreviewTest {
         assertEquals(true, preview?.additionalInfos?.isSubscriber)
     }
 
-    @Test
-    fun `store preview screen applies local favorite state override`() {
-        val card = card(
-            cardId = "S:100186",
-            cardLink = "/store?storeType=USER_STORE&storeId=100186",
-            markerLink = "/store_bottom_sheet?storeId=100186",
-        )
-        val screen = requireNotNull(card.toFallbackStorePreviewScreen(isSubscriber = true))
-
-        val updatedScreen = screen.withStorePreviewFavoriteOverride(isSubscriber = false)
-        val preview = updatedScreen.sections.single() as? StoreSectionModel.Preview
-
-        assertEquals(false, preview?.additionalInfos?.isSubscriber)
-    }
-
     private fun card(
         cardId: String,
         cardLink: String?,

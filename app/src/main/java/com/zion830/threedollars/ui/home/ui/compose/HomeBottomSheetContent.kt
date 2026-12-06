@@ -4,9 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +83,6 @@ import base.compose.ColorWhite
 import base.compose.Gray0
 import base.compose.Gray10
 import base.compose.Gray100
-import base.compose.Gray20
 import base.compose.Gray30
 import base.compose.Gray40
 import base.compose.Gray50
@@ -95,7 +92,6 @@ import base.compose.Gray80
 import base.compose.Gray90
 import base.compose.AppTheme
 import base.compose.Pink
-import base.compose.Pink400
 import base.compose.PretendardFontFamily
 import base.compose.dpToSp
 import coil3.compose.AsyncImage
@@ -112,7 +108,6 @@ import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
 import com.threedollar.common.serverdriven.model.SDLocationModel
 import com.threedollar.common.serverdriven.model.SDTextModel
-import com.threedollar.common.serverdriven.model.StoreActionBarModel
 import com.threedollar.common.serverdriven.model.StoreScreenModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
@@ -1279,85 +1274,6 @@ private fun BodiesRow(bodies: List<SDTextModel>, horizontalPadding: Dp = 0.dp) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun StoreActionButton(
-    actionBar: StoreActionBarModel,
-    onClick: () -> Unit,
-) {
-    val button = actionBar.button
-    val isPrimary = button.link?.link?.contains("/visit") == true
-    val background = button.style?.backgroundColor.toColor(fallback = if (isPrimary) Pink else ColorWhite)
-    val border = button.style?.border
-    val borderModifier = if (border != null) {
-        Modifier.border(
-            BorderStroke((border.width ?: 1.0).dp, border.color.toColor(fallback = Gray20)),
-            RoundedCornerShape(12.dp),
-        )
-    } else if (!isPrimary) {
-        Modifier.border(BorderStroke(1.dp, Gray20), RoundedCornerShape(12.dp))
-    } else {
-        Modifier
-    }
-    Row(
-        modifier = Modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(background)
-            .then(borderModifier)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        val content: @Composable () -> Unit = {
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (button.imageAlignment == "END") {
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-        } else {
-            content()
         }
     }
 }
