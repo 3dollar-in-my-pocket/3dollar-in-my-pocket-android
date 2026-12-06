@@ -30,6 +30,7 @@ class WebTabSession(
     private val scrollTopTracker = WebTabScrollTopTracker()
     private var lastLoad: WebTabLoadPolicy.LoadRecord? = null
     private var onCanGoBackChanged: ((Boolean) -> Unit)? = null
+    private var parking: ViewGroup? = null
 
     private val refreshLayout = SwipeRefreshLayout(context).apply {
         setBackgroundColor(Color.WHITE)
@@ -50,7 +51,10 @@ class WebTabSession(
 
     fun preload(parking: ViewGroup) {
         if (lastLoad != null) return
-        if (view.parent == null) parking.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        if (view.parent == null) {
+            parking.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            this.parking = parking
+        }
         analyticsGate.hold()
         loadInitialPage()
     }
@@ -94,7 +98,24 @@ class WebTabSession(
 
     fun detach() {
         onCanGoBackChanged = null
+        parking = null
         (view.parent as? ViewGroup)?.removeView(view)
+    }
+
+    private fun leaveParkingAfterFirstDraw(target: WebView) {
+        if (parking == null || view.parent !== parking) return
+        target.postVisualStateCallback(
+            0L,
+            object : WebView.VisualStateCallback() {
+                override fun onComplete(requestId: Long) {
+                    val parked = parking ?: return
+                    if (target !== webView || view.parent !== parked) return
+                    parked.removeView(view)
+                    parking = null
+                    target.onPause()
+                }
+            },
+        )
     }
 
     fun destroy() {
@@ -185,11 +206,14 @@ class WebTabSession(
             if (view !== webView) return
             refreshLayout.isRefreshing = false
             scrollTopTracker.onPageFinished(view)
+            leaveParkingAfterFirstDraw(view)
         }
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
             super.onReceivedError(view, request, error)
-            if (view === webView && request.isForMainFrame) refreshLayout.isRefreshing = false
+            if (view !== webView || !request.isForMainFrame) return
+            refreshLayout.isRefreshing = false
+            scrollTopTracker.onMainFrameFailed()
         }
     }
 
