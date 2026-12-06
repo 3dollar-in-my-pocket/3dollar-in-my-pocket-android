@@ -659,6 +659,7 @@
     <string name="store_detail_coupon_used">쿠폰을 사용했어요!</string>
     <string name="store_detail_coupon_use_confirm">쿠폰을 사용할까요?\n사용한 쿠폰은 되돌릴 수 없어요.</string>
     <string name="store_detail_coupon_use">사용하기</string>
+    <string name="review_list_delete_confirm">리뷰를 삭제하시겠습니까?</string>
     <string name="store_detail_review_delete_confirm">리뷰를 삭제할까요?</string>
     <string name="store_detail_text_copied">복사했어요</string>
     <string name="feed_list_empty_title">아직 동네 가게 소식이 없어요.</string>

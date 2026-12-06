@@ -19,6 +19,8 @@ import zion830.com.common.base.BaseDiffUtilCallback
 import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
 
+const val REVIEW_LIST_DATE_FORMAT = "yyyy.MM.dd"
+
 class MoreReviewAdapter(
     private val reviewEditOrDeleteClickEvent: OnItemClickListener<ReviewContentModel>,
     private val likeClick: (ReviewContentModel) -> Unit,
@@ -33,7 +35,7 @@ class MoreReviewAdapter(
     override fun onBindViewHolder(holder: MoreReviewViewHolder, position: Int) {
         val item = getItem(position) ?: return
         val stickers = likeOverrides[item.review.reviewId] ?: item.stickers
-        holder.bind(item.copy(stickers = stickers), reviewEditOrDeleteClickEvent, likeClick, position)
+        holder.bind(item.copy(stickers = stickers), reviewEditOrDeleteClickEvent, likeClick)
     }
 
     fun updateLikeOverrides(overrides: Map<Long, List<StickerModel>>) {
@@ -52,7 +54,6 @@ class MoreReviewViewHolder(private val binding: ItemMoreReviewBinding) : Recycle
         item: ReviewContentModel,
         reviewEditOrDeleteClickEvent: OnItemClickListener<ReviewContentModel>,
         likeClick: (ReviewContentModel) -> Unit,
-        position: Int,
     ) {
         binding.blindTextView.isVisible = item.review.status != ReviewStatusType.POSTED
         binding.reviewConstraintLayout.isVisible = item.review.status == ReviewStatusType.POSTED
@@ -62,23 +63,23 @@ class MoreReviewViewHolder(private val binding: ItemMoreReviewBinding) : Recycle
             binding.nameTextView.text = item.reviewWriter.name
             binding.medalTextView.text = item.reviewWriter.medal.name
             binding.medalImageView.loadImage(item.reviewWriter.medal.iconUrl)
-            binding.createdAtTextView.text = StringUtils.getTimeString(item.review.createdAt, "yy.MM.dd E")
+            binding.createdAtTextView.text = StringUtils.getTimeString(item.review.createdAt, REVIEW_LIST_DATE_FORMAT)
             binding.reviewRatingBar.rating = item.review.rating.toFloat()
             binding.likeButton.bind(item.stickers) { likeClick(item) }
 
-            if (position % 2 == 0) {
-                binding.reviewConstraintLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_12_gray_0)
-                binding.medalLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_pink_100)
-                binding.reviewRatingBar.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_pink_100)
-            } else {
+            if (item.review.isOwner) {
                 binding.reviewConstraintLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_12_pink_100)
                 binding.medalLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_white)
                 binding.reviewRatingBar.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_white)
+            } else {
+                binding.reviewConstraintLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_12_gray_0)
+                binding.medalLayout.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_pink_100)
+                binding.reviewRatingBar.setBackgroundResource(DesignSystemR.drawable.rect_radius_4_pink_100)
             }
 
             binding.reportAndEditTextView.onSingleClick { reviewEditOrDeleteClickEvent.onClick(item) }
             binding.reportAndEditTextView.text =
-                if (item.review.isOwner) GlobalApplication.getContext().getString(CommonR.string.review_edit) else GlobalApplication.getContext()
+                if (item.review.isOwner) GlobalApplication.getContext().getString(CommonR.string.delete) else GlobalApplication.getContext()
                     .getString(CommonR.string.review_report)
         }
     }
