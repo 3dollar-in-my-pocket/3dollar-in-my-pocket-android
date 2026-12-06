@@ -1,0 +1,32 @@
+{
+  "userId": 12504955,
+  "name": "익명의 제보자",
+  "representativeMedal": {
+    "medalId": 1,
+    "name": "따끈따끈한 뉴비",
+    "iconUrl": "https://storage.threedollars.co.kr/medal/v1-newbie-default.png?version=1",
+    "disableIconUrl": "https://storage.threedollars.co.kr/medal/v2-newbie-disabled.png?version=1",
+    "introduction": "우리 동네 붕어빵과 알아가는 사이",
+    "acquisition": {},
+    "createdAt": "2026-12-06T08:28:27",
+    "updatedAt": "2026-12-06T08:28:27"
+  },
+  "ownedMedals": [
+    {
+      "medalId": 1,
+      "name": "따끈따끈한 뉴비",
+      "iconUrl": "https://storage.threedollars.co.kr/medal/v1-newbie-default.png?version=1",
+      "disableIconUrl": "https://storage.threedollars.co.kr/medal/v2-newbie-disabled.png?version=1",
+      "introduction": "우리 동네 붕어빵과 알아가는 사이",
+      "acquisition": {},
+      "createdAt": "2026-12-06T08:28:27",
+      "updatedAt": "2026-12-06T08:28:27"
+    }
+  ],
+  "settings": {
+    "enableActivitiesPush": true,
+    "marketingConsent": "UNVERIFIED"
+  },
+  "createdAt": "2026-12-06T08:28:27",
+  "updatedAt": "2026-12-06T08:28:27"
+}

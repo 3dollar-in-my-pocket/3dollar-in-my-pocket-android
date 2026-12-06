@@ -16,7 +16,7 @@ data class UserWithDetailApiResponse(
     @SerializedName("settings")
     val settings: Settings = Settings(),
     @SerializedName("activities")
-    val activities: Activities = Activities(),
+    val activities: Activities? = Activities(),
     @SerializedName("updatedAt")
     val updatedAt: String = "",
     @SerializedName("createdAt")

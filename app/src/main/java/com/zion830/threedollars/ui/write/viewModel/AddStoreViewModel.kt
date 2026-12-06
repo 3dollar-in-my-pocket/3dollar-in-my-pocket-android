@@ -8,6 +8,7 @@ import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.common.ext.isRunning
+import com.threedollar.domain.address.repository.AddressRepository
 import com.threedollar.domain.home.data.store.CategoryModel
 import com.threedollar.domain.home.data.store.DayOfTheWeekType
 import com.threedollar.domain.home.data.store.PaymentType
@@ -19,7 +20,9 @@ import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
+import com.zion830.threedollars.ui.address.AddressLookup
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import kotlinx.coroutines.flow.collect
 import com.zion830.threedollars.utils.isPreciseLocationAvailable
@@ -31,6 +34,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
@@ -48,6 +53,7 @@ class AddStoreViewModel @Inject constructor(
     private val fusedLocationProviderClient: FusedLocationProviderClient,
     private val storeDataSource: StoreDataSource,
     private val menuBoardImageUploader: MenuBoardImageUploader,
+    addressRepository: AddressRepository,
 ) : BaseViewModel() {
 
     private val _state = MutableStateFlow(AddStoreContract.State())
@@ -63,7 +69,10 @@ class AddStoreViewModel @Inject constructor(
 
     private val menuBoardImage = MenuBoardImage()
 
+    private val addressLookup = AddressLookup(addressRepository, viewModelScope, ADDRESS_LOOKUP_SETTLE_MILLIS)
+
     init {
+        addressLookup.label.onEach { label -> _state.update { it.copy(locationAddress = label) } }.launchIn(viewModelScope)
         loadAvailableCategories()
         loadCurrentLocation()
     }
@@ -72,10 +81,7 @@ class AddStoreViewModel @Inject constructor(
     private fun loadCurrentLocation() {
         if (isPreciseLocationAvailable()) {
             fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-                location?.let {
-                    val latLng = LatLng(it.latitude, it.longitude)
-                    _state.update { state -> state.copy(selectedLocation = latLng) }
-                }
+                location?.let { updateLocation(LatLng(it.latitude, it.longitude)) }
             }
         }
     }
@@ -93,6 +99,7 @@ class AddStoreViewModel @Inject constructor(
             is AddStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is AddStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is AddStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is AddStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is AddStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is AddStoreContract.Intent.TogglePaymentMethod -> togglePaymentMethod(intent.paymentType)
             is AddStoreContract.Intent.ToggleDay -> toggleDay(intent.day)
@@ -136,6 +143,7 @@ class AddStoreViewModel @Inject constructor(
 
     private fun updateLocation(location: LatLng?) {
         _state.update { it.copy(selectedLocation = location) }
+        if (location != null) addressLookup.lookup(location) else addressLookup.clear()
     }
 
     private fun setSelectedCategoryId(categoryId: String?) {
@@ -191,7 +199,6 @@ class AddStoreViewModel @Inject constructor(
             )
         }
     }
-
 
     private fun updateSelectedCategories(categoryIds: List<String>) {
         _state.update { currentState ->
@@ -301,6 +308,10 @@ class AddStoreViewModel @Inject constructor(
             }
             currentState.copy(selectCategoryList = updatedList)
         }
+    }
+
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(selectCategoryList = it.selectCategoryList.moveMenu(categoryId, fromIndex, toIndex)) }
     }
 
     private fun updateMenuInCategory(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
@@ -590,6 +601,7 @@ class AddStoreViewModel @Inject constructor(
 
     private fun resetState() {
         menuBoardImage.consume()?.delete()
+        addressLookup.clear()
         _state.update { AddStoreContract.State() }
         _removedCategoriesData.clear()
         loadAvailableCategories()
@@ -598,3 +610,4 @@ class AddStoreViewModel @Inject constructor(
 }
 
 private const val DEFAULT_MENU_COUNT = 1
+private const val ADDRESS_LOOKUP_SETTLE_MILLIS = 500L

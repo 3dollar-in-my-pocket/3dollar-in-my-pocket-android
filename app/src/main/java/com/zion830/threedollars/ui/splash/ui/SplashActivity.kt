@@ -22,6 +22,7 @@ import com.naver.maps.geometry.LatLng
 import com.threedollar.common.base.BaseActivity
 import com.threedollar.common.ext.loadImage
 import com.threedollar.common.utils.SharedPrefUtils
+import com.zion830.threedollars.AppSchemeLink
 import com.zion830.threedollars.BuildConfig
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.MainActivity
@@ -190,7 +191,7 @@ class SplashActivity :
     }
 
     private fun tryLogin() {
-        val deepLink = intent.getStringExtra(PUSH_LINK).orEmpty()
+        val deepLink = AppSchemeLink.toAbsolute(intent.getStringExtra(PUSH_LINK).orEmpty())
         when {
             intent.hasExtra(STORE_ID) -> {
                 val storeId = intent.getStringExtra(STORE_ID)

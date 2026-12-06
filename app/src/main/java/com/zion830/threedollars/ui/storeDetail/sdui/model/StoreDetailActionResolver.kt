@@ -38,6 +38,7 @@ object StoreDetailActionResolver {
         data class LikePost(val storeId: String, val postId: String, val stickerId: String?) : Resolution
         data class IssueCoupon(val storeId: String, val couponId: String) : Resolution
         data class ReportReview(val storeId: String, val reviewId: Long) : Resolution
+        data class ReportStore(val storeId: String) : Resolution
         data object Ignore : Resolution
     }
 
@@ -48,6 +49,12 @@ object StoreDetailActionResolver {
     private const val STORE_ID_QUERY = "storeId"
 
     fun resolve(event: SDActionEvent, context: Context): Resolution {
+        val externalUrl = event.externalUrl?.takeIf { it.isNotBlank() }
+        if (externalUrl != null) return navigate(StoreDetailDestination.OpenExternal(externalUrl))
+        return resolveAction(event, context)
+    }
+
+    private fun resolveAction(event: SDActionEvent, context: Context): Resolution {
         event.customAction?.let { action ->
             val resolution = resolveCustomAction(action, context)
             if (resolution != Resolution.Ignore) return resolution
@@ -76,7 +83,7 @@ object StoreDetailActionResolver {
                 navigate(StoreDetailDestination.WriteReview(storeId, action.param(STORE_NAME).orEmpty()))
 
             SDCustomActionType.STORE_EDIT_SECTION_UPDATE -> navigate(StoreDetailDestination.EditStore(storeId))
-            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> navigate(StoreDetailDestination.ReportStore(storeId))
+            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> Resolution.ReportStore(storeId)
             SDCustomActionType.STORE_EDIT_SECTION_COPY_ADDRESS ->
                 action.param(ADDRESS)?.let { navigate(StoreDetailDestination.CopyAddress(it)) }
 

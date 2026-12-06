@@ -1,6 +1,7 @@
 package com.zion830.threedollars.ui.home.ui.compose
 
 import androidx.compose.ui.text.font.FontWeight
+import com.threedollar.common.serverdriven.model.HomeFilterCurrentCategory
 
 internal fun String?.toServerDrivenFontWeight(fallback: FontWeight): FontWeight {
     return when (this?.trim()?.uppercase()?.replace("-", "_")?.replace(" ", "_")) {
@@ -13,4 +14,22 @@ internal fun String?.toServerDrivenFontWeight(fallback: FontWeight): FontWeight 
         "LIGHT", "300" -> FontWeight.Light
         else -> fallback
     }
+}
+
+internal data class HomeFilterTextAppearance(
+    val fontSizeDp: Float,
+    val fontWeight: FontWeight,
+)
+
+internal val DefaultHomeFilterTextAppearance = HomeFilterTextAppearance(
+    fontSizeDp = 14f,
+    fontWeight = FontWeight.SemiBold,
+)
+
+internal fun HomeFilterCurrentCategory?.selectedCategoryTextAppearance(): HomeFilterTextAppearance {
+    val serverFontSize = this?.fontSize?.toFloat()?.takeIf { it > 0f }
+    return HomeFilterTextAppearance(
+        fontSizeDp = serverFontSize ?: DefaultHomeFilterTextAppearance.fontSizeDp,
+        fontWeight = this?.fontWeight?.toString().toServerDrivenFontWeight(DefaultHomeFilterTextAppearance.fontWeight),
+    )
 }

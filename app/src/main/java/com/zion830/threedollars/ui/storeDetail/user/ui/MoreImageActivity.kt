@@ -9,6 +9,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -22,6 +25,7 @@ import com.threedollar.common.utils.Constants
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.ActivityMoreImageBinding
 import com.zion830.threedollars.ui.dialog.StorePhotoDialog
+import com.zion830.threedollars.ui.storeDetail.StorePhotoUploadLimit
 import com.zion830.threedollars.ui.storeDetail.user.adapter.MoreImageAdapter
 import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
 import com.zion830.threedollars.utils.FileUtils
@@ -47,28 +51,40 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
     private val adapter: MoreImageAdapter by lazy {
         MoreImageAdapter(object : OnItemClickListener<Int> {
             override fun onClick(item: Int) {
-                StorePhotoDialog.getInstance(item, storeId).show(supportFragmentManager, StorePhotoDialog::class.java.name)
+                StorePhotoDialog.getInstance(item, storeId, reusesLoadedImages = true).show(supportFragmentManager, StorePhotoDialog::class.java.name)
             }
         })
     }
+    private var isStoreImageChanged = false
     private val backPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            setResult(RESULT_OK)
-            finish()
+            finishWithImageChangeResult()
         }
     }
 
-    private val photoPickerLauncher = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+    private val photoPickerLauncher = registerForActivityResult(StorePhotoUploadLimit.pickerContract()) { uris ->
         uploadPickedImages(uris)
     }
 
     override fun initView() {
         setLightSystemBars()
+        applySystemBarInsets()
         this.onBackPressedDispatcher.addCallback(this, backPressedCallback)
         initViewModel()
         initAdapter()
         initButton()
         initFlow()
+    }
+
+    private fun applySystemBarInsets() {
+        val buttonHeight = binding.submitPhotoTextView.minHeight
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+            val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+            binding.topBar.updatePadding(top = systemBars.top)
+            binding.submitPhotoTextView.minHeight = buttonHeight + systemBars.bottom
+            binding.submitPhotoTextView.updatePadding(bottom = systemBars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
     }
 
     private fun initViewModel() {
@@ -81,18 +97,22 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
 
     private fun initButton() {
         binding.backButton.onSingleClick {
-            setResult(RESULT_OK)
-            finish()
+            finishWithImageChangeResult()
         }
         binding.submitPhotoTextView.onSingleClick {
             photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
 
+    private fun finishWithImageChangeResult() {
+        setResult(if (isStoreImageChanged) RESULT_OK else RESULT_CANCELED)
+        finish()
+    }
+
     private fun uploadPickedImages(uris: List<Uri>) {
         if (uris.isEmpty()) return
         lifecycleScope.launch {
-            val images = getImageFiles(uris)
+            val images = getImageFiles(StorePhotoUploadLimit.limit(uris))
             if (images != null) {
                 viewModel.saveImages(images, storeId)
             }
@@ -112,7 +132,14 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
                 }
 
                 launch {
+                    viewModel.photoDeleted.collect { isDeleted ->
+                        if (isDeleted) isStoreImageChanged = true
+                    }
+                }
+
+                launch {
                     viewModel.uploadImageStatus.collect {
+                        if (!it) isStoreImageChanged = true
                         if (it) {
                             if (progressDialog == null) {
                                 progressDialog = AlertDialog.Builder(this@MoreImageActivity)
@@ -135,7 +162,6 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
             binding.root.showSnack(CommonR.string.error_file_size)
             null
         }
-
 
     companion object {
         const val STORE_ID = "storeId"

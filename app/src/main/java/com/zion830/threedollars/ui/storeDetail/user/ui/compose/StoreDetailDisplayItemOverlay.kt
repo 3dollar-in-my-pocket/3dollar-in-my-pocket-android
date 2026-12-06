@@ -34,11 +34,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,7 +225,7 @@ private fun DisappearanceInquiryModal(
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
-            text = reportDescriptionText(),
+            text = stringResource(CommonR.string.request_delete_description),
             color = Gray60,
             fontFamily = PretendardFontFamily,
             fontWeight = FontWeight.W500,
@@ -344,22 +341,6 @@ private fun DisplayItemCard(
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,
     )
-}
-
-@Composable
-private fun reportDescriptionText() = buildAnnotatedString {
-    val text = stringResource(CommonR.string.request_delete_description)
-    val keyword = "3건 이상"
-    val start = text.indexOf(keyword)
-    if (start < 0) {
-        append(text)
-        return@buildAnnotatedString
-    }
-    append(text.substring(0, start))
-    withStyle(SpanStyle(color = Gray80, fontWeight = FontWeight.W700)) {
-        append(keyword)
-    }
-    append(text.substring(start + keyword.length))
 }
 
 @Composable

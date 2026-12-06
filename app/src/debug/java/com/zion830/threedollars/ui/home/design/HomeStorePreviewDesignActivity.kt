@@ -60,7 +60,7 @@ class HomeStorePreviewDesignActivity : ComponentActivity() {
                     storeScreen = storeScreen,
                     onLoadNextPage = {},
                     fullListTopPx = 0,
-                    storePreview = { showHeaderButtons ->
+                    storePreview = { showHeaderButtons, collapsedContentModifier ->
                         StorePreviewSduiContent(
                             preview = storePreview,
                             isFavorite = false,
@@ -70,6 +70,7 @@ class HomeStorePreviewDesignActivity : ComponentActivity() {
                             onImageClick = { _, _ -> },
                             onAddPhotoClick = {},
                             showHeaderButtons = showHeaderButtons,
+                            collapsedContentModifier = collapsedContentModifier,
                         )
                     },
                 )

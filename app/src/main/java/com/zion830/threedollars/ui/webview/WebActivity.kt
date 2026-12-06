@@ -48,6 +48,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.base.BaseComposeActivity
 import com.zion830.threedollars.utils.showToast
+import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.ExternalAppLink
 import dagger.hilt.android.AndroidEntryPoint
 import base.compose.ColorBlack
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -61,6 +63,10 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
         intent.getStringExtra(EXTRA_URL) ?: ""
     }
 
+    private val fixedTitle: String? by lazy {
+        intent.getStringExtra(EXTRA_TITLE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
@@ -68,6 +74,7 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
             MaterialTheme {
                 WebViewScreen(
                     url = url,
+                    fixedTitle = fixedTitle,
                     viewModel = viewModel,
                     onClose = { finish() },
                     onCopyUrl = { currentUrl ->
@@ -87,10 +94,12 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
 
     companion object {
         private const val EXTRA_URL = "extra_url"
+        private const val EXTRA_TITLE = "extra_title"
 
-        fun getIntent(context: Context, url: String): Intent {
+        fun getIntent(context: Context, url: String, title: String? = null): Intent {
             return Intent(context, WebActivity::class.java).apply {
                 putExtra(EXTRA_URL, url)
+                title?.let { putExtra(EXTRA_TITLE, it) }
             }
         }
     }
@@ -151,10 +160,12 @@ fun WebViewTopBar(
 fun WebViewScreen(
     url: String,
     viewModel: WebViewModel,
+    fixedTitle: String? = null,
     onClose: () -> Unit,
     onCopyUrl: (String) -> Unit
 ) {
-    val title by viewModel.title.collectAsState()
+    val pageTitle by viewModel.title.collectAsState()
+    val title = fixedTitle ?: pageTitle
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
 
@@ -196,8 +207,13 @@ fun WebViewScreen(
 
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val requestUrl = request.url.toString()
+                                        if (ExternalAppLink.opensOutsideWebView(requestUrl)) {
+                                            if (request.hasGesture() || request.isRedirect) view.openOutsideWebView(requestUrl, viewModel)
+                                            return true
+                                        }
                                         if (request.isForMainFrame) {
-                                            view.settings.userAgentString = viewModel.browserRequest(request.url.toString()).userAgent
+                                            view.settings.userAgentString = viewModel.browserRequest(requestUrl).userAgent
                                         }
                                         return false
                                     }
@@ -229,6 +245,18 @@ fun WebViewScreen(
                 modifier = Modifier.fillMaxSize()
             )
         }
+    }
+}
+
+private fun WebView.openOutsideWebView(url: String, viewModel: WebViewModel) {
+    if (ExternalAppLink.isAppScheme(url)) {
+        DynamicLinkActivity.launch(context, url)
+        return
+    }
+    ExternalAppLink.open(context, url) { fallbackUrl ->
+        val request = viewModel.browserRequest(fallbackUrl)
+        settings.userAgentString = request.userAgent
+        loadUrl(fallbackUrl, request.headers)
     }
 }
 

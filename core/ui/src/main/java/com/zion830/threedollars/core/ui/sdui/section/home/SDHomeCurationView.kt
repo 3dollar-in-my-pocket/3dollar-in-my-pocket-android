@@ -2,6 +2,8 @@ package com.zion830.threedollars.core.ui.sdui.section.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +36,8 @@ fun SDHomeCurationView(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
                 dotTabIds = dotTabIds,
             )
+        } else {
+            Spacer(modifier = Modifier.height(NO_TABS_LIST_TOP_INSET))
         }
         when (selectedTab?.viewType) {
             SDHomeBottomSheetViewType.NEWS -> newsContent()
@@ -42,3 +46,5 @@ fun SDHomeCurationView(
         }
     }
 }
+
+private val NO_TABS_LIST_TOP_INSET = 12.dp
