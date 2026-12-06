@@ -47,6 +47,15 @@
     </file>
     <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSource.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="483" column="1" source="standard:indent" />
+        <error line="517" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="615" column="1" source="standard:indent" />
+        <error line="787" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSource.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="109" column="64" source="standard:parameter-list-spacing" />
+        <error line="109" column="65" source="standard:colon-spacing" />
     </file>
     <file name="src/main/java/com/threedollar/data/home/datasource/HomeRemoteDataSourceImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -68,6 +77,8 @@
     </file>
     <file name="src/main/java/com/threedollar/data/home/repository/HomeRepositoryImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
+        <error line="315" column="116" source="standard:function-start-of-body-spacing" />
+        <error line="315" column="116" source="standard:no-line-break-before-assignment" />
     </file>
     <file name="src/main/java/com/threedollar/data/login/datasource/KakaoLoginDataSource.kt">
         <error line="9" column="1" source="standard:final-newline" />
@@ -82,22 +93,16 @@
         <error line="49" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/login/datasource/LoginRemoteDataSource.kt">
-        <error line="17" column="1" source="standard:final-newline" />
+        <error line="14" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/login/datasource/LoginRemoteDataSourceImpl.kt">
-        <error line="31" column="1" source="standard:final-newline" />
+        <error line="26" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/login/di/LoginRepositoryModule.kt">
         <error line="18" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/data/login/mapper/FeedbackTypeMapper.kt">
-        <error line="19" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/data/login/repository/SignUpRepositoryImpl.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="src/main/java/com/threedollar/data/my/datasource/MyFeedbacksDataSourceImpl.kt">
-        <error line="38" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/my/datasource/MyReviewDataSourceImpl.kt">
         <error line="21" column="61" source="standard:comma-spacing" />
@@ -110,7 +115,7 @@
         <error line="39" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/my/di/MyDataSourceModule.kt">
-        <error line="41" column="1" source="standard:final-newline" />
+        <error line="34" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/data/my/di/MyRepositoryModule.kt">
         <error line="18" column="1" source="standard:final-newline" />

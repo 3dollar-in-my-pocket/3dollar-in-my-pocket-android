@@ -21,8 +21,6 @@ import com.zion830.threedollars.datasource.model.v2.response.my.MyStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.User
 import com.zion830.threedollars.datasource.model.v2.response.store.BossNearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreDetailResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackFullResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackTypeResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.CategoriesResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.NearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.StoreDetailResponse
@@ -133,14 +131,6 @@ interface NewServiceApi {
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double
     ): Response<BossStoreDetailResponse>
-
-    @GET("/api/v1/boss/store/{bossStoreId}/feedbacks/full")
-    suspend fun getBossStoreFeedbackFull(
-        @Path("bossStoreId") bossStoreId: String
-    ): Response<BossStoreFeedbackFullResponse>
-
-    @GET("/api/v1/boss/store/feedback/types")
-    suspend fun getBossStoreFeedbackType(): Response<BossStoreFeedbackTypeResponse>
 
     @PUT("/api/v2/device")
     suspend fun putPushInformation(@Body informationRequest: PushInformationRequest): Response<BaseResponse<String>>

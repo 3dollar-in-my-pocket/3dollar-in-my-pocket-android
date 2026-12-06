@@ -162,7 +162,6 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         private const val FIRST_PERMISSION_CHECK = "first_permission_check"
         private const val CATEGORY_LIST = "category_list"
         private const val TRUCK_CATEGORY_LIST = "truck_category_list"
-        private const val FEED_BACK_LIST = "feed_back_list"
         private const val LOGIN_TYPE = "login_type"
         private const val GOOGLE_TOKEN = "google_token"
         private const val TODAY_NOT_POPUP_DATE = "popup_url"
@@ -170,6 +169,5 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         private const val SELECT_NEIGHBORHOOD_DESCRIPTION = "select_neighborhood_description"
         private const val SELECT_NEIGHBORHOOD_DISTRICT = "select_neighborhood_district"
         private const val PUSH_TOKEN = "push_token"
-        val BOSS_FEED_BACK_LIST = "boss_feed_back_list"
     }
 }
