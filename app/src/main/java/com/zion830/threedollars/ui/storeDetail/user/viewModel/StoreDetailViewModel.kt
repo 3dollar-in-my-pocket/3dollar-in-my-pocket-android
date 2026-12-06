@@ -85,6 +85,8 @@ class StoreDetailViewModel @Inject constructor(
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData get() = _reviewPagingData
 
+    private val deletedReviewIds = MutableStateFlow<Set<Long>>(emptySet())
+    private var reviewJob: Job? = null
     private val _reviewLikeOverrides = MutableStateFlow<Map<Long, List<StickerModel>>>(emptyMap())
 
     val reviewLikeOverrides: StateFlow<Map<Long, List<StickerModel>>> get() = _reviewLikeOverrides
@@ -279,9 +281,25 @@ class StoreDetailViewModel @Inject constructor(
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()
-        viewModelScope.launch {
-            homeRepository.getStoreReview(storeId, sortType).cachedIn(viewModelScope).collect {
+        reviewJob?.cancel()
+        deletedReviewIds.value = emptySet()
+        reviewJob = viewModelScope.launch {
+            val serverReviews = homeRepository.getStoreReview(storeId, sortType).cachedIn(this)
+            combine(serverReviews, deletedReviewIds) { pagingData, deletedIds ->
+                pagingData.filter { it.review.reviewId !in deletedIds }
+            }.collect {
                 _reviewPagingData.value = it
+            }
+        }
+    }
+
+    fun deleteReview(reviewId: Long) {
+        if (reviewId in deletedReviewIds.value) return
+        deletedReviewIds.update { it + reviewId }
+        viewModelScope.launch(coroutineExceptionHandler) {
+            storeRepository.deleteStoreReview(reviewId.toString()).onFailure {
+                deletedReviewIds.update { ids -> ids - reviewId }
+                _serverError.emit(StoreDetailErrorMessage.from(it) ?: StringUtils.getString(CommonR.string.connection_failed))
             }
         }
     }
