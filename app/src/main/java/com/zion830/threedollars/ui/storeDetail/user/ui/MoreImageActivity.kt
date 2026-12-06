@@ -55,10 +55,10 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
             }
         })
     }
+    private var isStoreImageChanged = false
     private val backPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            setResult(RESULT_OK)
-            finish()
+            finishWithImageChangeResult()
         }
     }
 
@@ -97,12 +97,16 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
 
     private fun initButton() {
         binding.backButton.onSingleClick {
-            setResult(RESULT_OK)
-            finish()
+            finishWithImageChangeResult()
         }
         binding.submitPhotoTextView.onSingleClick {
             photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+    }
+
+    private fun finishWithImageChangeResult() {
+        setResult(if (isStoreImageChanged) RESULT_OK else RESULT_CANCELED)
+        finish()
     }
 
     private fun uploadPickedImages(uris: List<Uri>) {
@@ -128,7 +132,14 @@ class MoreImageActivity : BaseActivity<ActivityMoreImageBinding, StoreDetailView
                 }
 
                 launch {
+                    viewModel.photoDeleted.collect { isDeleted ->
+                        if (isDeleted) isStoreImageChanged = true
+                    }
+                }
+
+                launch {
                     viewModel.uploadImageStatus.collect {
+                        if (!it) isStoreImageChanged = true
                         if (it) {
                             if (progressDialog == null) {
                                 progressDialog = AlertDialog.Builder(this@MoreImageActivity)

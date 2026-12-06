@@ -117,7 +117,7 @@ class StoreDetailSduiViewModel @Inject constructor(
             is StoreDetailSduiUiIntent.OnStoreReportSubmit -> reportStore(intent.deleteReasonType)
             is StoreDetailSduiUiIntent.OnReviewReportSubmit -> reportReview(intent)
             is StoreDetailSduiUiIntent.OnImagesSelected -> uploadImages(intent.images)
-            StoreDetailSduiUiIntent.OnStoreChanged -> fetch(keepContent = true)
+            StoreDetailSduiUiIntent.OnStoreChanged -> refreshStore()
             is StoreDetailSduiUiIntent.OnDisplayItemDisplayed -> displayItemController.onDisplayed(intent.item)
             is StoreDetailSduiUiIntent.OnVisitInducementClick -> displayItemController.onVisitClick(intent.isOpened)
             is StoreDetailSduiUiIntent.OnDisappearanceReasonClick -> displayItemController.onReasonClick(intent.reason)
@@ -150,6 +150,11 @@ class StoreDetailSduiViewModel @Inject constructor(
         previewSectionsStore.value = emptyList()
         fetch(keepContent = false)
         if (intent.withPreview) fetchPreview(intent.storeId)
+    }
+
+    private fun refreshStore() {
+        fetch(keepContent = true)
+        if (previewStore.value != null) fetchPreview(stateStore.value.storeId, logsPageView = false)
     }
 
     private fun fetchPreview(storeId: String, logsPageView: Boolean = true) {
