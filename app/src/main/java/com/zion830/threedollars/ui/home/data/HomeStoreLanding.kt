@@ -10,7 +10,7 @@ internal data class HomeStoreLandingRequest(
         private const val VIEW_EXPANDED = "expanded"
 
         fun from(storeId: String?, view: String?, isExternal: Boolean): HomeStoreLandingRequest? {
-            if (!isExternal) return null
+            if (!isExternal && view.isNullOrBlank()) return null
             val id = storeId?.toLongOrNull()?.takeIf { it > 0L } ?: return null
             return HomeStoreLandingRequest(storeId = id, expanded = view == VIEW_EXPANDED)
         }

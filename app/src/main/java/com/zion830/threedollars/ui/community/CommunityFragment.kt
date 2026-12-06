@@ -3,7 +3,6 @@ package com.zion830.threedollars.ui.community
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -27,8 +26,8 @@ import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.domain.community.data.AdvertisementModelV2
 import com.threedollar.domain.community.data.PollItem
-import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.databinding.FragmentCommunityBinding
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.community.data.PollListData
 import com.zion830.threedollars.ui.community.data.withAdCard
 import com.zion830.threedollars.ui.community.dialog.NeighborHoodsChoiceDialog
@@ -63,15 +62,7 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
         }, object : OnItemClickListener<AdvertisementModelV2> {
             override fun onClick(item: AdvertisementModelV2) {
                 viewModel.sendClickAdvertisement(item.advertisementId.toString())
-                if (item.link.type == "APP_SCHEME") {
-                    startActivity(
-                        Intent(requireContext(), DynamicLinkActivity::class.java).apply {
-                            putExtra("link", item.link.url)
-                        },
-                    )
-                } else {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url)))
-                }
+                requireContext().openAppLink(item.link.type, item.link.url)
             }
         })
     }
@@ -281,5 +272,4 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
             district = sharedPrefUtils.getSelectNeighborhoodDistrict()
         )
     }
-
 }
