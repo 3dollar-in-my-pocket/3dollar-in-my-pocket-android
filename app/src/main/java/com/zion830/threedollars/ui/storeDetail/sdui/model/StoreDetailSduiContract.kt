@@ -104,7 +104,7 @@ sealed interface StoreDetailDestination {
     data class AddImage(val storeId: String) : StoreDetailDestination
     data class ShowImages(val imageUrls: List<String>, val startIndex: Int) : StoreDetailDestination
     data class EditStore(val storeId: String) : StoreDetailDestination
-    data class ReportStore(val storeId: String) : StoreDetailDestination
+    data class ReportStore(val storeId: String, val reasons: List<ReasonModel>) : StoreDetailDestination
     data class ReportReview(val storeId: String, val reviewId: Long, val reasons: List<ReasonModel>) : StoreDetailDestination
     data class ConfirmDeleteReview(val reviewId: String) : StoreDetailDestination
     data class ConfirmUseCoupon(val issuedKey: String) : StoreDetailDestination

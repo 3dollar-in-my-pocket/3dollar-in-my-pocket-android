@@ -105,12 +105,12 @@ class StoreDetailActionResolverTest {
     }
 
     @Test
-    fun `TH1226_TC14_가게신고는_신고다이얼로그를_연다`() {
+    fun `TH1684_TC17_가게신고는_다이얼로그를_바로_열지_않고_서버_신고사유를_불러올_가게로_해석한다`() {
         val event = customEvent(SDCustomActionType.STORE_EDIT_SECTION_REPORT, SDCustomActionModel.STORE_ID to STORE_ID)
 
         val resolution = resolve(event)
 
-        assertEquals(Resolution.Navigate(StoreDetailDestination.ReportStore(STORE_ID)), resolution)
+        assertEquals(Resolution.ReportStore(STORE_ID), resolution)
     }
 
     @Test

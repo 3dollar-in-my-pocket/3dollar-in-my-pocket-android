@@ -6,7 +6,6 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.insertHeaderItem
-import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.domain.home.data.store.FavoriteModel
 import com.threedollar.domain.home.data.store.ImageContentModel
 import com.threedollar.domain.home.data.store.ReasonModel
@@ -181,16 +180,6 @@ class StoreDetailViewModel @Inject constructor(
         }
     }
 
-    fun deleteStore(deleteType: DeleteType) {
-        viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.deleteStore(userStoreDetailModel.value?.store?.storeId ?: -1, deleteType.key).collect {
-                if (!it.ok) {
-                    _serverError.emit(it.message)
-                }
-            }
-        }
-    }
-
     fun saveImages(images: List<MultipartBody.Part>, storeId: Int) {
         if (images.isEmpty()) {
             return
@@ -348,17 +337,6 @@ class StoreDetailViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-    fun sendClickReportStore(reportType: String) {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = ScreenName.REPORT_STORE,
-                objectType = LogObjectType.BUTTON,
-                objectId = LogObjectId.REPORT,
-                additionalParams = mapOf(ParameterName.VALUE to reportType)
-            )
-        )
     }
 
     fun sendClickFavorite(isOn: Boolean) {
