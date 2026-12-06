@@ -118,9 +118,6 @@
     <file name="src/main/java/com/threedollar/domain/home/data/store/DeleteResultModel.kt">
         <error line="3" column="60" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/DeleteType.kt">
-        <error line="8" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/domain/home/data/store/ExtraModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="9" column="1" source="standard:final-newline" />

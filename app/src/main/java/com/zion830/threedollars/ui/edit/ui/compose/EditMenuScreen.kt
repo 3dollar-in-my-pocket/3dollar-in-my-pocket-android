@@ -60,6 +60,7 @@ import com.zion830.threedollars.ui.edit.viewModel.EditStoreContract
 import com.zion830.threedollars.ui.write.ui.compose.menuCategoryEditorItems
 import com.zion830.threedollars.ui.write.ui.compose.MenuCategoryStickyHeader
 import com.zion830.threedollars.ui.write.ui.compose.MenuImageAddButton
+import com.zion830.threedollars.ui.write.ui.compose.rememberMenuReorderState
 import com.zion830.threedollars.ui.write.ui.compose.rememberScrollToAddedMenu
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -133,6 +134,7 @@ fun EditMenuScreen(
                 }
                 val listState = rememberLazyListState()
                 val markMenuAdding = rememberScrollToAddedMenu(listState = listState, selectCategory = selectedCategory)
+                val reorderState = rememberMenuReorderState(listState)
                 LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
                     item {
                         AppHeader(title = stringResource(CommonR.string.add_store_menu_detail_title))
@@ -164,8 +166,12 @@ fun EditMenuScreen(
                         val categoryId = selectCategory.menuType.categoryId
                         menuCategoryEditorItems(
                             selectCategory = selectCategory,
+                            reorderState = reorderState,
                             onRemoveMenu = { menuIndex ->
                                 onIntent(EditStoreContract.Intent.RemoveMenuFromCategory(categoryId, menuIndex))
+                            },
+                            onMoveMenu = { fromIndex, toIndex ->
+                                onIntent(EditStoreContract.Intent.MoveMenuInCategory(categoryId, fromIndex, toIndex))
                             },
                             onUpdateMenu = { menuIndex, name, price, count ->
                                 onIntent(
