@@ -44,6 +44,7 @@ import com.naver.maps.map.overlay.OverlayImage
 import com.naver.maps.map.util.FusedLocationSource
 import com.threedollar.common.serverdriven.ext.displayText
 import com.threedollar.common.utils.SharedPrefUtils
+import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
@@ -53,6 +54,7 @@ import com.zion830.threedollars.databinding.FragmentNaverMapBinding
 import com.zion830.threedollars.ui.dialog.MarkerClickDialog
 import com.zion830.threedollars.ui.home.ui.markerAlpha
 import com.zion830.threedollars.ui.home.ui.markerChipForSelection
+import com.zion830.threedollars.ui.map.ui.locationad.LocationAdOverlay
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.NaverMapUtils.DEFAULT_DISTANCE_M
 import com.zion830.threedollars.utils.NaverMapUtils.calculateDistance
@@ -61,11 +63,9 @@ import com.zion830.threedollars.utils.TouchableWrapper
 import com.zion830.threedollars.utils.isLocationServiceEnabled
 import com.zion830.threedollars.utils.isLocationAvailable
 import com.zion830.threedollars.utils.requestPermissionIfNeeds
-import com.zion830.threedollars.utils.urlToBitmap
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import com.threedollar.common.analytics.GALogMonitor
 
@@ -91,6 +91,8 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     private var landingStoreMarker: Marker? = null
 
     var listener: OnMapTouchListener? = null
+
+    private var touchableWrapper: TouchableWrapper? = null
 
     private var isShowOverlay = true
 
@@ -120,7 +122,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
             }
         mapFragment.getMapAsync(this)
 
-        val frameLayout = TouchableWrapper(requireActivity(), null, 0, listener)
+        val frameLayout = TouchableWrapper(requireActivity(), null, 0, listener).also { touchableWrapper = it }
         frameLayout.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
@@ -145,6 +147,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
     override fun onDestroyView() {
         naverMap = null
+        touchableWrapper = null
         super.onDestroyView()
     }
 
@@ -172,24 +175,29 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         if (isShowOverlay) {
             val storeMarker = GlobalApplication.storeMarker ?: return
             if (storeMarker.image.url.isNotEmpty()) {
-                lifecycleScope.launch(Dispatchers.Main) {
-                    try {
-                        storeMarker.image.url.let {
-                            val bitmap = withContext(Dispatchers.IO) { it.urlToBitmap().get() }
-                            map.locationOverlay.icon = OverlayImage.fromBitmap(bitmap)
-                        }
-                        map.locationOverlay.iconWidth = context?.convertDpToPx(44f)?.toInt() ?: 44
-                        map.locationOverlay.iconHeight = context?.convertDpToPx(48f)?.toInt() ?: 48
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-                map.locationOverlay.setOnClickListener {
+                applyLocationAdvertisement(map, storeMarker)
+            }
+        }
+    }
+
+    private fun applyLocationAdvertisement(map: NaverMap, storeMarker: AdvertisementModelV2) {
+        val viewOwner = viewLifecycleOwnerLiveData.value ?: return
+        val context = requireContext().applicationContext
+        viewOwner.lifecycleScope.launch(Dispatchers.Main) {
+            try {
+                val icon = LocationAdOverlay.createIcon(
+                    context = context,
+                    imageUrl = storeMarker.image.url,
+                    serverWidthDp = storeMarker.image.width,
+                    serverHeightDp = storeMarker.image.height,
+                )
+                LocationAdOverlay.apply(map, icon, lastTouchPoint = { touchableWrapper?.lastTouchDownPoint }) {
                     onAdMarkerClicked?.invoke(storeMarker.advertisementId)
                     val dialog = MarkerClickDialog(latLng = currentPosition.value ?: LatLng.INVALID)
                     dialog.show(parentFragmentManager, dialog.tag)
-                    return@setOnClickListener false
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
