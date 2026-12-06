@@ -30,7 +30,7 @@ import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiEffec
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiIntent
 import com.zion830.threedollars.ui.storeDetail.user.ui.StoreCertificationActivity
 import com.zion830.threedollars.ui.storeDetail.user.ui.StoreReviewDetailActivity
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StorePhotoViewModel
 import com.zion830.threedollars.utils.FileUtils
 import com.zion830.threedollars.utils.showToast
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +137,7 @@ class StoreDetailSduiNavigator(
         val storeId = destination.storeId.toIntOrNull() ?: return
         if (!isObservingPhotoDeletion) {
             isObservingPhotoDeletion = true
-            val photoViewModel = ViewModelProvider(activity)[StoreDetailViewModel::class.java]
+            val photoViewModel = ViewModelProvider(activity)[StorePhotoViewModel::class.java]
             activity.lifecycleScope.launch {
                 photoViewModel.photoDeleted.collect { isDeleted ->
                     if (isDeleted) dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
