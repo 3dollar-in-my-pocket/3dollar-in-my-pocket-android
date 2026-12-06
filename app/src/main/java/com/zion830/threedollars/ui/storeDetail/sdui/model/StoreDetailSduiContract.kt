@@ -47,6 +47,7 @@ sealed interface StoreDetailSduiUiIntent {
     data class OnImpression(val key: String, val log: SDLogModel?) : StoreDetailSduiUiIntent
 
     data class OnAdClick(val log: SDLogModel?) : StoreDetailSduiUiIntent
+    data class OnPreviewSectionAction(val event: SDActionEvent) : StoreDetailSduiUiIntent
 
     data class ScrollToFragment(val fragment: String) : StoreDetailSduiUiIntent
 
@@ -82,6 +83,8 @@ sealed interface StoreDetailSduiUiEffect {
         StoreDetailSduiUiEffect
 
     data class ScrollToSection(val index: Int) : StoreDetailSduiUiEffect
+
+    data class ExpandDetail(val scrollIndex: Int? = null) : StoreDetailSduiUiEffect
 
     data class Navigate(val destination: StoreDetailDestination) : StoreDetailSduiUiEffect
 }
