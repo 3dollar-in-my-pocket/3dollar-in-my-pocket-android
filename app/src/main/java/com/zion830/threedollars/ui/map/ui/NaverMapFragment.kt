@@ -45,8 +45,6 @@ import com.naver.maps.map.util.FusedLocationSource
 import com.threedollar.common.serverdriven.ext.displayText
 import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
-import com.threedollar.domain.home.data.store.ContentModel
-import com.threedollar.domain.home.data.store.MarkerModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
@@ -235,89 +233,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         }
         markers.clear()
         homeListMarkerImageTargets.clear()
-    }
-
-    fun updateMarkerIcon(@DrawableRes drawableRes: Int, position: Int, markerModel: MarkerModel?, isSelected: Boolean) {
-        if (markers.size > position) {
-            if (markerModel == null) {
-                markers[position].icon = OverlayImage.fromResource(drawableRes)
-                markers[position].map = naverMap
-            } else {
-                Glide.with(requireContext())
-                    .asBitmap()
-                    .load(
-                        if (isSelected) {
-                            markerModel.selected.imageUrl
-                        } else {
-                            markerModel.unSelected.imageUrl
-                        }
-                    )
-                    .into(object : CustomTarget<Bitmap>() {
-                        override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                            markers[position].icon = OverlayImage.fromBitmap(resource)
-                        }
-
-                        override fun onLoadCleared(placeholder: Drawable?) = Unit
-                    })
-
-                val markerWidth = if (isSelected) {
-                    markerModel.selected.width
-                } else {
-                    markerModel.unSelected.width
-                }
-                val markerHeight = if (isSelected) {
-                    markerModel.selected.height
-                } else {
-                    markerModel.unSelected.height
-                }
-
-                markers[position].width = context?.convertDpToPx(markerWidth.toFloat())?.toInt() ?: markers[position].width
-                markers[position].height = context?.convertDpToPx(markerHeight.toFloat())?.toInt() ?: markers[position].height
-                markers[position].map = naverMap
-            }
-        }
-    }
-
-    fun addStoreMarkers(
-        @DrawableRes drawableRes: Int,
-        list: List<ContentModel>,
-        onClick: (marker: ContentModel) -> Unit = {}
-    ) {
-        if (naverMap == null) {
-            return
-        }
-
-        markers.forEach { it.map = null }
-        markers.clear()
-
-        val newMarkers = list.map { item ->
-            Marker().apply {
-                this.position = LatLng(item.storeModel.locationModel.latitude, item.storeModel.locationModel.longitude)
-                this.tag = item.storeModel.storeId
-                if (item.markerModel == null) {
-                    this.icon = OverlayImage.fromResource(drawableRes)
-                } else {
-                    Glide.with(requireContext())
-                        .asBitmap()
-                        .load(item.markerModel!!.unSelected.imageUrl)
-                        .into(object : CustomTarget<Bitmap>() {
-                            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                                this@apply.icon = OverlayImage.fromBitmap(resource)
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) = Unit
-                        })
-                    this.width = context?.convertDpToPx(item.markerModel!!.unSelected.width.toFloat())?.toInt() ?: this.width
-                    this.height = context?.convertDpToPx(item.markerModel!!.unSelected.height.toFloat())?.toInt() ?: this.height
-                }
-                this.map = naverMap
-                setOnClickListener {
-                    onClick(item)
-                    true
-                }
-            }
-        }
-        markers.addAll(newMarkers)
     }
 
     fun addHomeListMarkers(

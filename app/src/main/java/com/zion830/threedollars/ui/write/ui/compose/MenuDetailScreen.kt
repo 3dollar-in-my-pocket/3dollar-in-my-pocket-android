@@ -79,6 +79,9 @@ fun MenuDetailScreen(
         onRemoveMenu = { categoryId, menuIndex ->
             onIntent(AddStoreContract.Intent.RemoveMenuFromCategory(categoryId, menuIndex))
         },
+        onMoveMenu = { categoryId, fromIndex, toIndex ->
+            onIntent(AddStoreContract.Intent.MoveMenuInCategory(categoryId, fromIndex, toIndex))
+        },
         onUpdateMenu = { categoryId, menuIndex, name, price, count ->
             onIntent(AddStoreContract.Intent.UpdateMenuInCategory(categoryId, menuIndex, name, price, count))
         },
@@ -96,12 +99,14 @@ private fun MenuDetailScreenContent(
     onSelectCategory: (String) -> Unit,
     onAddMenu: (String) -> Unit,
     onRemoveMenu: (String, Int) -> Unit,
+    onMoveMenu: (String, Int, Int) -> Unit,
     onUpdateMenu: (String, Int, String, String, Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selectedCategory = selectCategoryList.find { it.menuType.categoryId == selectedCategoryId }
     val listState = rememberLazyListState()
     val markMenuAdding = rememberScrollToAddedMenu(listState = listState, selectCategory = selectedCategory)
+    val reorderState = rememberMenuReorderState(listState)
     LazyColumn(
         state = listState,
         modifier = modifier
@@ -135,7 +140,9 @@ private fun MenuDetailScreenContent(
             val categoryId = category.menuType.categoryId
             menuCategoryEditorItems(
                 selectCategory = category,
+                reorderState = reorderState,
                 onRemoveMenu = { menuIndex -> onRemoveMenu(categoryId, menuIndex) },
+                onMoveMenu = { fromIndex, toIndex -> onMoveMenu(categoryId, fromIndex, toIndex) },
                 onUpdateMenu = { menuIndex, name, price, count ->
                     onUpdateMenu(categoryId, menuIndex, name, price, count)
                 },
@@ -319,6 +326,7 @@ private fun MenuDetailScreenContentPreview() {
         onSelectCategory = {},
         onAddMenu = {},
         onRemoveMenu = { _, _ -> },
+        onMoveMenu = { _, _, _ -> },
         onUpdateMenu = { _, _, _, _, _ -> }
     )
 }

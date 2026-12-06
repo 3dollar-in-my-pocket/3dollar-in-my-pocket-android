@@ -4,9 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -66,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -85,7 +84,6 @@ import base.compose.ColorWhite
 import base.compose.Gray0
 import base.compose.Gray10
 import base.compose.Gray100
-import base.compose.Gray20
 import base.compose.Gray30
 import base.compose.Gray40
 import base.compose.Gray50
@@ -95,7 +93,6 @@ import base.compose.Gray80
 import base.compose.Gray90
 import base.compose.AppTheme
 import base.compose.Pink
-import base.compose.Pink400
 import base.compose.PretendardFontFamily
 import base.compose.dpToSp
 import coil3.compose.AsyncImage
@@ -112,7 +109,6 @@ import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
 import com.threedollar.common.serverdriven.model.SDLocationModel
 import com.threedollar.common.serverdriven.model.SDTextModel
-import com.threedollar.common.serverdriven.model.StoreActionBarModel
 import com.threedollar.common.serverdriven.model.StoreScreenModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
@@ -157,6 +153,7 @@ private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
 
 private val StorePreviewDefaultHeight = 400.dp
+private val StorePreviewCollapsedBottomSpacing = 10.dp
 
 @Composable
 internal fun HomeBottomSheetContent(
@@ -171,9 +168,11 @@ internal fun HomeBottomSheetContent(
     onMapViewClick: () -> Unit = {},
     storeDetailExpanded: Boolean = false,
     onStoreDetailExpandedChange: (Boolean) -> Unit = {},
+    storePreviewCollapsed: Boolean = false,
+    onStorePreviewCollapsedChange: (Boolean) -> Unit = {},
     storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -> Unit) -> Unit)? = null,
     storeDetailNavigationBar: (@Composable (Modifier) -> Unit)? = null,
-    storePreview: (@Composable (showHeaderButtons: Boolean) -> Unit)? = null,
+    storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -> Unit)? = null,
     nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(),
     nearbyActions: HomeSectionItemActions = HomeSectionItemActions(),
     curationState: HomeCurationUiState = HomeCurationUiState(),
@@ -192,7 +191,7 @@ internal fun HomeBottomSheetContent(
         val containerHeightPx = with(density) { maxHeight.toPx().roundToInt() }
         val collapsedPeekHeightPx = with(density) { collapsedPeekHeight.toPx().roundToInt() }
         val minimizedPeekHeightPx = with(density) {
-            HomeSheetLayout.minimizedPeekHeightDp(hasTabs = curationState.tabs.isNotEmpty()).dp.toPx().roundToInt()
+            HomeSheetLayout.minimizedPeekHeightDp(hasTabs = curationState.tabs.any { it.viewType in SDHomeBottomSheetViewType.supported }).dp.toPx().roundToInt()
         }
         val dragSettleThresholdPx = with(density) { 24.dp.toPx() }
         val storeDetailFullOffsetPx = if (storeDetailNavigationBar != null) {
@@ -219,6 +218,25 @@ internal fun HomeBottomSheetContent(
                 anchors = anchors,
             )
         }
+        val collapsedContentBounds = remember { StorePreviewCollapsedContentBounds() }
+        val previewPositionModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onPreviewPositioned)
+        }
+        val collapsedContentModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onCollapsedContentPositioned)
+        }
+        val storePreviewSheetOffsets = StorePreviewSheetOffsets(
+            detailOffset = storeDetailFullOffsetPx,
+            previewOffset = storePreviewOffsetPx,
+            collapsedOffset = StorePreviewSheetOffsets.collapsedOffset(
+                containerHeightPx = containerHeightPx,
+                collapsedVisibleHeightPx = collapsedContentBounds.visibleHeightPx?.let { contentHeightPx ->
+                    contentHeightPx + with(density) { StorePreviewCollapsedBottomSpacing.roundToPx() }
+                },
+                previewOffset = storePreviewOffsetPx,
+            ),
+        )
+        val storePreviewLowestOffsetPx = storePreviewSheetOffsets.lowestOffset
         val coroutineScope = rememberCoroutineScope()
         val nearbyListState = rememberLazyListState()
         var consumedNearbyListResetRevision by rememberSaveable { mutableLongStateOf(nearbyListResetRevision) }
@@ -286,9 +304,16 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        fun animateStorePreviewTo(expanded: Boolean, initialVelocity: Float = 0f) {
+        fun restingStorePreviewValue(): StorePreviewSheetValue = when {
+            storeDetailExpanded -> StorePreviewSheetValue.Detail
+            storePreviewCollapsed -> StorePreviewSheetValue.Collapsed
+            else -> StorePreviewSheetValue.Preview
+        }
+
+        fun animateStorePreviewTo(value: StorePreviewSheetValue, initialVelocity: Float = 0f) {
             stopSheetAnimation()
-            val targetOffset = if (expanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+            val expanded = value == StorePreviewSheetValue.Detail
+            val targetOffset = storePreviewSheetOffsets.offsetOf(value)
             val initialOffset = sheetOffsetPx
             isShowingStoreDetail = expanded
             animationJob = coroutineScope.launch {
@@ -305,16 +330,16 @@ internal fun HomeBottomSheetContent(
                 }
                 sheetOffsetPx = targetOffset
                 onStoreDetailExpandedChange(expanded)
+                onStorePreviewCollapsedChange(value == StorePreviewSheetValue.Collapsed)
             }
         }
 
         fun settleStorePreview(velocityY: Float) {
             animateStorePreviewTo(
-                expanded = StoreDetailSheetSpec.shouldExpand(
+                value = storePreviewSheetOffsets.settleValue(
                     currentOffset = sheetOffsetPx,
-                    tipOffset = storePreviewOffsetPx,
                     velocityY = velocityY,
-                    fullOffset = storeDetailFullOffsetPx,
+                    from = restingStorePreviewValue(),
                 ),
                 initialVelocity = velocityY,
             )
@@ -348,7 +373,7 @@ internal fun HomeBottomSheetContent(
         LaunchedEffect(anchors) {
             sheetOffsetPx = if (isSheetInitialized) {
                 if (storeScreen != null) {
-                    if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                 } else {
                     val restoredValue = HomeSheetStateCalculator.restoreAfterPreview(lastListSettledValue)
                     settledValue = restoredValue
@@ -360,13 +385,13 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx) {
+        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx, storePreviewLowestOffsetPx) {
             if (!isSheetInitialized) return@LaunchedEffect
             if (storeScreen != null) {
                 if (storeDetailExpanded) return@LaunchedEffect
                 isShowingStoreDetail = false
                 animateSheetToOffset(
-                    targetOffset = storePreviewOffsetPx,
+                    targetOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue()),
                     settled = HomeSheetValue.Collapsed,
                 )
             } else {
@@ -374,18 +399,19 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        LaunchedEffect(storeDetailExpanded, storeDetailExpanded && storeScreen != null) {
+        LaunchedEffect(storeDetailExpanded, storePreviewCollapsed, storeDetailExpanded && storeScreen != null) {
             if (!isSheetInitialized || storeScreen == null) return@LaunchedEffect
             if (storeDetailExpanded) isShowingStoreDetail = true
-            val targetOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
-            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(storeDetailExpanded)
+            val restingValue = restingStorePreviewValue()
+            val targetOffset = storePreviewSheetOffsets.offsetOf(restingValue)
+            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(restingValue)
         }
 
         DisposableEffect(Unit) {
             onDispose { animationJob?.cancel() }
         }
 
-        val storePreviewNestedScrollConnection = remember(storePreviewOffsetPx, storeDetailFullOffsetPx, storeDetailExpanded) {
+        val storePreviewNestedScrollConnection = remember(storePreviewSheetOffsets, storeDetailExpanded, storePreviewCollapsed) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
@@ -396,7 +422,7 @@ internal fun HomeBottomSheetContent(
 
                 override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
-                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewOffsetPx
+                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewLowestOffsetPx
                     if (!canMoveDown || source != NestedScrollSource.UserInput) return Offset.Zero
                     return moveStorePreviewSheet(dragY)
                 }
@@ -409,7 +435,7 @@ internal fun HomeBottomSheetContent(
                 private fun moveStorePreviewSheet(dragY: Float): Offset {
                     stopSheetAnimation()
                     val previousOffset = sheetOffsetPx
-                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewOffsetPx)
+                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewLowestOffsetPx)
                     val progress = StoreDetailSheetSpec.expandProgress(sheetOffsetPx, storePreviewOffsetPx, storeDetailFullOffsetPx)
                     if (dragY < 0f && progress > StoreDetailSheetSpec.DETAIL_SWAP_PROGRESS) isShowingStoreDetail = true
                     return Offset(x = 0f, y = sheetOffsetPx - previousOffset)
@@ -417,7 +443,7 @@ internal fun HomeBottomSheetContent(
 
                 private fun settleIfMoved(velocityY: Float): Velocity {
                     if (animationJob?.isActive == true) return Velocity(x = 0f, y = velocityY)
-                    val settledOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    val settledOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                     if (abs(sheetOffsetPx - settledOffset) <= 1f) return Velocity.Zero
                     settleStorePreview(velocityY)
                     return Velocity(x = 0f, y = velocityY)
@@ -543,13 +569,12 @@ internal fun HomeBottomSheetContent(
                 .clip(RoundedCornerShape(topStart = topCornerRadius, topEnd = topCornerRadius))
                 .background(ColorWhite),
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (storeScreen == null && !isFullListSettled) {
-                    HomeBottomSheetHandle(
-                        onHandleDrag = ::snapSheetBy,
-                        onHandleDragEnd = { totalDragY -> settleSheet(totalDragY = totalDragY) },
-                    )
-                }
+            val showsHandle = storeScreen == null && !isFullListSettled
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = if (storeScreen == null) HomeSheetLayout.CONTENT_TOP_INSET_DP.dp else 0.dp),
+            ) {
                 if (storeScreen != null) {
                     Box(
                         modifier = Modifier
@@ -557,7 +582,7 @@ internal fun HomeBottomSheetContent(
                             .nestedScroll(storePreviewNestedScrollConnection)
                     ) {
                         storeDetailContent?.invoke(showsStoreDetail) {
-                            storePreview?.invoke(false)
+                            storePreview?.invoke(false, Modifier)
                         }
                         if (!storeDetailExpanded || !isShowingStoreDetail) {
                             Box(
@@ -569,8 +594,12 @@ internal fun HomeBottomSheetContent(
                                     .noRippleClickable(onClick = onStorePreviewClick),
                             ) {
                                 if (storePreview != null) {
-                                    Box(modifier = Modifier.onSizeChanged { measuredStorePreviewHeightPx = it.height }) {
-                                        storePreview(true)
+                                    Box(
+                                        modifier = Modifier
+                                            .onSizeChanged { measuredStorePreviewHeightPx = it.height }
+                                            .then(previewPositionModifier),
+                                    ) {
+                                        storePreview(true, collapsedContentModifier)
                                     }
                                 }
                             }
@@ -627,6 +656,12 @@ internal fun HomeBottomSheetContent(
                             .nestedScroll(listNestedScrollConnection),
                     )
                 }
+            }
+            if (showsHandle) {
+                HomeBottomSheetHandle(
+                    onHandleDrag = ::snapSheetBy,
+                    onHandleDragEnd = { totalDragY -> settleSheet(totalDragY = totalDragY) },
+                )
             }
             if (mapViewButtonProgress > 0f) {
                 MapViewButton(
@@ -1279,85 +1314,6 @@ private fun BodiesRow(bodies: List<SDTextModel>, horizontalPadding: Dp = 0.dp) {
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun StoreActionButton(
-    actionBar: StoreActionBarModel,
-    onClick: () -> Unit,
-) {
-    val button = actionBar.button
-    val isPrimary = button.link?.link?.contains("/visit") == true
-    val background = button.style?.backgroundColor.toColor(fallback = if (isPrimary) Pink else ColorWhite)
-    val border = button.style?.border
-    val borderModifier = if (border != null) {
-        Modifier.border(
-            BorderStroke((border.width ?: 1.0).dp, border.color.toColor(fallback = Gray20)),
-            RoundedCornerShape(12.dp),
-        )
-    } else if (!isPrimary) {
-        Modifier.border(BorderStroke(1.dp, Gray20), RoundedCornerShape(12.dp))
-    } else {
-        Modifier
-    }
-    Row(
-        modifier = Modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(background)
-            .then(borderModifier)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        val content: @Composable () -> Unit = {
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (button.imageAlignment == "END") {
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-        } else {
-            content()
         }
     }
 }

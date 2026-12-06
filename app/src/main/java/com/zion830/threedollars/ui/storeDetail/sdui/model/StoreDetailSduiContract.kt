@@ -47,6 +47,7 @@ sealed interface StoreDetailSduiUiIntent {
     data class OnImpression(val key: String, val log: SDLogModel?) : StoreDetailSduiUiIntent
 
     data class OnAdClick(val log: SDLogModel?) : StoreDetailSduiUiIntent
+    data class OnPreviewSectionAction(val event: SDActionEvent) : StoreDetailSduiUiIntent
 
     data class ScrollToFragment(val fragment: String) : StoreDetailSduiUiIntent
 
@@ -83,12 +84,15 @@ sealed interface StoreDetailSduiUiEffect {
 
     data class ScrollToSection(val index: Int) : StoreDetailSduiUiEffect
 
+    data class ExpandDetail(val scrollIndex: Int? = null) : StoreDetailSduiUiEffect
+
     data class Navigate(val destination: StoreDetailDestination) : StoreDetailSduiUiEffect
 }
 
 @Immutable
 sealed interface StoreDetailDestination {
     data class OpenLink(val link: SDLink) : StoreDetailDestination
+    data class OpenExternal(val url: String) : StoreDetailDestination
     data class Share(val url: String) : StoreDetailDestination
     data class Directions(val latitude: Double, val longitude: Double, val storeName: String) : StoreDetailDestination
     data class CopyAddress(val address: String) : StoreDetailDestination
@@ -100,7 +104,7 @@ sealed interface StoreDetailDestination {
     data class AddImage(val storeId: String) : StoreDetailDestination
     data class ShowImages(val imageUrls: List<String>, val startIndex: Int) : StoreDetailDestination
     data class EditStore(val storeId: String) : StoreDetailDestination
-    data class ReportStore(val storeId: String) : StoreDetailDestination
+    data class ReportStore(val storeId: String, val reasons: List<ReasonModel>) : StoreDetailDestination
     data class ReportReview(val storeId: String, val reviewId: Long, val reasons: List<ReasonModel>) : StoreDetailDestination
     data class ConfirmDeleteReview(val reviewId: String) : StoreDetailDestination
     data class ConfirmUseCoupon(val issuedKey: String) : StoreDetailDestination

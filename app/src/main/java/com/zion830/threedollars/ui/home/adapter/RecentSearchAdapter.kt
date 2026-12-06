@@ -35,7 +35,7 @@ class RecentSearchViewHolder(private val binding: ItemRecentSearchBinding) : Rec
         deleteClickListener: OnItemClickListener<PlaceModel>,
     ) {
         binding.tvAddress.text = item.placeName
-        binding.tvAddressDetail.text = item.roadAddressName
+        binding.tvAddressDetail.text = item.roadAddressName.ifBlank { item.addressName }
         binding.recentSearchConstraintLayout.setOnClickListener {
             searchClickListener.onClick(item)
         }

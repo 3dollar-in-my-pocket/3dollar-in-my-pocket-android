@@ -1,0 +1,1794 @@
+{
+  "sections": [
+    {
+      "type": "AD_MOB",
+      "sectionId": "AD_MOB",
+      "cards": [
+        {
+          "type": "ADMOB_CARD",
+          "cardId": "ADMOB:AD_MOB",
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "card",
+            "objectId": "admob",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          },
+          "impressionLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "card",
+            "objectId": "admob",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "IMPRESSION"
+          },
+          "height": 50,
+          "adUnitId": "ca-app-pub-5385646520024289/8287638726"
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_bottom_sheet",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "AD_MOB",
+          "section_id": "AD_MOB"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "CALLOUT",
+      "sectionId": "CALLOUT",
+      "content": {
+        "image": {
+          "url": "https://storage.threedollars.co.kr/app/group_check.png",
+          "style": {
+            "width": 21.0,
+            "height": 21.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        },
+        "text": {
+          "text": "<span style=\"font-size:14px; font-weight:600; color:#FFFFFF\">사장님이 직접 운영하시는 </span><span style=\"font-size:14px; font-weight:600; color:#FF8181\">직영점</span><span style=\"font-size:14px; font-weight:600; color:#FFFFFF\">입니다!</span>",
+          "isHtml": true,
+          "fontColor": "#FFFFFF"
+        },
+        "style": {
+          "backgroundColor": "#232323"
+        }
+      },
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "CALLOUT",
+          "section_id": "CALLOUT"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "PREVIEW",
+      "sectionId": "PREVIEW",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:20px; font-weight:700; color:#0F0F0F\">하경짱</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        },
+        "badge": {
+          "url": "https://storage.threedollars.co.kr/app/store_badge_check.png",
+          "style": {
+            "width": 18.0,
+            "height": 18.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        }
+      },
+      "metadata": {
+        "primary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">기타, 분식, 붕어빵</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/star_solid_bold.png",
+              "style": {
+                "width": 16.0,
+                "height": 16.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#5A5A5A\">5.0 (1)</span>",
+              "isHtml": true,
+              "fontColor": "#5A5A5A"
+            },
+            "contentSpacing": 2.0,
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:600; color:#787878\">영업 종료</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">도보 1분</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "separator": {
+          "url": "https://storage.threedollars.co.kr/app/rectangle_465.png",
+          "style": {
+            "width": 2.0,
+            "height": 2.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        }
+      },
+      "actionBars": [
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:600; color:#FFFFFF\">방문 인증</span>",
+              "isHtml": true,
+              "fontColor": "#FFFFFF"
+            },
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/chevron_right_4x.png",
+              "style": {
+                "width": 12.0,
+                "height": 12.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "END",
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/visit?storeId=120145"
+            },
+            "style": {
+              "backgroundColor": "#FF8181"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "button",
+            "objectId": "visit",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:600; color:#F57575\">리뷰 작성</span>",
+              "isHtml": true,
+              "fontColor": "#F57575"
+            },
+            "customAction": {
+              "actionType": "STORE_PREVIEW_SECTION_REVIEW_WRITE",
+              "extraParams": {
+                "STORE_ID": "120145",
+                "STORE_NAME": "하경짱"
+              }
+            },
+            "style": {
+              "backgroundColor": "#FFECEE",
+              "border": {
+                "color": "#FFECEE",
+                "width": 1.0
+              }
+            }
+          },
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "button",
+            "objectId": "review",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#5A5A5A\">공유</span>",
+              "isHtml": true,
+              "fontColor": "#5A5A5A"
+            },
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/share_4x.png",
+              "style": {
+                "width": 16.0,
+                "height": 16.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "customAction": {
+              "actionType": "STORE_PREVIEW_SECTION_SHARE",
+              "extraParams": {
+                "STORE_ID": "120145",
+                "STORE_TYPE": "BOSS_STORE",
+                "URL": "https://app.dev.threedollars.co.kr/store?storeId=120145&storeType=BOSS_STORE&view=collapsed"
+              }
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF",
+              "border": {
+                "color": "#E2E2E2",
+                "width": 1.0
+              }
+            }
+          },
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "button",
+            "objectId": "share",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#5A5A5A\">길안내</span>",
+              "isHtml": true,
+              "fontColor": "#5A5A5A"
+            },
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/location_line_4x.png",
+              "style": {
+                "width": 16.0,
+                "height": 16.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "customAction": {
+              "actionType": "STORE_PREVIEW_SECTION_NAVIGATION",
+              "extraParams": {
+                "LATITUDE": 37.497941,
+                "LONGITUDE": 127.027616,
+                "STORE_NAME": "하경짱"
+              }
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF",
+              "border": {
+                "color": "#E2E2E2",
+                "width": 1.0
+              }
+            }
+          },
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "button",
+            "objectId": "navigation",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          }
+        }
+      ],
+      "images": [
+        {
+          "url": "https://storage.dev.threedollars.co.kr/boss/store-certification/v1/v1-5300304e-e412-469c-bd50-4c07d52a8d91.png?width=720&height=720&fit=outside",
+          "style": {
+            "width": 158.0,
+            "height": 158.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        },
+        {
+          "url": "https://storage.dev.threedollars.co.kr/boss/store-menu/v1/v1-dbfd26eb-75e7-4813-8f84-7bccff68d0c8.jpeg?width=720&height=720&fit=outside",
+          "style": {
+            "width": 158.0,
+            "height": 158.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        }
+      ],
+      "bodies": [
+        {
+          "text": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#5A5A5A\">Gg</span>",
+            "isHtml": true,
+            "fontColor": "#5A5A5A"
+          },
+          "style": {
+            "backgroundColor": "#F4F4F4"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "focused": {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_verified_focused_27.png",
+              "style": {
+                "width": 40.0,
+                "height": 40.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "style": {
+              "backgroundColor": "#FF5C43"
+            }
+          },
+          "unfocused": {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_verified_unfocused_27.png",
+              "style": {
+                "width": 40.0,
+                "height": 36.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "style": {
+              "backgroundColor": "#FF5C43"
+            }
+          },
+          "location": {
+            "latitude": 37.497941,
+            "longitude": 127.027616
+          },
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=120145&storeType=BOSS_STORE&view=collapsed"
+          },
+          "clickLog": {
+            "screenName": "store_bottom_sheet",
+            "objectType": "marker",
+            "objectId": "store",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          }
+        }
+      ],
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      },
+      "additionalInfos": {
+        "type": "STORE",
+        "isSubscriber": false,
+        "storeId": "120145",
+        "storeType": "BOSS_STORE"
+      }
+    },
+    {
+      "type": "TAB",
+      "sectionId": "TAB",
+      "tabs": [
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:16px; font-weight:700; color:#787878\">홈</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/stores/120145#PREVIEW"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "bar",
+            "objectId": "tab",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE",
+              "tabId": "HOME"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:16px; font-weight:700; color:#787878\">소식</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/stores/120145#POST"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "bar",
+            "objectId": "tab",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE",
+              "tabId": "POST"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:16px; font-weight:700; color:#787878\">정보 &amp; 메뉴</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/stores/120145#INFO"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "bar",
+            "objectId": "tab",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE",
+              "tabId": "INFO"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:16px; font-weight:700; color:#787878\">사진</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/stores/120145#IMAGE"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "bar",
+            "objectId": "tab",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE",
+              "tabId": "IMAGE"
+            },
+            "eventType": "CLICK"
+          }
+        },
+        {
+          "type": "ACTION_BAR",
+          "button": {
+            "text": {
+              "text": "<span style=\"font-size:16px; font-weight:700; color:#787878\">리뷰 1</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "link": {
+              "type": "APP_SCHEME",
+              "link": "/stores/120145#REVIEW"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "bar",
+            "objectId": "tab",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE",
+              "tabId": "REVIEW"
+            },
+            "eventType": "CLICK"
+          }
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "TAB",
+          "section_id": "TAB"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "EDIT",
+      "sectionId": "EDIT",
+      "map": {
+        "location": {
+          "latitude": 37.497941,
+          "longitude": 127.027616
+        },
+        "footerRight": {
+          "type": "ACTION_BAR",
+          "button": {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/zoom_3x.png",
+              "style": {
+                "width": 20.0,
+                "height": 20.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "customAction": {
+              "actionType": "STORE_EDIT_SECTION_MAP_ENLARGE",
+              "extraParams": {}
+            },
+            "clickLog": {
+              "screenName": "store_detail",
+              "objectType": "button",
+              "objectId": "map_enlarge",
+              "extraParameters": {
+                "store_id": "120145",
+                "store_type": "BOSS_STORE"
+              },
+              "eventType": "CLICK"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        }
+      },
+      "actionBars": [],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "EDIT",
+          "section_id": "EDIT"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "POST",
+      "sectionId": "POST",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">가게 소식</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "cards": [
+        {
+          "cardId": "POST:79",
+          "header": {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/menu/v1-etc.png",
+              "style": {
+                "width": 40.0,
+                "height": 40.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:700; color:#0F0F0F\">하경짱</span>",
+              "isHtml": true,
+              "fontColor": "#0F0F0F"
+            },
+            "additionalText": {
+              "text": "<span style=\"font-size:12px; font-weight:400; color:#969696\">2025.10.11</span>",
+              "isHtml": true,
+              "fontColor": "#969696"
+            },
+            "contentSpacing": 8.0,
+            "style": {
+              "backgroundColor": "#FAFAFA"
+            }
+          },
+          "images": [],
+          "body": {
+            "text": "<span style=\"font-size:14px; font-weight:400; color:#1A1A1A\">안녕하세용~~~~ 재미지다</span>",
+            "isHtml": true,
+            "fontColor": "#1A1A1A"
+          },
+          "like": {
+            "selected": {
+              "text": {
+                "text": "<span style=\"font-size:10px; font-weight:500; color:#FF5C43\">좋아요 1</span>",
+                "isHtml": true,
+                "fontColor": "#FF5C43"
+              },
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/heart_fill.png",
+                "style": {
+                  "width": 16.0,
+                  "height": 16.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "customAction": {
+                "actionType": "STORE_POST_SECTION_CANCEL_LIKE",
+                "extraParams": {
+                  "STORE_ID": "120145",
+                  "POST_ID": "79",
+                  "STICKER_ID": "LIKE"
+                }
+              },
+              "clickLog": {
+                "screenName": "store_detail",
+                "objectType": "button",
+                "objectId": "post_like",
+                "extraParameters": {
+                  "store_id": "120145",
+                  "store_type": "BOSS_STORE",
+                  "type": "cancel",
+                  "post_id": "79"
+                },
+                "eventType": "CLICK"
+              },
+              "style": {
+                "backgroundColor": "#FAFAFA"
+              }
+            },
+            "unselected": {
+              "text": {
+                "text": "<span style=\"font-size:10px; font-weight:500; color:#191919\">좋아요 1</span>",
+                "isHtml": true,
+                "fontColor": "#191919"
+              },
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/heart_line.png",
+                "style": {
+                  "width": 16.0,
+                  "height": 16.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "customAction": {
+                "actionType": "STORE_POST_SECTION_ADD_LIKE",
+                "extraParams": {
+                  "STORE_ID": "120145",
+                  "POST_ID": "79",
+                  "STICKER_ID": "LIKE"
+                }
+              },
+              "clickLog": {
+                "screenName": "store_detail",
+                "objectType": "button",
+                "objectId": "post_like",
+                "extraParameters": {
+                  "store_id": "120145",
+                  "store_type": "BOSS_STORE",
+                  "type": "add",
+                  "post_id": "79"
+                },
+                "eventType": "CLICK"
+              },
+              "style": {
+                "backgroundColor": "#FAFAFA"
+              }
+            },
+            "isSelected": false
+          },
+          "style": {
+            "backgroundColor": "#FAFAFA"
+          }
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "POST",
+          "section_id": "POST"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "INFO_V2",
+      "sectionId": "INFO",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">가게 정보 &amp; 메뉴</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        },
+        "subTitle": {
+          "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">2026.01.11 업데이트</span>",
+          "isHtml": true,
+          "fontColor": "#787878"
+        }
+      },
+      "imageGallery": {
+        "images": [
+          {
+            "url": "https://storage.dev.threedollars.co.kr/boss/store-certification/v1/v1-5300304e-e412-469c-bd50-4c07d52a8d91.png?width=1080&height=1080&fit=outside",
+            "style": {
+              "width": 288.0,
+              "height": 180.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          }
+        ]
+      },
+      "accountCards": [],
+      "menuListCard": {
+        "items": [
+          {
+            "image": {
+              "url": "https://storage.dev.threedollars.co.kr/boss/store-menu/v1/v1-dbfd26eb-75e7-4813-8f84-7bccff68d0c8.jpeg?width=240&height=240&fit=outside",
+              "style": {
+                "width": 44.0,
+                "height": 44.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "primaryText": {
+              "text": "<span style=\"font-size:12px; font-weight:500; color:#0F0F0F\">Gg</span>",
+              "isHtml": true,
+              "fontColor": "#0F0F0F"
+            },
+            "secondaryText": {
+              "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">100원</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            }
+          }
+        ],
+        "style": {
+          "backgroundColor": "#FAFAFA"
+        }
+      },
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "INFO",
+          "section_id": "INFO"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "APPEARANCE_DAY",
+      "sectionId": "APPEARANCE_DAY",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">영업 일정</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "items": [
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">월요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">화요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">수요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">목요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">금요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">토요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        },
+        {
+          "leadingText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">일요일</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "primaryText": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#969696\">휴무</span>",
+            "isHtml": true,
+            "fontColor": "#969696"
+          },
+          "secondaryText": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#787878\">-</span>",
+            "isHtml": true,
+            "fontColor": "#787878"
+          },
+          "style": {
+            "backgroundColor": "#F8F8F8"
+          }
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "APPEARANCE_DAY",
+          "section_id": "APPEARANCE_DAY"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "IMAGE",
+      "sectionId": "IMAGE",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">가게 사진 </span><span style=\"font-size:16px; font-weight:400; color:#0F0F0F\">0개</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        },
+        "trailingAction": {
+          "text": {
+            "text": "<span style=\"font-size:12px; font-weight:700; color:#FF8181\">사진 제보</span>",
+            "isHtml": true,
+            "fontColor": "#FF8181"
+          },
+          "customAction": {
+            "actionType": "STORE_IMAGE_SECTION_ADD_IMAGE",
+            "extraParams": {
+              "STORE_ID": "120145"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "button",
+            "objectId": "report_image",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      },
+      "cards": [],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "IMAGE",
+          "section_id": "IMAGE"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "VISIT",
+      "sectionId": "VISIT",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">최근 방문 인증 내역이 없어요 :(</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "summary": {
+        "chips": [
+          {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/visit_success.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#0F0F0F\">방문 성공 </span><span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">0명</span>",
+              "isHtml": true,
+              "fontColor": "#0F0F0F"
+            },
+            "contentSpacing": 8.0,
+            "style": {
+              "backgroundColor": "#F1FFF8"
+            }
+          },
+          {
+            "image": {
+              "url": "https://storage.threedollars.co.kr/app/visit_failed.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            "imageAlignment": "START",
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#0F0F0F\">방문 실패 </span><span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">0명</span>",
+              "isHtml": true,
+              "fontColor": "#0F0F0F"
+            },
+            "contentSpacing": 2.0,
+            "style": {
+              "backgroundColor": "#FFEFEF"
+            }
+          }
+        ]
+      },
+      "history": {
+        "items": [],
+        "style": {
+          "backgroundColor": "#FAFAFA"
+        }
+      },
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "VISIT",
+          "section_id": "VISIT"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "REVIEW",
+      "sectionId": "REVIEW",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">방문자 리뷰 </span><span style=\"font-size:16px; font-weight:400; color:#0F0F0F\">1개</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        },
+        "trailingAction": {
+          "text": {
+            "text": "<span style=\"font-size:12px; font-weight:700; color:#FF8181\">리뷰 쓰기</span>",
+            "isHtml": true,
+            "fontColor": "#FF8181"
+          },
+          "customAction": {
+            "actionType": "STORE_REVIEW_SECTION_REVIEW_WRITE",
+            "extraParams": {
+              "STORE_ID": "120145",
+              "STORE_NAME": "하경짱"
+            }
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "button",
+            "objectId": "write_review",
+            "extraParameters": {
+              "store_id": "120145",
+              "store_type": "BOSS_STORE"
+            },
+            "eventType": "CLICK"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          }
+        }
+      },
+      "summary": {
+        "title": {
+          "text": "<span style=\"font-size:10px; font-weight:500; color:#969696\">평균 별점</span>",
+          "isHtml": true,
+          "fontColor": "#969696"
+        },
+        "stars": {
+          "images": [
+            {
+              "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            {
+              "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            {
+              "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            {
+              "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            },
+            {
+              "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+              "style": {
+                "width": 24.0,
+                "height": 24.0,
+                "dimmed": false,
+                "alpha": 1.0
+              }
+            }
+          ],
+          "style": {
+            "backgroundColor": "#FFEFEF"
+          }
+        },
+        "rating": {
+          "text": "<span style=\"font-size:20px; font-weight:600; color:#2E2E2E\">5.0점</span>",
+          "isHtml": true,
+          "fontColor": "#2E2E2E"
+        },
+        "style": {
+          "backgroundColor": "#FFEFEF"
+        }
+      },
+      "cards": [
+        {
+          "cardId": "R:100508",
+          "header": {
+            "title": {
+              "text": "<span style=\"font-size:12px; font-weight:500; color:#2E2E2E\">익명의 제보자</span>",
+              "isHtml": true,
+              "fontColor": "#2E2E2E"
+            },
+            "subTitle": {
+              "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">2026.01.11</span>",
+              "isHtml": true,
+              "fontColor": "#B7B7B7"
+            },
+            "trailingAction": {
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:700; color:#787878\">신고</span>",
+                "isHtml": true,
+                "fontColor": "#787878"
+              },
+              "customAction": {
+                "actionType": "STORE_REVIEW_SECTION_REPORT",
+                "extraParams": {
+                  "STORE_ID": "120145",
+                  "REVIEW_ID": "100508"
+                }
+              },
+              "clickLog": {
+                "screenName": "store_detail",
+                "objectType": "button",
+                "objectId": "review_report",
+                "extraParameters": {
+                  "store_id": "120145",
+                  "store_type": "BOSS_STORE",
+                  "review_id": "100508"
+                },
+                "eventType": "CLICK"
+              },
+              "style": {
+                "backgroundColor": "#FAFAFA"
+              }
+            }
+          },
+          "metadata": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/medal/v1-newbie-default.png?version=1",
+                "style": {
+                  "width": 16.0,
+                  "height": 16.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:10px; font-weight:500; color:#FF8181\">따끈따끈한 뉴비</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "contentSpacing": 2.0,
+              "style": {
+                "backgroundColor": "#FFEFEF"
+              }
+            }
+          ],
+          "stars": {
+            "images": [
+              {
+                "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              {
+                "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              {
+                "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              {
+                "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              {
+                "url": "https://storage.threedollars.co.kr/app/start_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              }
+            ],
+            "style": {
+              "backgroundColor": "#FFEFEF"
+            }
+          },
+          "images": [],
+          "body": {
+            "text": "<span style=\"font-size:14px; font-weight:400; color:#2E2E2E\">Gg</span>",
+            "isHtml": true,
+            "fontColor": "#2E2E2E"
+          },
+          "like": {
+            "selected": {
+              "text": {
+                "text": "<span style=\"font-size:10px; font-weight:500; color:#FF5C43\">좋아요 0</span>",
+                "isHtml": true,
+                "fontColor": "#FF5C43"
+              },
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/heart_fill.png",
+                "style": {
+                  "width": 16.0,
+                  "height": 16.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "customAction": {
+                "actionType": "STORE_REVIEW_SECTION_CANCEL_LIKE",
+                "extraParams": {
+                  "STORE_ID": "120145",
+                  "REVIEW_ID": "100508",
+                  "STICKER_ID": "LIKE"
+                }
+              },
+              "clickLog": {
+                "screenName": "store_detail",
+                "objectType": "button",
+                "objectId": "review_like",
+                "extraParameters": {
+                  "store_id": "120145",
+                  "store_type": "BOSS_STORE",
+                  "type": "cancel",
+                  "review_id": "100508"
+                },
+                "eventType": "CLICK"
+              },
+              "style": {
+                "backgroundColor": "#FAFAFA"
+              }
+            },
+            "unselected": {
+              "text": {
+                "text": "<span style=\"font-size:10px; font-weight:500; color:#191919\">좋아요 0</span>",
+                "isHtml": true,
+                "fontColor": "#191919"
+              },
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/heart_line.png",
+                "style": {
+                  "width": 16.0,
+                  "height": 16.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "customAction": {
+                "actionType": "STORE_REVIEW_SECTION_ADD_LIKE",
+                "extraParams": {
+                  "STORE_ID": "120145",
+                  "REVIEW_ID": "100508",
+                  "STICKER_ID": "LIKE"
+                }
+              },
+              "clickLog": {
+                "screenName": "store_detail",
+                "objectType": "button",
+                "objectId": "review_like",
+                "extraParameters": {
+                  "store_id": "120145",
+                  "store_type": "BOSS_STORE",
+                  "type": "add",
+                  "review_id": "100508"
+                },
+                "eventType": "CLICK"
+              },
+              "style": {
+                "backgroundColor": "#FAFAFA"
+              }
+            },
+            "isSelected": false
+          },
+          "style": {
+            "backgroundColor": "#FAFAFA"
+          }
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "section",
+        "objectId": "store_section",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "section_type": "REVIEW",
+          "section_id": "REVIEW"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    },
+    {
+      "type": "RELATED_STORES",
+      "sectionId": "RELATED_STORES",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">바로 가 볼 만한 </span><span style=\"font-size:16px; font-weight:700; color:#FF8181\">근처 </span><span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">가게</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "cards": [
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806246",
+          "image": {
+            "url": "https://storage.threedollars.co.kr/menu/v1_bungeoppang.png?version=1",
+            "style": {
+              "width": 68.0,
+              "height": 68.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">TH1486 tes...</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/star_gray.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">0.0 (0)</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "contextLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">0m</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806246&storeType=USER_STORE&view=expanded"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "card",
+            "objectId": "recommendStore",
+            "extraParameters": {
+              "store_id": "12806246",
+              "store_type": "USER_STORE",
+              "base_store_id": "120145",
+              "experiment_key": "abtest_related_store_content_type",
+              "experiment_variant": "nearby"
+            },
+            "eventType": "CLICK"
+          },
+          "refs": [
+            {
+              "type": "STORE",
+              "storeId": "12806246",
+              "storeType": "USER_STORE"
+            }
+          ]
+        },
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806244",
+          "image": {
+            "url": "https://storage.threedollars.co.kr/menu/v1-etc.png",
+            "style": {
+              "width": 68.0,
+              "height": 68.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">TH1485 tes...</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/star_gray.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">0.0 (0)</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "contextLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">0m</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806244&storeType=USER_STORE&view=expanded"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "card",
+            "objectId": "recommendStore",
+            "extraParameters": {
+              "store_id": "12806244",
+              "store_type": "USER_STORE",
+              "base_store_id": "120145",
+              "experiment_key": "abtest_related_store_content_type",
+              "experiment_variant": "nearby"
+            },
+            "eventType": "CLICK"
+          },
+          "refs": [
+            {
+              "type": "STORE",
+              "storeId": "12806244",
+              "storeType": "USER_STORE"
+            }
+          ]
+        },
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806203",
+          "image": {
+            "url": "https://storage.threedollars.co.kr/menu/v1_bungeoppang.png?version=1",
+            "style": {
+              "width": 68.0,
+              "height": 68.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">서울붕어베이커리</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/star_gray.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">0.0 (0)</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "contextLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_pink.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">379m</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "contentSpacing": 2.0
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806203&storeType=USER_STORE&view=expanded"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "store_detail",
+            "objectType": "card",
+            "objectId": "recommendStore",
+            "extraParameters": {
+              "store_id": "12806203",
+              "store_type": "USER_STORE",
+              "base_store_id": "120145",
+              "experiment_key": "abtest_related_store_content_type",
+              "experiment_variant": "nearby"
+            },
+            "eventType": "CLICK"
+          },
+          "refs": [
+            {
+              "type": "STORE",
+              "storeId": "12806203",
+              "storeType": "USER_STORE"
+            }
+          ]
+        }
+      ],
+      "reference": [
+        {
+          "type": "EXPERIMENT",
+          "experimentKey": "abtest_related_store_content_type",
+          "variant": "nearby"
+        }
+      ],
+      "impressionLog": {
+        "screenName": "store_detail",
+        "objectType": "carousel",
+        "objectId": "recommendStore",
+        "extraParameters": {
+          "store_id": "120145",
+          "store_type": "BOSS_STORE",
+          "experiment_key": "abtest_related_store_content_type",
+          "experiment_variant": "nearby"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      }
+    }
+  ],
+  "viewLog": {
+    "screenName": "store_bottom_sheet",
+    "extraParameters": {
+      "store_id": "120145",
+      "store_type": "BOSS_STORE"
+    },
+    "eventType": "PAGE_VIEW"
+  }
+}

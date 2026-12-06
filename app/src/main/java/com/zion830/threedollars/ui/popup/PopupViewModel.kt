@@ -30,6 +30,11 @@ class PopupViewModel @Inject constructor(private val homeRepository: HomeReposit
     private val _categoryIconAd: MutableStateFlow<List<AdvertisementModelV2>?> = MutableStateFlow(null)
     val categoryIconAd = _categoryIconAd.asStateFlow()
 
+    private val splashPopupGate = SplashPopupGate()
+
+    fun consumeSplashPopup(popups: List<AdvertisementModelV2>, isHiddenToday: Boolean): Boolean =
+        splashPopupGate.consume(hasPopups = popups.isNotEmpty(), isHiddenToday = isHiddenToday)
+
     fun getPopups(
         position: AdvertisementsPosition,
         latLng: LatLng,

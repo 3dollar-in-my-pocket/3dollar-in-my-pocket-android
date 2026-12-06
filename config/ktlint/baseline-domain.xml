@@ -118,30 +118,12 @@
     <file name="src/main/java/com/threedollar/domain/home/data/store/DeleteResultModel.kt">
         <error line="3" column="60" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/DeleteType.kt">
-        <error line="8" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/domain/home/data/store/ExtraModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="9" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/home/data/store/FavoriteModel.kt">
         <error line="6" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FeedbackModel.kt">
-        <error line="9" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FeedbackType.kt">
-        <error line="5" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FoodTruckReviewModel.kt">
-        <error line="4" column="1" source="standard:indent" />
-        <error line="5" column="1" source="standard:indent" />
-        <error line="6" column="1" source="standard:indent" />
-        <error line="7" column="1" source="standard:indent" />
-        <error line="8" column="1" source="standard:indent" />
-        <error line="9" column="1" source="standard:indent" />
-        <error line="9" column="5" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/home/data/store/HistoriesContentModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -285,13 +267,6 @@
     <file name="src/main/java/com/threedollar/domain/home/data/user/UserModel.kt">
         <error line="12" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/domain/home/repository/HomeRepository.kt">
-        <error line="33" column="18" source="standard:parameter-list-spacing" />
-        <error line="33" column="19" source="standard:colon-spacing" />
-        <error line="100" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="111" column="64" source="standard:parameter-list-spacing" />
-        <error line="111" column="65" source="standard:colon-spacing" />
-    </file>
     <file name="src/main/java/com/threedollar/domain/home/request/FilterConditionsTypeModel.kt">
         <error line="5" column="1" source="standard:final-newline" />
     </file>
@@ -314,9 +289,6 @@
     <file name="src/main/java/com/threedollar/domain/login/data/AccessCheckModel.kt">
         <error line="7" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/domain/login/model/FeedbackTypeModel.kt">
-        <error line="7" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/domain/login/model/UnavailableNameException.kt">
         <error line="3" column="44" source="standard:final-newline" />
     </file>
@@ -337,9 +309,6 @@
     </file>
     <file name="src/main/java/com/threedollar/domain/my/model/FavoriteStoresModel.kt">
         <error line="34" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/my/model/UserInfoModel.kt">
-        <error line="32" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/my/model/UserInfoUpdateModel.kt">
         <error line="6" column="1" source="standard:final-newline" />
