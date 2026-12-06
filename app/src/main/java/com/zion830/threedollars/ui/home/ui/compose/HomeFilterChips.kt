@@ -31,13 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import base.compose.ColorWhite
 import base.compose.Gray30
 import base.compose.Gray70
@@ -179,7 +180,7 @@ private fun HomeFilterSelectedCategoryChip(
         style = current?.style ?: chip.style ?: DEFAULT_SELECTED_CATEGORY_STYLE,
         contentDescription = chip.accessibilityText(),
     ) {
-        HomeFilterChipContent(chip = chip)
+        HomeFilterChipContent(chip = chip, textAppearance = current.selectedCategoryTextAppearance())
         Box(
             modifier = Modifier
                 .padding(start = 4.dp)
@@ -255,15 +256,18 @@ private fun HomeFilterChipSurface(
 }
 
 @Composable
-private fun HomeFilterChipContent(chip: SDChipModel) {
+private fun HomeFilterChipContent(
+    chip: SDChipModel,
+    textAppearance: HomeFilterTextAppearance = DefaultHomeFilterTextAppearance,
+) {
     chip.image?.let { image ->
         HomeFilterImage(image = image)
         Spacer(modifier = Modifier.width(4.dp))
     }
-    HomeFilterText(text = chip.text)
+    HomeFilterText(text = chip.text, appearance = textAppearance)
     chip.additionalText?.let { additionalText ->
         Spacer(modifier = Modifier.width(4.dp))
-        HomeFilterText(text = additionalText)
+        HomeFilterText(text = additionalText, appearance = textAppearance)
     }
 }
 
@@ -282,12 +286,16 @@ private fun HomeFilterImage(image: SDImageModel) {
 }
 
 @Composable
-private fun HomeFilterText(text: SDTextModel) {
+private fun HomeFilterText(
+    text: SDTextModel,
+    appearance: HomeFilterTextAppearance = DefaultHomeFilterTextAppearance,
+) {
+    val fontScale = LocalDensity.current.fontScale
     SDText(
         model = SduiTextModel(text = text.text, isHtml = text.isHtml, fontColor = text.fontColor),
         color = text.fontColor.toColor(fallback = Gray70),
-        fontWeight = text.fontWeight.toServerDrivenFontWeight(FontWeight.SemiBold),
-        fontSize = dpToSp(14),
+        fontWeight = text.fontWeight.toServerDrivenFontWeight(appearance.fontWeight),
+        fontSize = (appearance.fontSizeDp / fontScale).sp,
         lineHeight = dpToSp(20),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

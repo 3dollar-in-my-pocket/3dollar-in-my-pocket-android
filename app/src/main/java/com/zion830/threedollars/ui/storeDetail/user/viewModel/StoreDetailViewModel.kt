@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
+import androidx.paging.insertHeaderItem
 import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.domain.home.data.store.FavoriteModel
 import com.threedollar.domain.home.data.store.ImageContentModel
@@ -77,6 +78,9 @@ class StoreDetailViewModel @Inject constructor(
 
     private val _imagePagingData = MutableStateFlow<PagingData<ImageContentModel>?>(null)
     val imagePagingData get() = _imagePagingData
+    private val imageLocalChanges = MutableStateFlow(StoreImageLocalChanges())
+    private var imageJob: Job? = null
+    private var loadedImageStoreId: Int? = null
 
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData get() = _reviewPagingData
@@ -201,7 +205,7 @@ class StoreDetailViewModel @Inject constructor(
             if (result == null) {
                 _serverError.emit("인터넷이 불안정해요.")
             } else {
-                getImage(storeId)
+                imageLocalChanges.update { it.prependUploaded(result.data.orEmpty()) }
             }
             _uploadImageStatus.emit(false)
         }
@@ -214,7 +218,10 @@ class StoreDetailViewModel @Inject constructor(
     fun deletePhoto(selectedImage: ImageContentModel?) {
         viewModelScope.launch(coroutineExceptionHandler) {
             selectedImage?.let {
-                homeRepository.deleteImage(selectedImage.imageId).collect { _photoDeleted.emit(it.ok) }
+                homeRepository.deleteImage(selectedImage.imageId).collect {
+                    if (it.ok) imageLocalChanges.update { changes -> changes.delete(selectedImage.imageId) }
+                    _photoDeleted.emit(it.ok)
+                }
             }
         }
     }
@@ -249,13 +256,28 @@ class StoreDetailViewModel @Inject constructor(
         }
     }
 
+    fun loadImagesIfNeeded(storeId: Int) {
+        if (loadedImageStoreId != storeId) getImage(storeId)
+    }
+
     fun getImage(storeId: Int) {
-        viewModelScope.launch {
-            homeRepository.getStoreImages(storeId).cachedIn(viewModelScope).collect {
+        imageJob?.cancel()
+        loadedImageStoreId = storeId
+        imageLocalChanges.value = StoreImageLocalChanges()
+        imageJob = viewModelScope.launch {
+            val serverImages = homeRepository.getStoreImages(storeId).cachedIn(this)
+            combine(serverImages, imageLocalChanges) { pagingData, changes ->
+                pagingData.withLocalChanges(changes)
+            }.cachedIn(this).collect {
                 _imagePagingData.value = it
             }
         }
     }
+
+    private fun PagingData<ImageContentModel>.withLocalChanges(changes: StoreImageLocalChanges) =
+        changes.uploadedImages.asReversed().fold(filter { !changes.hidesFromServerList(it) }) { pagingData, image ->
+            pagingData.insertHeaderItem(item = image)
+        }
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()

@@ -49,6 +49,7 @@ import com.threedollar.common.utils.GlobalEvent
 import com.threedollar.common.utils.SharedPrefUtils
 import com.zion830.threedollars.databinding.ActivityHomeBinding
 import com.zion830.threedollars.ui.main.MainTab
+import com.zion830.threedollars.ui.main.MainTabDeepLinkTarget
 import com.zion830.threedollars.ui.main.MainTabDestination
 import com.zion830.threedollars.ui.main.MainTabResolver
 import com.zion830.threedollars.ui.main.MainTabStore
@@ -89,6 +90,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     private var isFirstCreate = false
 
     private var pendingTabId: String? = null
+    private var hasTabLoadFailed = false
 
     override fun initView() {
         setDarkSystemBars()
@@ -149,7 +151,11 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
 
     private fun loadTabsWithoutSplash(navController: NavController) {
         lifecycleScope.launch {
-            if (!mainTabStore.load()) return@launch
+            if (!mainTabStore.load()) {
+                hasTabLoadFailed = true
+                selectHomeIfTabStillPending()
+                return@launch
+            }
             mainTabs = MainTabResolver.resolve(mainTabStore.tabs, WebTabUrl.baseUrl(BuildConfig.DEBUG))
             buildTabMenu()
             navController.currentBackStackEntry?.let { entry ->
@@ -301,11 +307,22 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     }
 
     private fun selectTabById(tabId: String) {
-        val tab = mainTabs.firstOrNull { it.id.equals(tabId, ignoreCase = true) }
-        when {
-            tab != null -> selectTabWithoutClickLog(tab)
-            mainTabStore.tabs == null -> pendingTabId = tabId
+        val target = MainTabDeepLinkTarget.of(
+            tabs = mainTabs,
+            tabId = tabId,
+            isTabListLoaded = mainTabStore.tabs != null || hasTabLoadFailed,
+        )
+        when (target) {
+            is MainTabDeepLinkTarget.Tab -> selectTabWithoutClickLog(target.tab)
+            MainTabDeepLinkTarget.WaitForTabs -> pendingTabId = tabId
+            MainTabDeepLinkTarget.Home -> selectTabWithoutClickLog(MainTabDestination.Home)
         }
+    }
+
+    private fun selectHomeIfTabStillPending() {
+        if (pendingTabId == null) return
+        pendingTabId = null
+        selectTabWithoutClickLog(MainTabDestination.Home)
     }
 
     private fun selectInitialTab() {
@@ -315,6 +332,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isFirstCreate = savedInstanceState == null
+        if (!isFirstCreate) intent.removeExtra(DynamicLinkActivity.BROWSER)
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) resumePendingLink(intent)
     }
@@ -433,12 +451,13 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
                 if (isStoreLanding) closeScreensAboveHome()
                 selectTabWithoutClickLog(MainTabDestination.Home)
             }
-        } else if (intent.getStringExtra(DynamicLinkActivity.TAB).isNotNullOrEmpty()) {
+        } else if (intent.hasExtra(DynamicLinkActivity.TAB)) {
             val tabId = intent.getStringExtra(DynamicLinkActivity.TAB).orEmpty()
             intent.removeExtra(DynamicLinkActivity.TAB)
             binding.navView.post { selectTabById(tabId) }
         } else if (intent.getStringExtra(DynamicLinkActivity.BROWSER).isNotNullOrEmpty()) {
             val url = intent.getStringExtra(DynamicLinkActivity.BROWSER).orEmpty()
+            intent.removeExtra(DynamicLinkActivity.BROWSER)
             startActivity(WebActivity.getIntent(this, url))
         }
     }
@@ -464,7 +483,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             binding.navView.isVisible = state
         }
     }
-
 
     companion object {
 

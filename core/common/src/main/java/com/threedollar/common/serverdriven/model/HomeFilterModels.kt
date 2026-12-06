@@ -139,6 +139,8 @@ data class HomeFilterCurrentCategory(
     val fontColor: String?,
     val style: SDSurfaceStyleModel?,
     val clickLog: SDClickLogModel?,
+    val fontSize: Double? = null,
+    val fontWeight: Int? = null,
 )
 
 data class HomeFilterRadioOption(

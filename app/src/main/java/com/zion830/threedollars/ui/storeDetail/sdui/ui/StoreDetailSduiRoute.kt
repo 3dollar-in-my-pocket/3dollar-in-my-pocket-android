@@ -122,14 +122,21 @@ fun StoreDetailSduiEffects(
     viewModel: StoreDetailSduiViewModel,
     navigator: StoreDetailSduiNavigator,
     listState: LazyListState,
+    onExpandDetail: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val tabHeightPx = with(LocalDensity.current) { SDStoreTabSectionDefaults.Height.roundToPx() }
+    val scrollTo: (Int) -> Unit = { index ->
+        scope.launch { listState.scrollToSection(index, viewModel.state.value.sections, tabHeightPx) }
+    }
     FlowWithLifecycleEffect(viewModel.effect) { effect ->
-        if (effect is StoreDetailSduiUiEffect.ScrollToSection) {
-            scope.launch { listState.scrollToSection(effect.index, viewModel.state.value.sections, tabHeightPx) }
-        } else {
-            navigator.handleEffect(effect)
+        when (effect) {
+            is StoreDetailSduiUiEffect.ScrollToSection -> scrollTo(effect.index)
+            is StoreDetailSduiUiEffect.ExpandDetail -> {
+                onExpandDetail()
+                effect.scrollIndex?.let(scrollTo)
+            }
+            else -> navigator.handleEffect(effect)
         }
     }
 }
