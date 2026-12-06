@@ -14,7 +14,9 @@ import androidx.lifecycle.lifecycleScope
 import com.threedollar.common.ext.addNewFragment
 import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.domain.home.data.store.ImageModel
+import com.zion830.threedollars.AppLink
 import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.dialog.DeleteStoreDialog
 import com.zion830.threedollars.ui.dialog.DirectionBottomDialog
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
@@ -111,7 +113,7 @@ class StoreDetailSduiNavigator(
     private fun openLink(destination: StoreDetailDestination.OpenLink) {
         val link = destination.link.link?.takeIf { it.isNotBlank() } ?: return
         when {
-            destination.link.type == SDLinkType.WEB -> activity.startActivitySafely(Intent(Intent.ACTION_VIEW, link.toUri()))
+            destination.link.type == SDLinkType.WEB -> activity.openAppLink(AppLink.TYPE_WEB, link)
             link.startsWith(TEL_SCHEME) -> activity.startActivitySafely(Intent(Intent.ACTION_DIAL, link.toUri()))
             else -> DynamicLinkActivity.launch(activity, link)
         }
@@ -224,7 +226,6 @@ class StoreDetailSduiNavigator(
             .setNegativeButton(CommonR.string.cancel, null)
             .show()
     }
-
 
     private fun Context.startActivitySafely(intent: Intent) {
         try {
