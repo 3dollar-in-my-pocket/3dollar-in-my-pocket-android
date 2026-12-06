@@ -371,21 +371,17 @@
     <string name="str_review_description">이 가게에서 가장 좋았던 점은 무엇인가요?</string>
     <string name="str_review_choice_description">여러개의 리뷰를 선택할 수 있습니다.</string>
     <string name="food_truck_review_count">%d개</string>
-    <string name="review_user_tab_title">유저 제보 가게</string>
-    <string name="review_boss_tab_title">사장님 직영점</string>
     <string name="review_report_dialog_title">신고</string>
     <string name="review_report_already_message">이미 신고한 댓글입니다!</string>
     <string name="report_confirm">확인</string>
     <string name="report_completed">신고 완료!</string>
     
     <!-- Boss Review -->
-    <string name="boss_review_feedback_question">이 가게에서 가장 좋았던 점은 무엇인가요?</string>
     <string name="boss_review_choice_description">여러개의 리뷰를 선택할 수 있습니다.</string>
     <string name="boss_review_recommend_question">이 가게를 추천하시나요?</string>
     <string name="boss_review_content_hint">리뷰를 남겨주세요(300자 이내)</string>
     <string name="boss_review_add_photo">사진 추가하기</string>
     <string name="boss_review_submit">리뷰 남기기 완료!</string>
-    <string name="boss_review_feedback_required">피드백을 선택해주세요.</string>
     <string name="boss_review_rating_required">별점을 선택해주세요.</string>
     <string name="boss_review_content_required">리뷰 내용을 입력해주세요.</string>
     <string name="boss_review_image_todo">이미지 선택 기능은 추후 구현 예정입니다.</string>
@@ -484,10 +480,6 @@
     <string name="feedback">1:1 문의</string>
     <string name="faq_message">어떤 점이 궁금하셨나요?</string>
     <string name="question">Q. %s</string>
-    <string name="str_feedback_title">피드백</string>
-    <string name="str_feedback_write">피드백/리뷰 작성하기</string>
-    <string name="str_feedback_count_html">피드백 %d개</string>
-    <string name="str_feedback_count">%d개</string>
     <string name="team_introduce">가슴속 3천원 팀원 소개</string>
     
     <!-- Login Feature -->
@@ -555,7 +547,6 @@
     <string name="sns">SNS</string>
     <string name="owner_one_word">사장님 한마디</string>
     <string name="shortcut">바로가기</string>
-    <string name="store_feedback">가게 평가 </string>
     <string name="ready_ing">준비중</string>
     <string name="getting_ready_now">지금은 준비중이에요! 🧑‍🍳</string>
     <string name="food_truck_tool_tip">여기를 눌러 푸드트럭 위치를 볼 수 있어요!\n이제 푸드트럭 음식도 즐겨보세요💚</string>

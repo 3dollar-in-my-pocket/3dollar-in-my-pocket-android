@@ -9,7 +9,6 @@ import com.threedollar.domain.home.data.store.AroundStoreModel
 import com.threedollar.domain.home.data.store.BossStoreDetailModel
 import com.threedollar.domain.home.data.store.DeleteResultModel
 import com.threedollar.domain.home.data.store.EditStoreReviewModel
-import com.threedollar.domain.home.data.store.FoodTruckReviewModel
 import com.threedollar.domain.home.data.store.ImageContentModel
 import com.threedollar.domain.home.data.store.PostUserStoreModel
 import com.threedollar.domain.home.data.store.ReportReasonsModel
@@ -66,8 +65,6 @@ interface HomeRepository {
     fun putFavorite(storeId: String): Flow<BaseResponse<String>>
 
     fun deleteFavorite(storeId: String): Flow<BaseResponse<String>>
-
-    fun getFeedbackFull(targetType: String, targetId: String): Flow<BaseResponse<List<FoodTruckReviewModel>>>
 
     fun deleteStore(storeId: Int, deleteReasonType: String): Flow<BaseResponse<DeleteResultModel>>
 

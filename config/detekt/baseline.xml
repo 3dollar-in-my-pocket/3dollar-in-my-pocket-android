@@ -37,7 +37,6 @@
     <ID>CyclomaticComplexMethod:ZoomImageView.kt$ZoomImageView$override fun onTouchEvent(event: MotionEvent): Boolean</ID>
     <ID>EmptyCatchBlock:LoginRequestDialog.kt$LoginRequestDialog${ }</ID>
     <ID>EmptyCatchBlock:SignUpActivity.kt$SignUpActivity${ }</ID>
-    <ID>EmptyClassBlock:BossStoreFeedbackFullResponse.kt$BossStoreFeedbackFullResponse.BossStoreFeedbackFullModel${ }</ID>
     <ID>EmptyClassBlock:MedalInfoRecyclerAdapter.kt$MedalInfoRecyclerAdapter${ }</ID>
     <ID>EmptyDefaultConstructor:NetworkException.kt$ResponseBodyNullPointerException$()</ID>
     <ID>EmptyFunctionBlock:EditMenuRecyclerAdapter.kt$MenuEditViewHolder.&lt;no name provided&gt;${}</ID>
@@ -151,7 +150,6 @@
     <ID>MatchingDeclarationName:StoreDetailSduiContent.kt$StoreDetailSduiDefaults</ID>
     <ID>MatchingDeclarationName:TapRecorder.kt$TapRecordingWindowCallback : Callback</ID>
     <ID>MayBeConst:NaverMapUtils.kt$NaverMapUtils$val DEFAULT_DISTANCE_M = 100000.0</ID>
-    <ID>MayBeConst:SharedPrefUtils.kt$SharedPrefUtils.Companion$val BOSS_FEED_BACK_LIST = "boss_feed_back_list"</ID>
     <ID>MayBeConst:StoreContributorAnalytics.kt$internal val storeContributorPageViewClassName: String = "StoreContributorActivity"</ID>
     <ID>NestedBlockDepth:SDHtmlText.kt$SDHtmlText$fun parse(html: String?): List&lt;SDTextRun&gt;</ID>
     <ID>NestedBlockDepth:SystemUtils.kt$fun Activity.navigateToMainActivityOnCloseIfNeeded()</ID>
@@ -211,7 +209,6 @@
     <ID>ReturnCount:ViewExt.kt$fun View.isVisibleInWindow( @FloatRange(from = 0.0, to = 1.0) threshold: Float = 0f ): Boolean</ID>
     <ID>ReturnCount:WebTabUrl.kt$WebTabUrl$fun resolve(link: String, baseUrl: String): String?</ID>
     <ID>SerialVersionUIDInSerializableClass:AddressModel.kt$AddressModel : Serializable</ID>
-    <ID>SerialVersionUIDInSerializableClass:BossStoreFeedbackTypeResponse.kt$BossStoreFeedbackTypeResponse$BossStoreFeedbackTypeModel : Serializable</ID>
     <ID>SerialVersionUIDInSerializableClass:CategoriesResponse.kt$CategoriesModel : Serializable</ID>
     <ID>SerialVersionUIDInSerializableClass:CategoryModel.kt$CategoryModel : AdAndStoreItemSerializable</ID>
     <ID>SerialVersionUIDInSerializableClass:ClassificationModel.kt$ClassificationModel : Serializable</ID>
@@ -244,7 +241,6 @@
     <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$NullPointerException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:ImagePagingDataSource.kt$ImagePagingDataSource$NullPointerException()</ID>
-    <ID>ThrowingExceptionsWithoutMessageOrCause:MyFeedbacksDataSourceImpl.kt$MyFeedbacksDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$Exception()</ID>
@@ -262,7 +258,6 @@
     <ID>TooGenericExceptionCaught:LoadingDialog.kt$LoadingDialog$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginActivity.kt$LoginActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MyFeedbacksDataSourceImpl.kt$MyFeedbacksDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$e: Exception</ID>
@@ -280,7 +275,6 @@
     <ID>TooGenericExceptionCaught:StringExt.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SystemUtils.kt$e: Exception</ID>
     <ID>UnusedParameter:AroundStoreMapViewRecyclerAdapter.kt$NearStoreAdMapViewViewHolder$item: AdvertisementModelV2Empty</ID>
-    <ID>UnusedParameter:BossReviewRecyclerAdapter.kt$BossReviewViewHolder$item: FoodTruckReviewModel</ID>
     <ID>UnusedParameter:CompletionScreen.kt$onIntent: (AddStoreContract.Intent) -&gt; Unit</ID>
     <ID>UnusedParameter:DebugTools.kt$DebugTools$application: Application</ID>
     <ID>UnusedParameter:ListenerExt.kt$clickDelayMilliSeconds: Long = MIN_CLICK_DELAY_MS</ID>

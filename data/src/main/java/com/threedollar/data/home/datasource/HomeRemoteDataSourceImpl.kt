@@ -6,7 +6,6 @@ import com.threedollar.common.utils.AdvertisementsPosition
 import com.threedollar.network.api.ServerApi
 import com.threedollar.network.data.ReportReasonsResponse
 import com.threedollar.network.data.advertisement.AdvertisementResponse
-import com.threedollar.network.data.feedback.FeedbackCountResponse
 import com.threedollar.network.data.store.AroundStoreResponse
 import com.threedollar.network.data.store.BossStoreResponse
 import com.threedollar.network.data.store.DeleteResultResponse
@@ -140,10 +139,6 @@ class HomeRemoteDataSourceImpl @Inject constructor(
 
     override fun deleteFavorite(storeId: String): Flow<BaseResponse<String>> = flow {
         emit(apiResult(serverApi.deleteFavorite(storeId)))
-    }
-
-    override fun getFeedbackFull(targetType: String, targetId: String): Flow<BaseResponse<List<FeedbackCountResponse>>> = flow {
-        emit(apiResult(serverApi.getFeedbackFull(targetType, targetId)))
     }
 
     override fun deleteStore(storeId: Int, deleteReasonType: String): Flow<BaseResponse<DeleteResultResponse>> = flow {

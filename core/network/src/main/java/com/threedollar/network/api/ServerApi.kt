@@ -5,8 +5,6 @@ import com.threedollar.network.data.AppStatusResponse
 import com.threedollar.network.data.ReportReasonsResponse
 import com.threedollar.network.data.advertisement.AdvertisementResponse
 import com.threedollar.network.data.favorite.MyFavoriteFolderResponse
-import com.threedollar.network.data.feedback.FeedbackCountResponse
-import com.threedollar.network.data.feedback.FeedbackTypeResponse
 import com.threedollar.network.data.neighborhood.GetNeighborhoodsResponse
 import com.threedollar.network.data.neighborhood.GetPopularStoresResponse
 import com.threedollar.network.data.place.PlaceResponse
@@ -43,7 +41,6 @@ import com.threedollar.network.data.store.SaveImagesResponse
 import com.threedollar.network.data.store.StoreReviewDetailResponse
 import com.threedollar.network.data.store.UploadFileResponse
 import com.threedollar.network.data.store.UserStoreResponse
-import com.threedollar.network.data.user.MyFeedbacksResponse
 import com.threedollar.network.data.user.MyReviewResponseV2
 import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.data.user.UserWithDetailApiResponse
@@ -322,15 +319,6 @@ interface ServerApi {
         @Path("storeId") storeId: String
     ): Response<BaseResponse<String>>
 
-    @GET("/api/v1/feedback/{targetType}/target/{targetId}/full")
-    suspend fun getFeedbackFull(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-    ): Response<BaseResponse<List<FeedbackCountResponse>>>
-
-    @GET("/api/v1/feedback/{targetType}/types")
-    suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypeResponse>>>
-
     @POST("/api/v2/store/images")
     @Multipart
     suspend fun saveImages(
@@ -408,12 +396,6 @@ interface ServerApi {
         @Query("size") size: Int = 20,
         @Query("cursor") cursor: String?
     ): Response<BaseResponse<MyReviewResponseV2>>
-
-    @GET("/api/v1/my/store-feedbacks")
-    suspend fun getMyFeedbacks(
-        @Query("size") size: Int = 20,
-        @Query("cursor") cursor: String?
-    ): Response<BaseResponse<MyFeedbacksResponse>>
 
     @POST("/api/v1/my/{placeType}/place")
     suspend fun postPlace(@Body placeRequest: PlaceRequest, @Path("placeType") placeType: String): Response<BaseResponse<String>>
