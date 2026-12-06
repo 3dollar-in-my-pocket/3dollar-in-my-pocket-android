@@ -12,13 +12,14 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.threedollar.common.ext.addNewFragment
-import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.domain.home.data.store.ImageModel
-import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.AppLinkDestination
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.dialog.DeleteStoreDialog
 import com.zion830.threedollars.ui.dialog.DirectionBottomDialog
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
 import com.zion830.threedollars.ui.dialog.ReviewPhotoDialog
+import com.zion830.threedollars.ui.storeDetail.StorePhotoUploadLimit
 import com.zion830.threedollars.ui.storeDetail.post.ui.StorePostListActivity
 import com.zion830.threedollars.ui.dialog.StorePhotoDialog
 import com.zion830.threedollars.ui.edit.ui.EditStoreFragment
@@ -52,13 +53,14 @@ class StoreDetailSduiNavigator(
             is StoreDetailSduiUiEffect.ShowErrorAlert -> showErrorAlert(effect.message)
             is StoreDetailSduiUiEffect.Close -> close(effect)
             is StoreDetailSduiUiEffect.Navigate -> navigate(effect.destination)
-            is StoreDetailSduiUiEffect.ScrollToSection -> Unit
+            is StoreDetailSduiUiEffect.ScrollToSection, is StoreDetailSduiUiEffect.ExpandDetail -> Unit
         }
     }
 
     fun navigate(destination: StoreDetailDestination) {
         when (destination) {
             is StoreDetailDestination.OpenLink -> openLink(destination)
+            is StoreDetailDestination.OpenExternal -> activity.openAppLink(AppLinkDestination.ExternalApp(destination.url))
             is StoreDetailDestination.Share -> share(destination.url)
             is StoreDetailDestination.Directions -> DirectionBottomDialog
                 .getInstance(destination.latitude, destination.longitude, destination.storeName)
@@ -108,10 +110,10 @@ class StoreDetailSduiNavigator(
 
     private fun openLink(destination: StoreDetailDestination.OpenLink) {
         val link = destination.link.link?.takeIf { it.isNotBlank() } ?: return
-        when {
-            destination.link.type == SDLinkType.WEB -> activity.startActivitySafely(Intent(Intent.ACTION_VIEW, link.toUri()))
-            link.startsWith(TEL_SCHEME) -> activity.startActivitySafely(Intent(Intent.ACTION_DIAL, link.toUri()))
-            else -> DynamicLinkActivity.launch(activity, link)
+        if (link.startsWith(TEL_SCHEME)) {
+            activity.startActivitySafely(Intent(Intent.ACTION_DIAL, link.toUri()))
+        } else {
+            activity.openAppLink(destination.link.type?.name, link)
         }
     }
 
@@ -160,7 +162,7 @@ class StoreDetailSduiNavigator(
     fun onImagesPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
         activity.lifecycleScope.launch {
-            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(uris) }
+            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(StorePhotoUploadLimit.limit(uris)) }
             if (images == null) {
                 showToast(CommonR.string.error_file_size)
             } else {
@@ -239,7 +241,9 @@ class StoreDetailSduiNavigator(
         }
     }
 
-    private companion object {
-        const val TEL_SCHEME = "tel:"
+    companion object {
+        private const val TEL_SCHEME = "tel:"
+
+        fun imagePickerContract() = StorePhotoUploadLimit.pickerContract()
     }
 }

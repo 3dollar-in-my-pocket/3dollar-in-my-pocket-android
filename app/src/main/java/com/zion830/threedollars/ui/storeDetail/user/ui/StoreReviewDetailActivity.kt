@@ -27,6 +27,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
+import com.threedollar.common.R as CommonR
 
 @AndroidEntryPoint
 class StoreReviewDetailActivity :
@@ -50,7 +51,7 @@ class StoreReviewDetailActivity :
                 override fun onClick(item: ReviewContentModel) {
                     if (item.review.isOwner) {
                         viewModel.sendClickDeleteReviewFromList()
-                        ReviewWriteBottomSheet.showForEdit(supportFragmentManager, storeId, storeName = "", review = item.review)
+                        showDeleteReviewDialog(item.review.reviewId)
                     } else {
                         viewModel.sendClickReportReviewFromList()
                         if (item.reviewReport.reportedByMe) {
@@ -100,6 +101,14 @@ class StoreReviewDetailActivity :
             viewModel.sendClickWriteReviewFromList()
             showAddReviewDialog()
         }
+    }
+
+    private fun showDeleteReviewDialog(reviewId: Long) {
+        AlertDialog.Builder(this)
+            .setMessage(CommonR.string.review_list_delete_confirm)
+            .setPositiveButton(CommonR.string.delete) { _, _ -> viewModel.deleteReview(reviewId) }
+            .setNegativeButton(CommonR.string.cancel, null)
+            .show()
     }
 
     private fun openReviewWriteIfNeeded() {
@@ -170,7 +179,6 @@ class StoreReviewDetailActivity :
                         it?.let { showToast(it) }
                     }
                 }
-
             }
         }
 

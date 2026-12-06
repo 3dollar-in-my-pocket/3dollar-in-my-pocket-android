@@ -39,6 +39,8 @@ import com.zion830.threedollars.core.ui.sdui.element.SDImage
 import com.zion830.threedollars.core.ui.sdui.element.SDText
 import com.zion830.threedollars.core.ui.sdui.foundation.sdSurface
 
+private val SectionItemSpacing = 10.dp
+
 object SDStorePreviewSectionDefaults {
     val MetadataRowHeight = 20.dp
     const val TITLE_LINE_HEIGHT = 28
@@ -60,6 +62,7 @@ data class SDStorePreviewSectionSlots(
     val headerTrailingWidth: Dp = 0.dp,
     val imagesTrailing: (@Composable (rowHeight: Dp) -> Unit)? = null,
     val bodiesAsCarousel: Boolean = false,
+    val summaryModifier: Modifier = Modifier,
 )
 
 @Composable
@@ -76,8 +79,45 @@ fun SDStorePreviewSection(
             .fillMaxWidth()
             .sdSurface(style = model.style, defaultBackground = ColorWhite)
             .padding(vertical = SDSectionDefaults.VerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(SectionItemSpacing)
     ) {
+        PreviewSummary(
+            model = model,
+            onAction = onAction,
+            slots = slots,
+            actionBarsModifier = actionBarsModifier,
+            modifier = slots.summaryModifier,
+        )
+        model.images?.takeIf { it.isNotEmpty() }?.let { images ->
+            PreviewImages(images = images, onImageClick = onImageClick, trailing = slots.imagesTrailing)
+        }
+        if (slots.bodiesAsCarousel) {
+            BodyCarousel(bodies = model.bodies.orEmpty())
+        } else model.bodies.orEmpty().forEach { body ->
+            body.text?.let { text ->
+                SDText(
+                    model = text,
+                    fontSize = dpToSp(14),
+                    modifier = Modifier
+                        .padding(horizontal = SDSectionDefaults.HorizontalPadding)
+                        .fillMaxWidth()
+                        .sdSurface(style = body.style, shape = SDSectionDefaults.SmallCardShape)
+                        .padding(12.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewSummary(
+    model: SDStorePreviewSectionModel,
+    onAction: (SDActionEvent) -> Unit,
+    slots: SDStorePreviewSectionSlots,
+    actionBarsModifier: Modifier,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SectionItemSpacing)) {
         Column(verticalArrangement = Arrangement.spacedBy(SDStorePreviewSectionDefaults.TitleMetadataSpacing)) {
             PreviewTitle(header = model.header, trailing = slots.headerTrailing, trailingWidth = slots.headerTrailingWidth)
             Column(modifier = Modifier.padding(horizontal = SDSectionDefaults.HorizontalPadding)) {
@@ -104,24 +144,6 @@ fun SDStorePreviewSection(
                 onAction = onAction,
                 modifier = actionBarsModifier.padding(top = 6.dp)
             )
-        }
-        model.images?.takeIf { it.isNotEmpty() }?.let { images ->
-            PreviewImages(images = images, onImageClick = onImageClick, trailing = slots.imagesTrailing)
-        }
-        if (slots.bodiesAsCarousel) {
-            BodyCarousel(bodies = model.bodies.orEmpty())
-        } else model.bodies.orEmpty().forEach { body ->
-            body.text?.let { text ->
-                SDText(
-                    model = text,
-                    fontSize = dpToSp(14),
-                    modifier = Modifier
-                        .padding(horizontal = SDSectionDefaults.HorizontalPadding)
-                        .fillMaxWidth()
-                        .sdSurface(style = body.style, shape = SDSectionDefaults.SmallCardShape)
-                        .padding(12.dp)
-                )
-            }
         }
     }
 }
