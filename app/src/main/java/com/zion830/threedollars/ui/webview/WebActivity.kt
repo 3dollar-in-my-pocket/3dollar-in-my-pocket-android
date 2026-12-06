@@ -196,8 +196,13 @@ fun WebViewScreen(
 
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val requestUrl = request.url.toString()
+                                        if (WebViewSchemePolicy.opensOutsideWebView(requestUrl)) {
+                                            if (request.isForMainFrame || request.hasGesture()) view.openOutsideWebView(requestUrl)
+                                            return true
+                                        }
                                         if (request.isForMainFrame) {
-                                            view.settings.userAgentString = viewModel.browserRequest(request.url.toString()).userAgent
+                                            view.settings.userAgentString = viewModel.browserRequest(requestUrl).userAgent
                                         }
                                         return false
                                     }
