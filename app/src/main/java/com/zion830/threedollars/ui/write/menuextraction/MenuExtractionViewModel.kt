@@ -19,13 +19,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import javax.inject.Inject
 
-/**
- * 메뉴판 사진 1장 → AI 메뉴 인식 → 결과 확인·수정까지를 맡는다. 가게 제보와 가게 정보 수정이 함께 쓴다.
- * 결과를 진입 화면에 반영하는 일은 [MenuExtractionEffect.Completed]를 받은 쪽이 한다.
- *
- * 무료 AI 요청 제한 때문에 한 번의 등록·수정 흐름(이 ViewModel 의 수명)에서 인식은 한 번만 쓴다.
- * 인식 결과(메뉴 1개 이상)를 받으면 [isAvailable]이 꺼지고, 실패·0건·로딩 중 닫기는 다시 쓸 수 있다.
- */
 @HiltViewModel
 class MenuExtractionViewModel @Inject constructor(
     private val storeRepository: StoreRepository,
@@ -81,14 +74,12 @@ class MenuExtractionViewModel @Inject constructor(
         }
     }
 
-    /** 로딩 중 닫기·뒤로가기. 요청을 취소하고 진입 화면으로 돌아간다. */
     fun cancel() {
         extractionJob?.cancel()
         extractionJob = null
         _state.value = MenuExtractionState()
     }
 
-    /** 결과 화면 닫기. 인식 결과는 반영하지 않는다. */
     fun closeResult() {
         _state.value = MenuExtractionState()
     }
@@ -103,6 +94,10 @@ class MenuExtractionViewModel @Inject constructor(
 
     fun removeMenu(categoryId: String, menuIndex: Int) {
         _state.update { it.copy(categories = it.categories.removeMenu(categoryId, menuIndex)) }
+    }
+
+    fun moveMenu(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(categories = it.categories.moveMenu(categoryId, fromIndex, toIndex)) }
     }
 
     fun updateMenu(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {

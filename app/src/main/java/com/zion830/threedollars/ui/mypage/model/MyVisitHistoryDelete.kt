@@ -13,10 +13,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-/**
- * 방문 인증 삭제 가능 여부 (iOS 와 동일 기준).
- * 서버 `visit.createdAt`(KST 로컬 시각)으로부터 24시간이 지나기 전까지만 삭제할 수 있고, 파싱에 실패하면 삭제할 수 없다.
- */
 internal object MyVisitDeletePolicy {
     private val SERVER_FORMAT: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
     private val SERVER_ZONE: ZoneId = ZoneId.of("Asia/Seoul")
@@ -35,7 +31,6 @@ internal object MyVisitDeletePolicy {
         createdAts.any { isDeletable(it, now) }
 }
 
-/** 방문 인증 삭제 결과. 성공은 고정 문구를 띄우고, 실패 [Failed.message] 가 null 이면 공통 에러 안내를 쓴다. */
 internal sealed interface MyVisitDeleteResult {
     data object Deleted : MyVisitDeleteResult
 

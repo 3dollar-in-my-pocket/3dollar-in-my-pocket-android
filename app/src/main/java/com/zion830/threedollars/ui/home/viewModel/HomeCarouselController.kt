@@ -13,10 +13,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/**
- * 탭 하나의 캐러셀 칩 재조회와 캐러셀 안 카드 노출 로그. 세 탭이 같은 동작을 하도록 탭마다 하나씩 둔다.
- * 상태([HomeCarouselsUiState])는 소유자가 들고 있고, 이 클래스는 [readState]·[updateState] 로만 읽고 쓴다.
- */
 internal class HomeCarouselController(
     private val scope: CoroutineScope,
     private val screenRepository: ScreenRepository,
@@ -37,14 +33,12 @@ internal class HomeCarouselController(
         requestCategory(carousel, categoryId)
     }
 
-    /** 캐러셀 안 카드 노출. 같은 칩 목록 안에서는 카드당 한 번만 보낸다. */
     fun onCardVisible(carouselId: String, cardId: String, impressionLog: SDLogModel?) {
         impressionLog ?: return
         if (!cardImpressionDedup.shouldSend(carouselId, cardId)) return
         SDLogSender.sendImpression(impressionLog)
     }
 
-    /** 목록을 새로 불러올 때 부른다. 진행 중인 칩 조회를 끊고 카드 노출 기록을 비운다. */
     fun cancelAll() {
         categoryJobs.values.forEach { it.cancel() }
         categoryJobs.clear()

@@ -47,8 +47,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import base.compose.ColorWhite
 import base.compose.Pink
 import com.threedollar.common.sdui.model.element.SDActionEvent
-import com.threedollar.common.sdui.model.element.SDLink
-import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.common.sdui.model.section.SDStoreThreadPostSectionModel
 import com.zion830.threedollars.core.ui.sdui.component.SDSectionDefaults
 import com.zion830.threedollars.core.ui.sdui.component.SDSectionHeader
@@ -150,7 +148,7 @@ fun SDStoreThreadPostSection(
                         cardHeights.remove(embed.permalink)
                     },
                     onOpenUrl = { url ->
-                        onAction(SDActionEvent(link = SDLink(type = SDLinkType.WEB, link = url), clickLog = embed.clickLog))
+                        onAction(SDActionEvent(clickLog = embed.clickLog, externalUrl = url))
                     },
                 )
             }

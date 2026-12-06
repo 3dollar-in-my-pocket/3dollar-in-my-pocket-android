@@ -3,6 +3,10 @@ package com.zion830.threedollars.ui.home.viewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.naver.maps.geometry.LatLng
+import com.threedollar.domain.address.repository.AddressRepository
+import com.zion830.threedollars.ui.address.AddressLabel
+import com.zion830.threedollars.ui.address.AddressLookup
+import com.zion830.threedollars.ui.address.SearchedPlace
 import com.threedollar.common.analytics.ClickEvent
 import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.LogObjectId
@@ -44,15 +48,12 @@ import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.serverdriven.model.SDLocationBoundsModel
 import com.threedollar.common.serverdriven.model.SDSurfaceStyleModel
 import com.threedollar.common.serverdriven.model.SDTextModel
-import com.threedollar.common.serverdriven.model.StoreActionBarModel
 import com.threedollar.common.serverdriven.model.StoreScreenModel
 import com.threedollar.common.utils.AdvertisementsPosition
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
-import com.threedollar.domain.home.data.store.ContentModel
-import com.threedollar.domain.home.data.store.StoreModel
-import com.threedollar.domain.home.data.store.UserStoreModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.repository.HomeRepository
+import com.threedollar.domain.my.model.UserInfoModel
+import com.threedollar.domain.my.repository.MyRepository
 import com.threedollar.domain.screen.repository.ScreenRepository
 import com.threedollar.domain.store.repository.StoreRepository
 import com.zion830.threedollars.datasource.model.v2.response.StoreEmptyResponse
@@ -60,6 +61,7 @@ import com.zion830.threedollars.ui.dialog.category.StoreCategoryItem
 import com.zion830.threedollars.ui.home.data.HomeAroundStoreRequestParamsBuilder
 import com.zion830.threedollars.ui.home.data.ChipAction
 import com.zion830.threedollars.ui.home.data.HomeFilterCellType
+import com.zion830.threedollars.ui.home.data.HomeFocusBoundsFitGate
 import com.zion830.threedollars.ui.home.data.HomeListSectionQueryParamsBuilder
 import com.zion830.threedollars.ui.home.data.HomeMapControlItem
 import com.zion830.threedollars.ui.home.data.HomeMapControlResolver
@@ -81,7 +83,6 @@ import com.zion830.threedollars.ui.home.data.HomeListFavoriteRequestGate
 import com.zion830.threedollars.ui.home.data.PendingSectionImpression
 import com.zion830.threedollars.ui.home.data.storePreviewStoreIdOrNull
 import com.zion830.threedollars.ui.home.data.toFallbackStorePreviewScreen
-import com.zion830.threedollars.ui.home.data.withStorePreviewFavoriteOverride
 import com.zion830.threedollars.utils.NaverMapUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -101,18 +102,25 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
+    private val myRepository: MyRepository,
     private val screenRepository: ScreenRepository,
     private val storeRepository: StoreRepository,
+    addressRepository: AddressRepository,
     private val savedStateHandle: SavedStateHandle
 ) : BaseViewModel() {
 
     override val screenName: ScreenName = ScreenName.HOME
 
-    private val _userInfo: MutableStateFlow<UserModel> = MutableStateFlow(UserModel())
-    val userInfo: StateFlow<UserModel> get() = _userInfo
+    private val _userInfo: MutableStateFlow<UserInfoModel> = MutableStateFlow(UserInfoModel())
+    val userInfo: StateFlow<UserInfoModel> get() = _userInfo
 
     private val _currentLocation: MutableStateFlow<LatLng> = MutableStateFlow(NaverMapUtils.DEFAULT_LOCATION)
     val currentLocation: StateFlow<LatLng> = _currentLocation.asStateFlow()
+
+    private val addressLookup = AddressLookup(addressRepository, viewModelScope)
+    val addressLabel: StateFlow<AddressLabel> = addressLookup.label
+
+    private var searchedPlace: SearchedPlace? = null
 
     private val _uiState = MutableStateFlow(HomeUIState())
     val uiState = _uiState.asStateFlow()
@@ -123,7 +131,6 @@ class HomeViewModel @Inject constructor(
     private val _filterCells = MutableStateFlow<List<HomeFilterCellType>>(emptyList())
     val filterCells: StateFlow<List<HomeFilterCellType>> = _filterCells.asStateFlow()
 
-    /** 서버가 내려준 홈 지도 최초 줌 레벨. 응답이 없거나 설정값이 없으면 null이다. */
     private val _initialMapZoomLevel = MutableStateFlow<Double?>(null)
     val initialMapZoomLevel: StateFlow<Double?> = _initialMapZoomLevel.asStateFlow()
 
@@ -131,12 +138,10 @@ class HomeViewModel @Inject constructor(
         listOf(HomeMapControlItem.FallbackCurrentLocation)
     )
 
-    /** 지도 좌측 하단 컨트롤. 서버 `HOME_MAP_CONTROL` 섹션이 없으면 현재 위치 버튼 하나만 둔다. */
     val mapControlItems: StateFlow<List<HomeMapControlItem>> = _mapControlItems.asStateFlow()
 
     private val _moveToCurrentLocation = MutableSharedFlow<Double?>(extraBufferCapacity = 1)
 
-    /** 현재 위치로 이동하라는 요청. 값은 적용할 줌 레벨이고 null 이면 줌을 유지한다. */
     val moveToCurrentLocation: SharedFlow<Double?> = _moveToCurrentLocation.asSharedFlow()
 
     private val _filterDeepLink = MutableSharedFlow<SDLinkModel>(extraBufferCapacity = 1)
@@ -185,24 +190,19 @@ class HomeViewModel @Inject constructor(
     private val _selectedStorePreviewStoreId = MutableStateFlow<Long?>(null)
     val selectedStorePreviewStoreId: StateFlow<Long?> = _selectedStorePreviewStoreId.asStateFlow()
 
+    private val _collapsedStorePreviewStoreId = MutableStateFlow<Long?>(null)
+    val collapsedStorePreviewStoreId: StateFlow<Long?> = _collapsedStorePreviewStoreId.asStateFlow()
+
     private val _isStoreDetailExpanded = MutableStateFlow(false)
 
-    /** 미리보기 시트가 full 로 올라가 가게 상세(v2)를 보여주는 중인지. */
     val isStoreDetailExpanded: StateFlow<Boolean> = _isStoreDetailExpanded.asStateFlow()
-
-    private val _storePreviewToast = MutableSharedFlow<String>()
-    val storePreviewToast: SharedFlow<String> = _storePreviewToast.asSharedFlow()
-
-    private val storePreviewFavoriteOverrides = mutableMapOf<Long, Boolean>()
 
     private val _homeListFavoriteToast = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    /** 홈 리스트 카드 찜 토글 성공 토스트(문자열 리소스). */
     val homeListFavoriteToast: SharedFlow<Int> = _homeListFavoriteToast.asSharedFlow()
 
     private val _homeListFavoriteChanges = MutableSharedFlow<StoreFavoriteState>(extraBufferCapacity = 8)
 
-    /** 찜 상태가 바뀐 가게. 동네 소식 탭처럼 이 ViewModel 밖에서 목록을 가진 곳이 같은 가게 카드에 반영한다. */
     internal val homeListFavoriteChanges: SharedFlow<StoreFavoriteState> = _homeListFavoriteChanges.asSharedFlow()
 
     private val homeListFavoriteRequestGate = HomeListFavoriteRequestGate()
@@ -212,17 +212,14 @@ class HomeViewModel @Inject constructor(
 
     private val _storeLanding = MutableStateFlow<HomeStoreLanding?>(null)
 
-    /** 외부 가게 링크로 랜딩해 시트에 띄운 가게. 시트를 닫거나 다른 가게를 고르면 null 이 된다. */
     internal val storeLanding: StateFlow<HomeStoreLanding?> = _storeLanding.asStateFlow()
 
     private val _storeLandingMove = MutableSharedFlow<HomeStoreLanding>(extraBufferCapacity = 1)
 
-    /** 지도를 랜딩한 가게 위치로 옮기라는 요청. */
     internal val storeLandingMove: SharedFlow<HomeStoreLanding> = _storeLandingMove.asSharedFlow()
 
     private val _storeLandingFailure = MutableSharedFlow<Long>(extraBufferCapacity = 1)
 
-    /** 미리보기 조회에 실패해 랜딩할 수 없는 가게 id. 기존 가게 상세 화면으로 보낸다. */
     val storeLandingFailure: SharedFlow<Long> = _storeLandingFailure.asSharedFlow()
 
     private var homeListRequestSerial = 0L
@@ -237,6 +234,7 @@ class HomeViewModel @Inject constructor(
     private var isPageViewPending = false
 
     private var hasRequestedHomeList = false
+    private val focusBoundsFitGate = HomeFocusBoundsFitGate()
     private var isHomeListLoading = false
 
     private var shouldResetScroll = false
@@ -247,22 +245,35 @@ class HomeViewModel @Inject constructor(
         return value
     }
 
-    private val _advertisementModel: MutableStateFlow<AdvertisementModelV2?> = MutableStateFlow(null)
-    val advertisementModel: StateFlow<AdvertisementModelV2?> get() = _advertisementModel
-
     private val _advertisementListModel: MutableStateFlow<AdvertisementModelV2?> = MutableStateFlow(null)
     val advertisementListModel: StateFlow<AdvertisementModelV2?> get() = _advertisementListModel
 
     init {
         updateFilterCells()
         fetchHomeFilterScreen()
+        observeCurrentLocationAddress()
+    }
+
+    private fun observeCurrentLocationAddress() {
+        viewModelScope.launch {
+            currentLocation.collect { location ->
+                val place = searchedPlace?.takeIf { it.isAt(location) }
+                searchedPlace = place
+                if (place != null) addressLookup.show(place.placeName) else addressLookup.lookup(location)
+            }
+        }
+    }
+
+    fun showSearchedPlace(place: SearchedPlace) {
+        searchedPlace = place
+        addressLookup.show(place.placeName)
     }
 
     fun getUserInfo() {
         viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.getMyInfo().collect { response ->
+            myRepository.getUserInfo(includeActivities = false).collect { response ->
                 if (response.ok) {
-                    _userInfo.value = response.data!!
+                    response.data?.let { _userInfo.value = it }
                 } else {
                     _serverError.emit(response.message)
                 }
@@ -333,11 +344,11 @@ class HomeViewModel @Inject constructor(
         requestHomeCurationSection(forceRefresh = refreshCuration)
     }
 
-    /**
-     * 외부 가게 링크 랜딩. 미리보기 응답의 마커 좌표로 위치를 확인한 뒤 시트를 띄우고 지도 이동을 요청한다.
-     * 홈 목록 카드가 없어도(조회 범위 밖) 시트가 뜨도록 카드 대신 미리보기 응답을 기준으로 삼는다.
-     */
-    internal fun openStoreLanding(request: HomeStoreLandingRequest) {
+    internal fun openCurationStore(storeId: Long) {
+        openStoreLanding(HomeStoreLandingRequest(storeId = storeId, expanded = false), refetchesAroundStores = false)
+    }
+
+    internal fun openStoreLanding(request: HomeStoreLandingRequest, refetchesAroundStores: Boolean = true) {
         viewModelScope.launch(coroutineExceptionHandler) {
             val userLocation = uiState.value.userLocation
             val location = storeRepository.getStorePreviewScreen(
@@ -355,6 +366,7 @@ class HomeViewModel @Inject constructor(
                 storeId = request.storeId,
                 location = LatLng(latitude, longitude),
                 expanded = request.expanded,
+                refetchesAroundStores = refetchesAroundStores,
             )
             showStoreLanding(landing)
             _storeLandingMove.emit(landing)
@@ -369,15 +381,13 @@ class HomeViewModel @Inject constructor(
             _isStoreDetailExpanded.value = false
         }
         _storeLanding.value = landing
+        _collapsedStorePreviewStoreId.value = null
         _selectedHomeListCardId.value = card?.cardId
         _selectedStorePreviewStoreId.value = landing.storeId
-        _selectedStoreScreen.value = card?.toFallbackStorePreviewScreen(
-            isSubscriber = storePreviewFavoriteOverrides[landing.storeId] ?: false,
-        ) ?: StoreScreenModel()
+        _selectedStoreScreen.value = card?.toFallbackStorePreviewScreen() ?: StoreScreenModel()
         _isStoreDetailExpanded.value = landing.expanded
     }
 
-    /** 랜딩한 가게 위치를 지도 중심으로 홈 목록·큐레이션을 다시 불러온다. 목록의 그 가게 카드를 선택 상태로 둔다. */
     internal fun fetchAroundStoreLanding(landing: HomeStoreLanding) {
         val state = uiState.value.copy(mapPosition = landing.location)
         _uiState.value = state
@@ -471,12 +481,10 @@ class HomeViewModel @Inject constructor(
         nearbyCarouselController.onCardVisible(carouselId, cardId, impressionLog)
     }
 
-    /** 바텀시트 모듈이 화면에 새로 들어왔을 때. 주변 가게·요즘 뜨는 탭이 같은 규칙으로 보낸다. */
     fun onSectionItemVisible(item: SDHomeSectionItemModel) {
         HomeSectionItemLogs.sendImpression(item)
     }
 
-    /** 요즘 뜨는 탭 모듈 노출. 섹션 애드몹은 광고가 실제로 뜬 시점에 광고 카드가 직접 보내므로 여기서는 뺀다. */
     fun onCurationSectionItemVisible(item: SDHomeSectionItemModel) {
         if (item is SDHomeSectionItemModel.AdMob) return
         HomeSectionItemLogs.sendImpression(item)
@@ -522,6 +530,7 @@ class HomeViewModel @Inject constructor(
         landingStoreId: Long? = null,
     ) {
         val requestSerial = if (append) homeListRequestSerial else ++homeListRequestSerial
+        val shouldFitFocusBounds = !append && focusBoundsFitGate.consumeForListRequest()
         viewModelScope.launch(coroutineExceptionHandler) {
             isHomeListLoading = true
             hasRequestedHomeList = true
@@ -583,7 +592,9 @@ class HomeViewModel @Inject constructor(
                     homeListNextCursor = section.cursor?.nextCursor?.takeIf { section.cursor?.hasMore == true }
                     if (!append) {
                         if (!preserveSelectedStore) _nearbyListResetRevision.update { it + 1L }
-                        if (landingStoreId == null) section.focusBounds?.let { _focusBounds.tryEmit(it) }
+                        if (landingStoreId == null && shouldFitFocusBounds) {
+                            section.focusBounds?.let { _focusBounds.tryEmit(it) }
+                        }
                         val cards = section.cards.basicCards()
                         val selectedCardId = when {
                             landingStoreId != null -> cards.firstOrNull { it.storePreviewStoreIdOrNull() == landingStoreId }?.cardId
@@ -596,7 +607,7 @@ class HomeViewModel @Inject constructor(
                         _selectedHomeListCardId.value = selectedCardId
                         if (preserveSelectedStore && previousSelectedStoreId != null && _selectedStoreScreen.value != null) {
                             cards.firstOrNull { it.cardId == selectedCardId }
-                                ?.let { updateStorePreviewFromCard(previousSelectedStoreId, it) }
+                                ?.let { updateStorePreviewFromCard(it) }
                         }
                     }
                     homeListSectionImpression.offer(section.impressionLog, isVisible = _curationState.value.isStoreListVisible)
@@ -632,6 +643,7 @@ class HomeViewModel @Inject constructor(
 
     fun selectHomeListMarker(card: HomeListCardModel.BasicCard) {
         _selectedHomeListCardId.value = card.cardId
+        _collapsedStorePreviewStoreId.value = null
         card.marker.clickLog?.let { SDClickLogger.send(it) }
         val storeId = card.storePreviewStoreIdOrNull()
         fetchStoreScreen(storeId, fallbackCard = card)
@@ -651,16 +663,11 @@ class HomeViewModel @Inject constructor(
         val card = fallbackCard ?: _homeListSection.value.cards
             .basicCards()
             .firstOrNull { it.storePreviewStoreIdOrNull() == storeId }
-        card?.let { updateStorePreviewFromCard(storeId, it) }
+        card?.let { updateStorePreviewFromCard(it) }
     }
 
-    private fun updateStorePreviewFromCard(
-        storeId: Long,
-        card: HomeListCardModel.BasicCard,
-    ) {
-        card.toFallbackStorePreviewScreen(
-            isSubscriber = storePreviewFavoriteOverrides[storeId] ?: false,
-        )?.let { fallbackScreen ->
+    private fun updateStorePreviewFromCard(card: HomeListCardModel.BasicCard) {
+        card.toFallbackStorePreviewScreen()?.let { fallbackScreen ->
             _selectedStoreScreen.value = fallbackScreen
         }
     }
@@ -671,47 +678,32 @@ class HomeViewModel @Inject constructor(
         _selectedStorePreviewStoreId.value = null
         _selectedHomeListCardId.value = null
         _isStoreDetailExpanded.value = false
+        _collapsedStorePreviewStoreId.value = null
     }
 
     fun setStoreDetailExpanded(isExpanded: Boolean) {
         if (isExpanded && _selectedStoreScreen.value == null) return
+        if (isExpanded) _collapsedStorePreviewStoreId.value = null
         _isStoreDetailExpanded.value = isExpanded
+    }
+
+    fun setStorePreviewCollapsed(isCollapsed: Boolean) {
+        val selectedStoreId = _selectedStorePreviewStoreId.value
+        _collapsedStorePreviewStoreId.value = selectedStoreId.takeIf { isCollapsed && _selectedStoreScreen.value != null }
+    }
+
+    fun clickStorePreview() {
+        val isCollapsed = _collapsedStorePreviewStoreId.value != null &&
+            _collapsedStorePreviewStoreId.value == _selectedStorePreviewStoreId.value
+        if (isCollapsed) {
+            setStorePreviewCollapsed(false)
+        } else {
+            setStoreDetailExpanded(true)
+        }
     }
 
     fun refreshSelectedStorePreview() {
         fetchStoreScreen(_selectedStorePreviewStoreId.value)
-    }
-
-    fun sendStorePreviewActionLog(actionBar: StoreActionBarModel) {
-        actionBar.clickLog?.let { SDClickLogger.send(it) }
-    }
-
-    fun putFavoriteFromStorePreview(storeId: Long? = _selectedStorePreviewStoreId.value) {
-        val targetStoreId = storeId ?: return
-        viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.putFavorite(targetStoreId.toString()).collect { response ->
-                if (response.ok) {
-                    updateStorePreviewFavorite(storeId = targetStoreId, isFavorite = true)
-                    _storePreviewToast.emit("가게를 저장했어요")
-                } else {
-                    _serverError.emit(response.message)
-                }
-            }
-        }
-    }
-
-    fun deleteFavoriteFromStorePreview(storeId: Long? = _selectedStorePreviewStoreId.value) {
-        val targetStoreId = storeId ?: return
-        viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.deleteFavorite(targetStoreId.toString()).collect { response ->
-                if (response.ok) {
-                    updateStorePreviewFavorite(storeId = targetStoreId, isFavorite = false)
-                    _storePreviewToast.emit("가게 저장을 취소했어요")
-                } else {
-                    _serverError.emit(response.message)
-                }
-            }
-        }
     }
 
     fun toggleHomeListCardFavorite(card: HomeListCardModel.BasicCard) {
@@ -743,7 +735,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** 미리보기 시트 등 다른 곳에서 바뀐 찜 상태를 같은 가게의 리스트 카드에 반영한다. */
     fun syncHomeListCardFavorite(storeId: String, isFavorite: Boolean) {
         _homeListSection.update { section ->
             section.copy(cards = HomeListCardFavorite.withFavorite(section.cards, storeId, isFavorite))
@@ -753,19 +744,6 @@ class HomeViewModel @Inject constructor(
             state.copy(section = section.copy(items = HomeListCardFavorite.withFavorite(section.items, storeId, isFavorite)))
         }
         _homeListFavoriteChanges.tryEmit(StoreFavoriteState(storeId = storeId, isFavorite = isFavorite))
-    }
-
-    fun updateSelectedStorePreviewFavorite(isFavorite: Boolean) {
-        updateStorePreviewFavorite(storeId = _selectedStorePreviewStoreId.value, isFavorite = isFavorite)
-    }
-
-    private fun updateStorePreviewFavorite(storeId: Long?, isFavorite: Boolean) {
-        storeId?.let {
-            storePreviewFavoriteOverrides[it] = isFavorite
-        }
-        _selectedStoreScreen.update { screen ->
-            screen?.withStorePreviewFavoriteOverride(isFavorite)
-        }
     }
 
     fun putPushInformation(pushToken: String, isMarketing: Boolean) {
@@ -814,23 +792,6 @@ class HomeViewModel @Inject constructor(
     }
 
     fun getAdvertisement(latLng: LatLng) {
-        getAdvertisementList(latLng = latLng)
-        viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.getAdvertisements(
-                position = AdvertisementsPosition.MAIN_PAGE_CARD,
-                deviceLatitude = latLng.latitude,
-                deviceLongitude = latLng.longitude
-            ).collect { response ->
-                if (response.ok) {
-                    _advertisementModel.value = response.data?.firstOrNull()
-                } else {
-                    _serverError.emit(response.message)
-                }
-            }
-        }
-    }
-
-    private fun getAdvertisementList(latLng: LatLng) {
         viewModelScope.launch(coroutineExceptionHandler) {
             homeRepository.getAdvertisements(
                 position = AdvertisementsPosition.STORE_LIST,
@@ -858,38 +819,9 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private fun updateCarouselItemList(itemList: List<AdAndStoreItem>) {
-        viewModelScope.launch {
-            shouldResetScroll = true
-            _carouselUpdate.emit(itemList)
-        }
-    }
-
     fun sendClickAdMobCard(card: SDAdMobCardModel) {
         SDLogSender.sendClick(card.clickLog)
     }
-
-    fun updateStoreItem(userStore: UserStoreModel) {
-        val currentList = _carouselUpdate.replayCache.firstOrNull()?.toMutableList() ?: return
-        val index = currentList.indexOfFirst { item ->
-            (item as? ContentModel)?.storeModel?.storeId == userStore.storeId.toString()
-        }
-
-        if (index != -1) {
-            val item = currentList[index] as ContentModel
-            val updatedStoreModel = item.storeModel.copy(
-                storeName = userStore.name,
-                categories = userStore.categories,
-                locationModel = userStore.location,
-            )
-            currentList[index] = item.copy(storeModel = updatedStoreModel)
-            viewModelScope.launch {
-                _carouselUpdate.emit(currentList)
-            }
-        }
-    }
-
-    // ----- SDU filter -----
 
     internal fun applyHomeDeepLink(request: HomeDeepLinkRequest) {
         val serial = ++homeDeepLinkSerial
@@ -906,10 +838,6 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 홈 page_view 는 서버 viewLog(적용된 preset 포함)로 보낸다. 홈 필터 화면을 아직 못 받았으면 받은 뒤에 보내고,
-     * 응답에 viewLog 가 없거나 요청이 실패하면 정적 page_view 로 대신한다.
-     */
     fun sendPageView() {
         isPageViewPending = true
         sendPendingPageView()
@@ -950,6 +878,7 @@ class HomeViewModel @Inject constructor(
                             mapControlFilterValues = emptyMap(),
                         )
                     }
+                    focusBoundsFitGate.armForNextListRequest()
                     _initialMapZoomLevel.value = screen.configuration?.initialMapZoomLevel
                     applyBottomSheetTabs(screen, resetSelection = shouldResetTabSelection(tabId, deepLinkSerial))
                     applyServerSelectionDefaults()
@@ -984,7 +913,6 @@ class HomeViewModel @Inject constructor(
             latestSerial = homeDeepLinkSerial,
         )
 
-    /** 주변 가게 탭 id (서버 값, 예: DEFAULT). 서버가 탭을 주지 않았으면 null 이고, 그때는 주변 가게 캐러셀 칩을 재조회하지 않는다. */
     private fun nearbyTabId(): String? =
         _curationState.value.tabs.firstOrNull { it.viewType == SDHomeBottomSheetViewType.STORE_LIST }?.tabId
 
@@ -1044,6 +972,7 @@ class HomeViewModel @Inject constructor(
         _uiState.update {
             it.copy(mapControlFilterValues = HomeMapControlResolver.toggle(filter, it.mapControlFilterValues))
         }
+        focusBoundsFitGate.onMapControlFilterToggled(isTurnedOn = uiState.value.mapControlFilterValues[filter.paramKey] == true)
         updateMapControlItems()
         if (hasRequestedHomeList) fetchAroundStores()
     }
@@ -1216,31 +1145,6 @@ class HomeViewModel @Inject constructor(
         SDClickLogger.send(log)
     }
 
-    fun sendClickStore(store: StoreModel) {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = screenName,
-                objectType = LogObjectType.BUTTON,
-                objectId = LogObjectId.STORE,
-                additionalParams = mapOf(
-                    ParameterName.STORE_ID to store.storeId,
-                    ParameterName.STORE_TYPE to store.storeType
-                )
-            )
-        )
-    }
-
-    fun sendClickAdvertisementCardLog(ad: AdvertisementModelV2) {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = screenName,
-                objectType = LogObjectType.CARD,
-                objectId = LogObjectId.ADVERTISEMENT,
-                additionalParams = mapOf(ParameterName.ADVERTISEMENT_ID to ad.advertisementId.toString())
-            )
-        )
-    }
-
     fun sendClickMapViewLog() {
         LogManager.sendEvent(
             ClickEvent(
@@ -1317,27 +1221,6 @@ class HomeViewModel @Inject constructor(
                 objectType = LogObjectType.BUTTON,
                 objectId = LogObjectId.SORTING,
                 additionalParams = mapOf(ParameterName.VALUE to sortType)
-            )
-        )
-    }
-
-    fun sendClickVisitButtonLog() {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = screenName,
-                objectType = LogObjectType.BUTTON,
-                objectId = LogObjectId.VISIT
-            )
-        )
-    }
-
-    fun sendClickMarkerLog(store: StoreModel) {
-        LogManager.sendEvent(
-            ClickEvent(
-                screen = screenName,
-                objectType = LogObjectType.MARKER,
-                objectId = LogObjectId.STORE,
-                additionalParams = mapOf(ParameterName.STORE_ID to store.storeId)
             )
         )
     }

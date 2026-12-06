@@ -12,12 +12,9 @@ import com.zion830.threedollars.datasource.model.v2.response.my.MyInfoResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyReviewResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.User
-import com.zion830.threedollars.datasource.model.v2.response.my.UserActivityResponse
 import retrofit2.Response
 
 interface UserDataSource {
-
-    suspend fun getMyInfo(): Response<MyInfoResponse>
 
     suspend fun updateName(nickname: String): Response<MyInfoResponse>
 
@@ -33,12 +30,7 @@ interface UserDataSource {
 
     suspend fun getMedals(): Response<BaseResponse<List<Medal>>>
 
-    suspend fun getUserActivity(): Response<UserActivityResponse>
-
-    suspend fun getMyMedals(): Response<BaseResponse<List<Medal>>>
-
     suspend fun updateMyMedals(updateMedalRequest: UpdateMedalRequest): Response<BaseResponse<User>>
-
 
     suspend fun patchPushInformation(patchPushInformationRequest: PatchPushInformationRequest): Response<BaseResponse<String>>
 

@@ -176,7 +176,8 @@ fun AddStoreFlowScreen(
                                 onTimeSelected = { time ->
                                     viewModel.processIntent(AddStoreContract.Intent.SetStartTime(time))
                                     coroutineScope.launch { sheetState.hide() }
-                                }
+                                },
+                                isOpening = sheetState.targetValue != ModalBottomSheetValue.Hidden,
                             )
                         }
                         BottomSheetType.TIME_PICKER_END -> {
@@ -185,7 +186,8 @@ fun AddStoreFlowScreen(
                                 onTimeSelected = { time ->
                                     viewModel.processIntent(AddStoreContract.Intent.SetEndTime(time))
                                     coroutineScope.launch { sheetState.hide() }
-                                }
+                                },
+                                isOpening = sheetState.targetValue != ModalBottomSheetValue.Hidden,
                             )
                         }
                         BottomSheetType.NONE -> {

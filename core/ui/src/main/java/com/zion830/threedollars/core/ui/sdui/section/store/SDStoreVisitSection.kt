@@ -58,10 +58,6 @@ object SDStoreVisitSectionDefaults {
     val EmptyBannerTextSpacing = 4.dp
 }
 
-/**
- * VISIT 섹션: 방문 성공·실패 요약 칩, 방문 인증 내역 박스.
- * 내역이 비어 있으면 서버 값 대신 방문 인증을 권하는 안내 배너를 그린다.
- */
 @Composable
 fun SDStoreVisitSection(
     model: SDStoreVisitSectionModel,

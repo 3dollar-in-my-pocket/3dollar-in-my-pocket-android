@@ -88,17 +88,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
-/**
- * 화면마다 decorView 맨 위에 투명한 Compose 레이어를 얹어 DEV 버튼·디버깅 메뉴·GA 로그 알림·가게 ID 를 그린다.
- * 그려진 요소 밖의 터치는 아래 화면으로 그대로 내려간다. iOS `DebugOverlay` 와 같은 역할.
- */
 object DebugOverlay {
     const val OVERLAY_TAG = "debug_overlay"
 
     fun attach(activity: ComponentActivity) {
         val decorView = activity.window?.decorView as? ViewGroup ?: return
         if (decorView.findViewWithTag<ComposeView>(OVERLAY_TAG) != null) return
-        // 창에 붙기 전·붙는 도중의 decorView 에 ComposeView 를 넣으면 첫 measure 에서 Recomposer 를 못 찾아 죽는다.
         if (!decorView.isAttachedToWindow) {
             decorView.doOnAttach { it.post { attach(activity) } }
             return
@@ -381,9 +376,6 @@ private fun DebugLinkRow(title: String, onClick: () -> Unit) {
     }
 }
 
-/**
- * GA 로그를 0.3초 묶음 단위로 상단 카드로 보여준다. 최대 2장, 2.5초 뒤 사라지고 길게 누르면 멈춘다. 탭하면 뷰어로 이동.
- */
 @Composable
 private fun GALogToastHost(onTapGroup: (Long) -> Unit, modifier: Modifier = Modifier) {
     val store = DebugTools.gaLogStore
@@ -402,7 +394,6 @@ private fun GALogToastHost(onTapGroup: (Long) -> Unit, modifier: Modifier = Modi
     }
 
     LaunchedEffect(store) {
-        // 화면 전환 직후 나간 로그(새 화면 page_view 등)는 이 화면 오버레이가 붙기 전이라 직전 묶음을 한 번 보여준다.
         store.groups.lastOrNull()
             ?.takeIf { System.currentTimeMillis() - it.entries.last().timeMillis < TOAST_DISPLAY_MILLIS }
             ?.let(::show)
@@ -515,7 +506,6 @@ private fun copyToClipboard(context: Context, label: String, text: String, toast
     Toast.makeText(context, toast, Toast.LENGTH_SHORT).show()
 }
 
-/** 광고 유닛별 요청/응답·실패 원인을 기기에서 확인한다. 테스트 기기에서만 열린다(에뮬레이터는 자동 등록). */
 private fun openAdInspector(activity: ComponentActivity) {
     MobileAds.openAdInspector(activity) { error ->
         if (error != null) {
@@ -528,7 +518,6 @@ private fun openAdInspector(activity: ComponentActivity) {
     }
 }
 
-/** AdMob 콘솔의 테스트 기기 목록(광고 ID 기준)과 이 기기를 대조하는 용도. */
 private fun showAdvertisingId(activity: ComponentActivity) {
     activity.lifecycleScope.launch {
         val info = withContext(Dispatchers.IO) {

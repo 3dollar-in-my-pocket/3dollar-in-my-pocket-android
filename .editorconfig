@@ -1,0 +1,34 @@
+# ktlint 와 Android Studio 가 함께 읽는다. gradle.properties 의 kotlin.code.style=official 과 맞춰 intellij_idea 스타일을 쓴다.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.{kt,kts}]
+indent_style = space
+indent_size = 4
+max_line_length = 200
+ktlint_code_style = intellij_idea
+# Composable 함수는 PascalCase
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
+# 꺼 둔 규칙: 기존 코드 스타일과 크게 다르거나(시그니처·트레일링 콤마·래핑), detekt 와 겹치거나(이름 규칙), 주석 규칙이라 별도 작업으로 미룬 것.
+# ktlint baseline 은 줄 위치로 매칭돼 파일을 고치면 기존 위반이 다시 보인다. 그래서 자동 수정되는 기본 규칙만 남겼다.
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_multiline-if-else = disabled
+ktlint_standard_wrapping = disabled
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_enum-wrapping = disabled
+ktlint_standard_property-naming = disabled
+ktlint_standard_backing-property-naming = disabled
+ktlint_standard_filename = disabled
+ktlint_standard_package-name = disabled
+ktlint_standard_value-parameter-comment = disabled
+ktlint_standard_kdoc = disabled

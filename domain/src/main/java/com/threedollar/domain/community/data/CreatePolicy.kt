@@ -1,7 +1,7 @@
 package com.threedollar.domain.community.data
 
 data class CreatePolicy(
-    val currentCount: Int, // 0
+    val currentCount: Int,
     val limitCount: Int,
     val pollRetentionDays: Int
 )

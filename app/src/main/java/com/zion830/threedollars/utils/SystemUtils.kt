@@ -10,14 +10,11 @@ import android.content.Context.LOCATION_SERVICE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.location.Address
-import android.location.Geocoder
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.Toast
@@ -42,7 +39,6 @@ import com.kakao.sdk.template.model.Button
 import com.kakao.sdk.template.model.Content
 import com.kakao.sdk.template.model.FeedTemplate
 import com.kakao.sdk.template.model.Link
-import com.naver.maps.geometry.LatLng
 import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
@@ -51,9 +47,7 @@ import com.zion830.threedollars.ui.login.ui.LoginActivity
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.threedollar.common.R as CommonR
-
 
 fun showToast(@StringRes resId: Int) {
     Toast.makeText(
@@ -81,16 +75,8 @@ fun showCustomBlackToast(text: String) {
     }.show()
 }
 
-/**
- * 위치 권한 요청 시 함께 요청하는 권한 목록.
- *
- * Android 12 이상에서 사용자가 "대략적인 위치"를 고를 수 있도록 FINE 과 COARSE 를 항상 같이 요청한다.
- */
 val LOCATION_PERMISSIONS: Array<String> = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
 
-/**
- * 앱에서 처음 권한을 확인할 때만 위치 권한(Android 13 이상은 알림 권한 포함)을 요청한다.
- */
 fun Activity.requestPermissionFirst() {
     if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -101,9 +87,6 @@ fun Activity.requestPermissionFirst() {
     }
 }
 
-/**
- * 위치 권한이 없으면 다시 요청하고, 더 이상 물을 수 없는 상태면 앱 설정 화면을 연다.
- */
 fun Activity.requestPermissionIfNeeds() {
     when {
         isLocationAvailable() -> return
@@ -121,59 +104,17 @@ fun Activity.requestPermissionIfNeeds() {
     }
 }
 
-/**
- * 위치를 받을 수 있는 권한이 있는지 확인한다.
- *
- * "정확한 위치"(FINE)와 "대략적인 위치"(COARSE) 중 하나만 허용돼도 위치를 받을 수 있으므로 true 다.
- * 정확한 위치가 꼭 필요한 기능은 [isPreciseLocationAvailable]을 쓴다.
- */
 fun isLocationAvailable(): Boolean = isPreciseLocationAvailable() || isPermissionGranted(ACCESS_COARSE_LOCATION)
 
-/**
- * "정확한 위치"(FINE) 권한이 있는지 확인한다.
- *
- * 대략적인 위치는 수 km 오차가 있어 방문 인증(100m 이내)처럼 거리를 엄격히 판정하는 기능에는 쓸 수 없다.
- */
 fun isPreciseLocationAvailable(): Boolean = isPermissionGranted(ACCESS_FINE_LOCATION)
 
 private fun isPermissionGranted(permission: String): Boolean =
     ContextCompat.checkSelfPermission(GlobalApplication.getContext(), permission) == PackageManager.PERMISSION_GRANTED
 
-/**
- * 기기의 위치 서비스가 켜져 있는지 확인한다.
- *
- * GPS 프로바이더만 확인하면 실내이거나 위치 정확도가 "배터리 절약"으로 설정된 경우
- * 네트워크 측위로는 위치를 받을 수 있는데도 실패로 처리된다.
- */
 fun isLocationServiceEnabled(): Boolean {
     val locationManager =
         GlobalApplication.getContext().getSystemService(LOCATION_SERVICE) as LocationManager
     return LocationManagerCompat.isLocationEnabled(locationManager)
-}
-
-fun getCurrentLocationName(location: LatLng?): String? {
-    val notFindMsg = GlobalApplication.getContext().getString(CommonR.string.location_no_address)
-    if (location == null) {
-        return notFindMsg
-    }
-
-    val geoCoder = Geocoder(GlobalApplication.getContext(), Locale.KOREA)
-    return try {
-        val addresses: List<Address> =
-            geoCoder.getFromLocation(location.latitude, location.longitude, 1) as List<Address>
-        if (addresses.isEmpty()) {
-            notFindMsg
-        } else {
-            with(addresses[0]) {
-                (0..maxAddressLineIndex).map {
-                    getAddressLine(it)
-                }
-            }.joinToString().substringAfter(" ")
-        }
-    } catch (e: Exception) {
-        Log.e("getCurrentLocationName", e.message ?: "")
-        notFindMsg
-    }
 }
 
 private fun Activity.openPermissionSettingPage() {
@@ -303,7 +244,6 @@ fun NavController.navigateSafe(
     navExtras: Navigator.Extras? = null,
 ) {
     val action = currentDestination?.getAction(resId) ?: graph.getAction(resId)
-    // 현재 fragment의 id와 이동할 fragment의 id가 다르면 화면이동 실행 (같다는 건, 이미 이동이 된 후이기 때문)
     if (action != null && currentDestination?.id != action.destinationId) {
         navigate(resId, args, navOptions, navExtras)
     }

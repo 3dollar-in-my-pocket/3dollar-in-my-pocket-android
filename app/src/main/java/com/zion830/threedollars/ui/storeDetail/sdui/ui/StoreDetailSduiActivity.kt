@@ -32,10 +32,6 @@ import com.zion830.threedollars.utils.navigateToMainActivityOnCloseIfNeeded
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-/**
- * 지도 밖 진입점(찜·마이페이지·방문/제보 목록·커뮤니티·추천 가게·딥링크)에서 여는 전체 화면 가게 상세.
- * 홈 시트의 full 상태와 같은 섹션 렌더링을 쓴다. 제보 가게·사장님 가게 구분 없이 이 화면 하나로 연다.
- */
 @AndroidEntryPoint
 class StoreDetailSduiActivity : AppCompatActivity() {
 
@@ -50,7 +46,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         viewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
     }
 
-    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(StoreDetailSduiNavigator.imagePickerContract()) { uris ->
         navigator.onImagesPicked(uris)
     }
 
@@ -63,7 +59,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
             launchImagePicker = {
                 imagePickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             },
-            onClose = ::finish,
+            onClose = ::finishWithStoreChanged,
         )
     }
 
@@ -76,6 +72,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         setContentView(R.layout.activity_store_detail_sdui)
         applyFragmentContainerInsets()
         supportFragmentManager.setFragmentResultListener(EditStoreFragment.STORE_EDITED_RESULT_KEY, this) { _, _ ->
+            setResult(RESULT_OK)
             viewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
         }
 
@@ -111,6 +108,11 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         viewModel.dispatch(StoreDetailSduiUiIntent.OnDisplayed)
     }
 
+    private fun finishWithStoreChanged() {
+        setResult(RESULT_OK)
+        finish()
+    }
+
     override fun finish() {
         navigateToMainActivityOnCloseIfNeeded()
         super.finish()
@@ -144,13 +146,9 @@ class StoreDetailSduiActivity : AppCompatActivity() {
     }
 
     companion object {
-        /** 개발 빌드 디버그 메뉴의 가게 ID 표시도 이 키로 읽는다. */
         internal const val EXTRA_STORE_ID = "extra_store_id"
         private const val EXTRA_FRAGMENT = "extra_fragment"
 
-        /**
-         * @param fragment 열자마자 스크롤할 섹션(`review`, `INFO` 등). 없으면 맨 위에서 시작한다.
-         */
         fun getIntent(context: Context, storeId: String, fragment: String? = null): Intent =
             Intent(context, StoreDetailSduiActivity::class.java).apply {
                 putExtra(EXTRA_STORE_ID, storeId)

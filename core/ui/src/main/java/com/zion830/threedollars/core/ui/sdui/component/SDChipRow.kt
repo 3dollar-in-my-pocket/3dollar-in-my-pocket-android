@@ -40,9 +40,6 @@ fun SDChipRow(
     }
 }
 
-/**
- * 서버가 구분자 이미지를 주면 그 이미지를, 없으면 기본 세로선을 쓴다.
- */
 @Composable
 fun SDChipRowSeparator(separator: SDImageModel?) {
     if (separator != null) SDImage(separator) else SDChipRowDefaultDivider()

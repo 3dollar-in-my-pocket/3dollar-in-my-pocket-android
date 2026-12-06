@@ -8,10 +8,6 @@ import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 댓글·리뷰 본문 아래 좋아요 버튼을 그린다.
- * 안 누른 상태는 `heart_line`·gray60, 누른 상태는 `heart_fill`·red 이고 0개면 숫자 없이 "좋아요"만 쓴다.
- */
 fun ViewLikeButtonBinding.bind(stickers: List<StickerModel>, onClick: () -> Unit) {
     val sticker = stickers.likeSticker
     val context = root.context

@@ -9,10 +9,6 @@ import android.view.Window
 import android.widget.TextView
 import com.zion830.threedollars.core.ui.R
 
-/**
- * 공통 로딩 다이얼로그
- * 전체 화면에 투명한 배경과 로딩 인디케이터를 표시합니다.
- */
 class LoadingDialog private constructor(private val context: Context) {
     
     private var dialog: Dialog? = null
@@ -39,7 +35,6 @@ class LoadingDialog private constructor(private val context: Context) {
         try {
             dialog?.show()
         } catch (e: Exception) {
-            // Activity가 종료된 상태에서 다이얼로그를 띄우려 할 때 예외 처리
             e.printStackTrace()
         }
     }

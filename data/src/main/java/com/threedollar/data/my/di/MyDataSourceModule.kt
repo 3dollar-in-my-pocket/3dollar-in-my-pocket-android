@@ -1,6 +1,5 @@
 package com.threedollar.data.my.di
 
-import com.threedollar.data.my.datasource.MyFeedbacksDataSourceImpl
 import com.threedollar.data.my.datasource.MyReviewDataSourceImpl
 import com.threedollar.data.my.datasource.MyStoreDataSourceImpl
 import com.threedollar.data.my.datasource.MyVisitHistoryDataSourceImpl
@@ -25,12 +24,6 @@ object MyDataSourceModule {
     @Singleton
     fun provideMyReviewDataSource(serverApi: ServerApi): MyReviewDataSourceImpl {
         return MyReviewDataSourceImpl(serverApi)
-    }
-
-    @Provides
-    @Singleton
-    fun provideMyFeedbacksDataSource(serverApi: ServerApi): MyFeedbacksDataSourceImpl {
-        return MyFeedbacksDataSourceImpl(serverApi)
     }
 
     @Provides

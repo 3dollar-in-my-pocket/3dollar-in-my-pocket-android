@@ -11,7 +11,7 @@ data class GetUserPollListResponse(
 ) {
     data class Meta(
         @SerializedName("totalParticipantsCount")
-        var totalParticipantsCount: Int? = null // 0
+        var totalParticipantsCount: Int? = null
     )
 
     data class Poll(
@@ -26,7 +26,7 @@ data class GetUserPollListResponse(
             @SerializedName("content")
             var content: Content? = null,
             @SerializedName("createdAt")
-            var createdAt: String? = null, // 2023-09-13T19:58:44
+            var createdAt: String? = null,
             @SerializedName("isOwner")
             var isOwner: Boolean? = null,
             @SerializedName("options")
@@ -34,53 +34,53 @@ data class GetUserPollListResponse(
             @SerializedName("period")
             var period: Period? = null,
             @SerializedName("pollId")
-            var pollId: String? = null, // string
+            var pollId: String? = null,
             @SerializedName("updatedAt")
-            var updatedAt: String? = null // 2023-09-13T19:58:44
+            var updatedAt: String? = null
         ) {
             data class Category(
                 @SerializedName("categoryId")
-                var categoryId: String? = null, // string
+                var categoryId: String? = null,
                 @SerializedName("title")
-                var title: String? = null // string
+                var title: String? = null
             )
 
             data class Content(
                 @SerializedName("title")
-                var title: String? = null // string
+                var title: String? = null
             )
 
             data class Option(
                 @SerializedName("choice")
                 var choice: Choice? = null,
                 @SerializedName("name")
-                var name: String? = null, // string
+                var name: String? = null,
                 @SerializedName("optionId")
-                var optionId: String? = null // string
+                var optionId: String? = null
             ) {
                 data class Choice(
                     @SerializedName("count")
-                    var count: Int? = null, // 0
+                    var count: Int? = null,
                     @SerializedName("ratio")
-                    var ratio: Int? = null, // 0
+                    var ratio: Int? = null,
                     @SerializedName("selectedByMe")
-                    var selectedByMe: Boolean? = null // true
+                    var selectedByMe: Boolean? = null
                 )
             }
 
             data class Period(
                 @SerializedName("endDateTime")
-                var endDateTime: String? = null, // 2023-09-13T19:58:44
+                var endDateTime: String? = null,
                 @SerializedName("startDateTime")
-                var startDateTime: String? = null // 2023-09-13T19:58:44
+                var startDateTime: String? = null
             )
         }
 
         data class Cursor(
             @SerializedName("hasMore")
-            var hasMore: Boolean? = null, // true
+            var hasMore: Boolean? = null,
             @SerializedName("nextCursor")
-            var nextCursor: String? = null // string
+            var nextCursor: String? = null
         )
     }
 }

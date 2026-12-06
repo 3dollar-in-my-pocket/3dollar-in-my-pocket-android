@@ -95,7 +95,6 @@ abstract class BaseActivity<B : ViewBinding, VM : BaseViewModel>(
 
     fun isBindingInitialized() = ::binding.isInitialized
 
-    // 밝은 시스템바 (어두운 아이콘/텍스트) - 흰색 배경용
     protected fun setLightSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = true
@@ -103,7 +102,6 @@ abstract class BaseActivity<B : ViewBinding, VM : BaseViewModel>(
         }
     }
 
-    // 어두운 시스템바 (밝은 아이콘/텍스트) - 검은색 배경용
     protected fun setDarkSystemBars() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

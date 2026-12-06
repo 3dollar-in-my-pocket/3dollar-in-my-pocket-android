@@ -25,10 +25,6 @@ object SDActionBarRowDefaults {
     val Spacing = 4.dp
 }
 
-/**
- * 방문 인증·리뷰 작성·공유·길안내 같은 알약 모양 버튼 줄. PREVIEW 섹션과 하단 고정 칩 바가 같이 쓴다.
- * 넘치면 가로로 스크롤된다.
- */
 @Composable
 fun SDActionBarRow(
     actionBars: List<SDActionBarModel>,

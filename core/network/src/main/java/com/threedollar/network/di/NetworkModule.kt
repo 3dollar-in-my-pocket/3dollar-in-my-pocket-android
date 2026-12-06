@@ -6,9 +6,9 @@ import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.threedollar.common.utils.GlobalEvent
 import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.network.BuildConfig
+import com.threedollar.network.api.AddressApi
 import com.threedollar.network.api.FeedApi
 import com.threedollar.network.api.KakaoLoginApi
-import com.threedollar.network.api.KakaoMapApi
 import com.threedollar.network.api.LoginApi
 import com.threedollar.network.api.ServerApi
 import com.threedollar.network.api.ServiceCreatorApi
@@ -37,7 +37,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    private const val KAKAO_SEARCH_URL = "https://dapi.kakao.com/"
     private const val KAKAO_LOGIN_URL = "https://kauth.kakao.com/"
     private const val BASE_URL: String = BuildConfig.BASE_URL
     private const val TIME_OUT_SEC = 5L
@@ -64,7 +63,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun authInterceptor() = Authenticator { _, response ->
-        if(response.code == 401){
+        if (response.code == 401) {
             GlobalEvent.triggerLogout()
         }
         return@Authenticator null
@@ -104,10 +103,6 @@ object NetworkModule {
             .connectTimeout(TIME_OUT_SEC, TimeUnit.SECONDS)
             .build()
 
-    /**
-     * 개발 빌드 디버그 메뉴의 "네트워크 로그"(Chucker)가 요청·응답을 기록한다. 실제로 나가는 헤더가 보이도록 헤더를 붙이는
-     * 인터셉터 뒤에 둔다. release 빌드는 no-op 라이브러리라 아무 일도 하지 않는다.
-     */
     private fun chuckerInterceptor(context: Context): ChuckerInterceptor =
         ChuckerInterceptor.Builder(context)
             .collector(ChuckerCollector(context, showNotification = false))
@@ -124,13 +119,13 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideMapService(@NoHeaderOkhttpClient okHttpClient: OkHttpClient): KakaoMapApi =
+    fun provideAddressApi(@OkhttpClient okHttpClient: OkHttpClient): AddressApi =
         Retrofit.Builder()
-            .baseUrl(KAKAO_SEARCH_URL)
+            .baseUrl(BASE_URL)
             .addConverterFactory(GsonConverterFactory.create())
             .client(okHttpClient)
             .build()
-            .create(KakaoMapApi::class.java)
+            .create(AddressApi::class.java)
 
     @Provides
     @Singleton

@@ -76,7 +76,8 @@ fun EditStoreInfoScreen(
                         onIntent(EditStoreContract.Intent.UpdateEndTime(timeString))
                     }
                     scope.launch { bottomSheetState.hide() }
-                }
+                },
+                isOpening = bottomSheetState.targetValue != ModalBottomSheetValue.Hidden,
             )
         }
     ) {

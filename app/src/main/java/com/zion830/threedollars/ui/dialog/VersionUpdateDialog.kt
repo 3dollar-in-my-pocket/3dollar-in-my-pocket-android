@@ -27,7 +27,6 @@ class VersionUpdateDialog(private val updateDialog: AppUpdateDialog) : DialogFra
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
         super.onCreateDialog(savedInstanceState).also { dialog ->
-            // TH-919: predictive back 에서는 KEYCODE_BACK 키 리스너가 호출되지 않아 dispatcher 콜백으로 처리한다
             (dialog as? ComponentDialog)?.onBackPressedDispatcher?.addCallback(this) {
                 requireActivity().finish()
             }

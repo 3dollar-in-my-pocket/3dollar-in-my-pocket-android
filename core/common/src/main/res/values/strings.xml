@@ -17,7 +17,6 @@
     <string name="more">더보기</string>
     <string name="show_all">모두보기</string>
     <string name="all_more">전체보기</string>
-    <string name="share">공유하기</string>
     <string name="copy">복사하기</string>
     <string name="add">추가하기</string>
     <string name="select">총 %d개 선택하기</string>
@@ -53,7 +52,6 @@
     <string name="location_no_address">알 수 없는 위치</string>
     
     <!-- Error Messages -->
-    <string name="error_no_kakao_login">카카오톡에서 로그인이 되어있는지 확인해주세요.</string>
     <string name="error_file_size">10MB 이상의 파일은 첨부할 수 없습니다.</string>
     <string name="error_change_medal">칭호 변경에 실패했습니다. 다시 시도해주세요!</string>
     <string name="error_connection_failed_title">요청을 처리하는데 문제가 생긴것 같아요!</string>
@@ -122,7 +120,6 @@
     <string name="store_name">가게 이름</string>
     <string name="store_name_empty">가게 이름을 입력해주세요!</string>
     <string name="store_location">가게 위치</string>
-    <string name="store_info">가게 정보 &amp; 메뉴</string>
     <string name="store_distance"> 이내에 위치한\n음식점입니다.</string>
     <string name="store_distance_long">1km+에 위치한\n음식점입니다.</string>
     <string name="store_empty">제보한 가게가 없어요!</string>
@@ -144,7 +141,6 @@
     <string name="store_verified_banner3">가게입니다!</string>
     
     <!-- Store Edit -->
-    <string name="edit_info">정보수정</string>
     <string name="edit_store">가게 정보 수정</string>
     <string name="edit_store_finish">수정하기</string>
     <string name="edit_store_success">수정 완료!</string>
@@ -218,6 +214,9 @@
     <string name="add_store_food_category">음식 카테고리</string>
     <string name="add_store_menu_suffix">메뉴</string>
     <string name="add_store_menu_format">메뉴%d</string>
+    <string name="add_store_menu_reorder">메뉴 순서 변경</string>
+    <string name="add_store_menu_move_up">위로 이동</string>
+    <string name="add_store_menu_move_down">아래로 이동</string>
     <string name="menu_extraction_banner_title">사진 한 장으로\n메뉴를 쉽게 등록할 수 있어요.</string>
     <string name="menu_extraction_banner_button">메뉴 등록</string>
     <string name="menu_extraction_add_by_image">이미지로 메뉴 추가</string>
@@ -291,20 +290,16 @@
 
     <!-- Store Delete -->
     <string name="request_delete">신고하기</string>
-    <string name="request_delete_title">삭제 요청 하시는 이유가 궁금해요!</string>
-    <string name="request_delete_description">3건 이상의 요청이 들어오면 자동 삭제됩니다</string>
+    <string name="request_delete_title">신고 사유</string>
+    <string name="request_delete_description">접수된 신고에 따라 가게 정보가 삭제될 수 있어요.</string>
     <string name="disappearance_inquiry_modal_title">혹시... 이 가게 사라졌나요?</string>
     <string name="visit_inducement_modal_title">다시 찾은 이 가게, 지금 열었나요?</string>
     <string name="visit_inducement_modal_subtitle">3초면 충분해요!</string>
     <string name="visit_inducement_modal_opened">열었어요</string>
     <string name="visit_inducement_modal_closed">닫았어요</string>
     <string name="display_item_modal_thanks_toast">고마워요! 덕분에 정보가 업데이트 됐어요!</string>
-    <string name="request_delete_reason1">없어진 가게예요</string>
-    <string name="request_delete_reason2">허위 제보로 요청된 가게에요</string>
-    <string name="request_delete_reason3">가게가 중복으로 등록되어 있어요.</string>
     <string name="already_request_delete">이미 삭제 요청을 보낸 가게입니다.</string>
     <string name="failed_delete_store">가게 정보 삭제 요청이 실패했습니다. 다시 시도해주세요.</string>
-    <string name="success_delete_store">가게 삭제 요청을 보냈습니다. 3건 이상의 삭제 요청이 들어오면 자동 삭제됩니다.</string>
     <string name="failed_edit_store">가게 정보 추가에 실패했습니다. 다시 시도해주세요.</string>
     
     <!-- Menu -->
@@ -347,9 +342,7 @@
     <string name="input_content">내용을 입력해주세요.</string>
     <string name="review_toast">소중한 리뷰가 사장님께 전달되었습니다!</string>
     <string name="review_count">리뷰 %d개</string>
-    <string name="review_write">리뷰 쓰기</string>
     <string name="review">리뷰</string>
-    <string name="review_title">리뷰 남기기</string>
     <string name="review_complete">리뷰 남기기 완료!</string>
     <string name="review_edit">수정</string>
     <string name="review_report">신고</string>
@@ -359,7 +352,6 @@
     <string name="review_blind">규정 위반으로 블라인드 처리되었습니다.</string>
     <string name="review_more_write">리뷰 작성하기</string>
     <string name="review_empty">리뷰를 작성해주세요.</string>
-    <string name="rating_avg">평균 별점</string>
     <string name="store_detail_review_more">리뷰 %d개 더보기</string>
     <string name="store_detail_visit_empty_title">방문 인증으로 가게의 최근 활동을 알려주세요!</string>
     <string name="store_detail_visit_empty_title_highlight">가게의 최근 활동</string>
@@ -371,21 +363,13 @@
     <string name="str_review_description">이 가게에서 가장 좋았던 점은 무엇인가요?</string>
     <string name="str_review_choice_description">여러개의 리뷰를 선택할 수 있습니다.</string>
     <string name="food_truck_review_count">%d개</string>
-    <string name="review_user_tab_title">유저 제보 가게</string>
-    <string name="review_boss_tab_title">사장님 직영점</string>
     <string name="review_report_dialog_title">신고</string>
     <string name="review_report_already_message">이미 신고한 댓글입니다!</string>
     <string name="report_confirm">확인</string>
     <string name="report_completed">신고 완료!</string>
+    <string name="store_report_completed">신고가 접수되었어요</string>
     
     <!-- Boss Review -->
-    <string name="boss_review_feedback_question">이 가게에서 가장 좋았던 점은 무엇인가요?</string>
-    <string name="boss_review_choice_description">여러개의 리뷰를 선택할 수 있습니다.</string>
-    <string name="boss_review_recommend_question">이 가게를 추천하시나요?</string>
-    <string name="boss_review_content_hint">리뷰를 남겨주세요(300자 이내)</string>
-    <string name="boss_review_add_photo">사진 추가하기</string>
-    <string name="boss_review_submit">리뷰 남기기 완료!</string>
-    <string name="boss_review_feedback_required">피드백을 선택해주세요.</string>
     <string name="boss_review_rating_required">별점을 선택해주세요.</string>
     <string name="boss_review_content_required">리뷰 내용을 입력해주세요.</string>
     <string name="boss_review_image_todo">이미지 선택 기능은 추후 구현 예정입니다.</string>
@@ -413,15 +397,12 @@
     <string name="delete_photo_title">사진을 삭제하시겠습니까?</string>
     <string name="delete_photo_msg">사진 삭제시 복구할 수 없습니다.</string>
     <string name="delete_photo_failed">삭제 요청이 실패했습니다. 다시 시도해주세요. 😭</string>
-    <string name="store_photo">가게 사진</string>
-    <string name="photo_summit">사진 제보</string>
     <string name="photo">사진</string>
     <string name="photo_submit">사진 제보하기</string>
     <string name="photo_empty">사진을 제보해주세요!</string>
     
     <!-- Certification -->
     <string name="certification">방문 인증</string>
-    <string name="add_certification">방문 인증하기</string>
     <string name="visit_success">방문 성공</string>
     <string name="visit_failed">방문 실패</string>
     <string name="add_certification_success">방문 인증이 완료되었습니다. 감사합니다!</string>
@@ -431,11 +412,9 @@
     <string name="certification_title">가게 근처에서\n 방문을 인증할 수 있어요</string>
     <string name="certification_distance">인증까지 %dm</string>
     <string name="certification_available_title">가게 근처에서\n 방문을 인증할 수 있어요</string>
-    <string name="visit_history_title">이번 달 방문 인증 내역</string>
     <string name="visit_history_empty_title">아직 방문 인증 내역이 없어요 :(</string>
     <string name="visit_history_success">방문 성공 %d명</string>
     <string name="visit_history_fail">방문 실패 %d명</string>
-    <string name="visit_extra">+ 그 외 %d명이 다녀갔어요!</string>
     
     <!-- My Page Feature -->
     <string name="title_mypage">마이페이지</string>
@@ -484,10 +463,6 @@
     <string name="feedback">1:1 문의</string>
     <string name="faq_message">어떤 점이 궁금하셨나요?</string>
     <string name="question">Q. %s</string>
-    <string name="str_feedback_title">피드백</string>
-    <string name="str_feedback_write">피드백/리뷰 작성하기</string>
-    <string name="str_feedback_count_html">피드백 %d개</string>
-    <string name="str_feedback_count">%d개</string>
     <string name="team_introduce">가슴속 3천원 팀원 소개</string>
     
     <!-- Login Feature -->
@@ -507,6 +482,7 @@
     <string name="set_name_success">닉네임이 변경되었습니다!</string>
     <string name="kakao_user">카카오 계정 회원</string>
     <string name="google_user">구글 계정 회원</string>
+    <string name="apple_user">애플 계정 회원</string>
     <string name="logout">로그아웃</string>
     <string name="delete_account">회원탈퇴</string>
     <string name="delete_account_btn">회원탈퇴하기 →</string>
@@ -529,8 +505,10 @@
     <string name="agree_continue">동의하고 계속하기</string>
     
     <!-- Push Notifications -->
-    <string name="push">투표 및 댓글 등 활동 알림</string>
-    <string name="push_marketing">마케팅 푸시 알림</string>
+    <string name="push">서비스 및 활동 알림</string>
+    <string name="push_description">내 활동과 관련된 새로운 소식을 알려드려요.</string>
+    <string name="push_marketing">혜택 및 이벤트 광고 알림</string>
+    <string name="push_marketing_description">놓치기 아쉬운 혜택과 이벤트 소식을 알려드려요.</string>
     <string name="marketing_deny_title">혜택 알림 수신 거부</string>
     <string name="marketing_deny_msg">알림을 받지 않으면 선물과 혜택을 드리는 이벤트 정보를 받으실 수 없어요. 그래도 거부하시겠어요?</string>
     <string name="marketing_deny_toast">%s에 가슴속3천원 혜택 알림 수신 동의를 철회했어요</string>
@@ -538,8 +516,6 @@
     
     <!-- Map & Navigation -->
     <string name="find_location">놀러가기</string>
-    <string name="dest">방문하기</string>
-    <string name="directions">길 안내</string>
     <string name="directions_view">길 안내보기</string>
     <string name="map_view">지도 보기</string>
     <string name="naver_map">네이버 지도</string>
@@ -548,14 +524,11 @@
     <!-- Opening Hours -->
     <string name="show_type">출몰시기</string>
     <string name="opening_hour">출몰 시간대</string>
-    <string name="appearance_day">영업 일정</string>
     
     <!-- Food Truck -->
-    <string name="phone_number">연락처</string>
     <string name="sns">SNS</string>
     <string name="owner_one_word">사장님 한마디</string>
     <string name="shortcut">바로가기</string>
-    <string name="store_feedback">가게 평가 </string>
     <string name="ready_ing">준비중</string>
     <string name="getting_ready_now">지금은 준비중이에요! 🧑‍🍳</string>
     <string name="food_truck_tool_tip">여기를 눌러 푸드트럭 위치를 볼 수 있어요!\n이제 푸드트럭 음식도 즐겨보세요💚</string>
@@ -583,6 +556,8 @@
     <string name="kakao_map_format">https://map.kakao.com/link/map/</string>
     <string name="terms_of_service_url">https://massive-iguana-121.notion.site/3-37f521af4ac842ccba75a4fb590c506d</string>
     <string name="privacy_policy_url">https://pool-battery-996.notion.site/3-3d0a9c55ddd74086b63582c308ca285e</string>
+    <string name="web_title_terms_of_service">이용 약관</string>
+    <string name="web_title_terms_of_marketing">가슴속 3천원 마케팅 수신 동의</string>
     <string name="terms_of_marketing_url">https://massive-iguana-121.notion.site/3-91156528267e426b9609d3ed57acb27d</string>
     <string name="boss_app_intro_url">https://massive-iguana-121.notion.site/3-28c7ad52990e809caba2fb2040677a2a?source=copy_link</string>
     <string name="toss_scheme">https://service.toss.im/transfer/bridge/open-transfer?type=send</string>
@@ -600,7 +575,6 @@
     <!-- Copy Messages -->
     <string name="address_copied">주소가 복사됐습니다.</string>
     <string name="account_number_copied">계좌번호가 복사되었습니다.</string>
-    <string name="account">계좌정보</string>
     
     <!-- AdMob IDs -->
     <string name="admob_list_banner">ca-app-pub-5385646520024289/8009257851</string>
@@ -655,6 +629,7 @@
     <string name="store_detail_coupon_used">쿠폰을 사용했어요!</string>
     <string name="store_detail_coupon_use_confirm">쿠폰을 사용할까요?\n사용한 쿠폰은 되돌릴 수 없어요.</string>
     <string name="store_detail_coupon_use">사용하기</string>
+    <string name="review_list_delete_confirm">리뷰를 삭제하시겠습니까?</string>
     <string name="store_detail_review_delete_confirm">리뷰를 삭제할까요?</string>
     <string name="store_detail_text_copied">복사했어요</string>
     <string name="feed_list_empty_title">아직 동네 가게 소식이 없어요.</string>

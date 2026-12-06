@@ -8,6 +8,7 @@ import com.threedollar.domain.home.data.store.PostUserStoreModel
 import com.threedollar.domain.home.data.store.SelectCategoryModel
 import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
+import com.zion830.threedollars.ui.address.AddressLabel
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
 import com.zion830.threedollars.ui.dialog.category.StoreCategory
 import java.io.File
@@ -19,6 +20,7 @@ object AddStoreContract {
         val storeType: String? = null,
         val address: String = "",
         val selectedLocation: LatLng? = null,
+        val locationAddress: AddressLabel = AddressLabel.Loading,
         val selectCategoryList: List<SelectCategoryModel> = emptyList(),
         val selectedCategoryId: String? = null,
         val storeCategories: List<StoreCategory> = emptyList(),
@@ -44,8 +46,8 @@ object AddStoreContract {
         val isStoreDetailCompleted: Boolean
             get() = selectedPaymentMethods.isNotEmpty() ||
                     selectedDays.isNotEmpty() ||
-                    !openingHours.startTime.isNullOrBlank() ||
-                    !openingHours.endTime.isNullOrBlank()
+                !openingHours.startTime.isNullOrBlank() ||
+                !openingHours.endTime.isNullOrBlank()
     }
 
     sealed class Intent {
@@ -60,6 +62,7 @@ object AddStoreContract {
         data class SetSelectedCategoryId(val categoryId: String?) : Intent()
         data class AddMenuToCategory(val categoryId: String) : Intent()
         data class RemoveMenuFromCategory(val categoryId: String, val menuIndex: Int) : Intent()
+        data class MoveMenuInCategory(val categoryId: String, val fromIndex: Int, val toIndex: Int) : Intent()
         data class UpdateMenuInCategory(
             val categoryId: String,
             val menuIndex: Int,
@@ -76,7 +79,6 @@ object AddStoreContract {
         object ClearError : Intent()
         data class SetSelectCategoryList(val list: List<SelectCategoryModel>) : Intent()
 
-        /** AI 메뉴 인식 결과를 선택 카테고리·입력 메뉴에 합친다 (같은 이름은 수량·가격 갱신, 카테고리 최대 10개). */
         data class ApplyExtractedMenus(val list: List<SelectCategoryModel>, val menuBoardImage: File?) : Intent()
         object MarkMenuExtractionUsed : Intent()
         data class CheckNearStore(val location: LatLng) : Intent()

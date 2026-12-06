@@ -25,26 +25,32 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import base.compose.AppTextField
 import base.compose.ColorWhite
 import base.compose.Gray10
 import base.compose.Gray100
 import base.compose.Gray20
+import base.compose.Gray40
 import base.compose.Gray60
 import base.compose.Gray70
 import base.compose.Gray95
@@ -58,9 +64,6 @@ import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 private const val MENU_NUMBER_MAX_LENGTH = 9
 
-/**
- * 선택한 카테고리들을 탭으로 보여준다. [onFilterClick]이 있으면 오른쪽에 카테고리 편집 아이콘을 둔다.
- */
 @Composable
 internal fun MenuCategoryTabRow(
     categories: List<SelectCategoryModel>,
@@ -138,10 +141,6 @@ private fun MenuCategoryTab(
     }
 }
 
-/**
- * 메뉴 입력 목록 상단에 고정하는 헤더. 카테고리 탭과, 선택한 카테고리의 [+ 메뉴 추가] 버튼을 함께 둬
- * 메뉴가 많아도 스크롤 없이 추가할 수 있게 한다 (TH-1456).
- */
 @Composable
 internal fun MenuCategoryStickyHeader(
     categories: List<SelectCategoryModel>,
@@ -209,41 +208,62 @@ private fun MenuCategoryAddHeader(
     }
 }
 
-/**
- * 카테고리 하나의 메뉴 입력 행들. 메뉴 행마다 아이템을 나눠, 추가한 메뉴로 스크롤([rememberScrollToAddedMenu])할 수 있게 한다.
- */
 internal fun LazyListScope.menuCategoryEditorItems(
     selectCategory: SelectCategoryModel,
+    reorderState: MenuReorderState,
     onRemoveMenu: (Int) -> Unit,
+    onMoveMenu: (fromIndex: Int, toIndex: Int) -> Unit,
     onUpdateMenu: (index: Int, name: String, price: String, count: Int?) -> Unit,
 ) {
     val categoryId = selectCategory.menuType.categoryId
     val menus = selectCategory.menuDetail.orEmpty()
+    val rowKeys = reorderState.rowKeys(categoryId, menus)
     menus.forEachIndexed { index, menu ->
-        item(key = "menu-$categoryId-$index") {
+        val rowKey = rowKeys[index]
+        item(key = rowKey) {
+            val currentOnMoveMenu by rememberUpdatedState(onMoveMenu)
+            val haptic = LocalHapticFeedback.current
+            DisposableEffect(rowKey) {
+                onDispose { if (reorderState.draggingKey == rowKey) reorderState.endDrag() }
+            }
             MenuInputRow(
                 index = index,
                 menu = menu,
                 canRemove = menus.size > 1,
-                onRemove = { onRemoveMenu(index) },
+                onRemove = {
+                    reorderState.onMenuRemoved(categoryId, index)
+                    onRemoveMenu(index)
+                },
                 onUpdateName = { name -> onUpdateMenu(index, name, menu.price.orEmpty(), menu.count) },
                 onUpdatePrice = { price -> onUpdateMenu(index, menu.name.orEmpty(), price, menu.count) },
                 onUpdateCount = { count -> onUpdateMenu(index, menu.name.orEmpty(), menu.price.orEmpty(), count) },
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp),
+                dragHandleModifier = Modifier
+                    .menuDragHandle(reorderState, categoryId, rowKey, haptic) { from, to -> currentOnMoveMenu(from, to) }
+                    .menuMoveAccessibilityActions(
+                        moveUpLabel = stringResource(CommonR.string.add_store_menu_move_up),
+                        moveDownLabel = stringResource(CommonR.string.add_store_menu_move_down),
+                        canMoveUp = index > 0,
+                        canMoveDown = index < menus.lastIndex,
+                    ) { offset -> reorderState.moveByAccessibility(categoryId, index, index + offset, currentOnMoveMenu) },
+                modifier = Modifier
+                    .then(
+                        if (reorderState.isMoving(rowKey)) {
+                            Modifier.zIndex(1f)
+                        } else {
+                            Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                        },
+                    )
+                    .graphicsLayer { translationY = reorderState.translationOf(rowKey) }
+                    .background(ColorWhite)
+                    .padding(start = 20.dp, end = 20.dp, top = 24.dp),
             )
         }
     }
-    item(key = "menu-bottom-$categoryId") {
+    item(key = "$MENU_BOTTOM_KEY_PREFIX-$categoryId") {
         Spacer(modifier = Modifier.height(20.dp))
     }
 }
 
-/**
- * [+ 메뉴 추가]로 늘어난 메뉴가 보이도록 목록 끝으로 스크롤한다 (TH-1438).
- *
- * 반환한 함수를 메뉴 추가 직전에 호출해 두면, 같은 카테고리의 메뉴 수가 늘어났을 때 한 번만 스크롤한다.
- * AI 인식 결과 반영이나 탭 전환처럼 메뉴 추가 버튼이 아닌 변화로는 스크롤하지 않는다.
- */
 @Composable
 internal fun rememberScrollToAddedMenu(listState: LazyListState, selectCategory: SelectCategoryModel?): () -> Unit {
     val categoryId = selectCategory?.menuType?.categoryId
@@ -295,13 +315,13 @@ private fun MenuInputRow(
     onUpdateName: (String) -> Unit,
     onUpdatePrice: (String) -> Unit,
     onUpdateCount: (Int?) -> Unit,
+    dragHandleModifier: Modifier,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
                 text = stringResource(CommonR.string.add_store_menu_format, index + 1),
@@ -309,6 +329,7 @@ private fun MenuInputRow(
                 fontWeight = FontWeight.W600,
                 fontFamily = PretendardFontFamily,
                 color = Gray100,
+                modifier = Modifier.weight(1f),
             )
             if (canRemove) {
                 Text(
@@ -318,6 +339,15 @@ private fun MenuInputRow(
                     fontFamily = PretendardFontFamily,
                     color = Red,
                     modifier = Modifier.clickable(onClick = onRemove),
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Icon(
+                    painter = painterResource(DesignSystemR.drawable.ic_drag_handle),
+                    contentDescription = stringResource(CommonR.string.add_store_menu_reorder),
+                    tint = Gray40,
+                    modifier = Modifier
+                        .size(24.dp)
+                        .then(dragHandleModifier),
                 )
             }
         }
@@ -369,9 +399,6 @@ private fun MenuInputRow(
 
 private fun String.isMenuNumber(): Boolean = all { it.isDigit() } && length <= MENU_NUMBER_MAX_LENGTH
 
-/**
- * 메뉴 상세 정보 추가 화면 상단의 [이미지로 메뉴 추가] 버튼.
- */
 @Composable
 internal fun MenuImageAddButton(
     onClick: () -> Unit,

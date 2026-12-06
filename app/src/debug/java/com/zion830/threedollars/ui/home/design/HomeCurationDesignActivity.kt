@@ -57,10 +57,6 @@ import com.zion830.threedollars.R
 import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationView
 import com.zion830.threedollars.core.ui.sdui.preview.HomeCurationPreviewFixtures
 
-/**
- * TH-1401의 UI 확인용 debug 진입점. 서버 조회·내비게이션·로그 전송은 연결하지 않는다.
- * `scenario` intent extra로 화면 입력을 선택하며 기본값은 Figma Preview fixture다.
- */
 class HomeCurationDesignActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

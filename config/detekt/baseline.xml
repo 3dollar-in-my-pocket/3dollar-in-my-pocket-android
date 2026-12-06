@@ -1,0 +1,302 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ApiCallOutsideRepository:FavoriteViewModel.kt$import com.zion830.threedollars.network.NewServiceApi</ID>
+    <ID>ApiCallOutsideRepository:MyReviewViewModel.kt$import com.threedollar.network.api.ServerApi</ID>
+    <ID>ApiCallOutsideRepository:MyStoreViewModel.kt$import com.threedollar.network.api.ServerApi</ID>
+    <ID>ApiCallOutsideRepository:MyVisitHistoryViewModel.kt$import com.threedollar.network.api.ServerApi</ID>
+    <ID>ComplexCondition:BaseActivity.kt$BaseActivity$event.action == MotionEvent.ACTION_UP &amp;&amp; (x &lt; w.left || x &gt;= w.right || y &lt; w.top || y &gt; w.bottom)</ID>
+    <ID>ComplexCondition:BaseComposeActivity.kt$BaseComposeActivity$event.action == MotionEvent.ACTION_UP &amp;&amp; (x &lt; w.left || x &gt;= w.right || y &lt; w.top || y &gt; w.bottom)</ID>
+    <ID>CyclomaticComplexMethod:AddStoreFlowScreen.kt$@OptIn(ExperimentalMaterialApi::class) @Composable fun AddStoreFlowScreen( viewModel: AddStoreViewModel, menuExtractionViewModel: MenuExtractionViewModel, onNavigateBack: () -&gt; Unit, onCloseClick: () -&gt; Unit, onComplete: () -&gt; Unit, onLocationChangeClick: () -&gt; Unit = {}, modifier: Modifier = Modifier )</ID>
+    <ID>CyclomaticComplexMethod:AddStoreViewModel.kt$AddStoreViewModel$fun processIntent(intent: AddStoreContract.Intent)</ID>
+    <ID>CyclomaticComplexMethod:CommunityMapper.kt$fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2</ID>
+    <ID>CyclomaticComplexMethod:CommunityPollAdapter.kt$CommunityPollViewHolder$@SuppressLint("UseCompatLoadingForDrawables", "SetTextI18n") fun onBind(pollItem: PollItem, choicePoll: (String, String) -&gt; Unit, clickPoll: (PollItem) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:DynamicLinkActivity.kt$DynamicLinkActivity$private fun handleDeepLinkNavigation(deeplink: Uri, isExternal: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:EditStoreScreen.kt$@Composable private fun StoreInfoContent(state: EditStoreContract.State)</ID>
+    <ID>CyclomaticComplexMethod:EditStoreViewModel.kt$EditStoreViewModel$fun processIntent(intent: EditStoreContract.Intent)</ID>
+    <ID>CyclomaticComplexMethod:EditStoreViewModel.kt$EditStoreViewModel$private suspend fun submitEditInternal( storeId: Int, request: UserStoreModelRequest, retryPendingOnly: Boolean, )</ID>
+    <ID>CyclomaticComplexMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storePreviewCollapsed: Boolean = false, onStorePreviewCollapsedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:HomeCurationDesignActivity.kt$private fun Context.designFixture(scenario: String): HomeCurationDesignFixture</ID>
+    <ID>CyclomaticComplexMethod:HomeMapper.kt$fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2</ID>
+    <ID>CyclomaticComplexMethod:HomeMapper.kt$fun PostUserStoreResponse.asModel()</ID>
+    <ID>CyclomaticComplexMethod:HomeViewModel.kt$HomeViewModel$private fun fetchHomeListSection( state: HomeUIState, cursor: String?, append: Boolean, preserveSelectedStore: Boolean = false, landingStoreId: Long? = null, )</ID>
+    <ID>CyclomaticComplexMethod:MenuExtractionScreens.kt$@Composable fun MenuExtractionHost( viewModel: MenuExtractionViewModel, screenTitle: String, flow: MenuExtractionFlow, onCompleted: (categories: List&lt;SelectCategoryModel&gt;, menuBoardImage: File?) -&gt; Unit, modifier: Modifier = Modifier, content: @Composable (openPhotoSource: (() -&gt; Unit)?) -&gt; Unit, )</ID>
+    <ID>CyclomaticComplexMethod:PollDetailActivity.kt$PollDetailActivity$private fun settingPoll()</ID>
+    <ID>CyclomaticComplexMethod:PollListAdapter.kt$PollListViewHolder$fun onBind(pollItem: PollItem, choicePoll: (String, String) -&gt; Unit, clickPoll: (PollItem) -&gt; Unit)</ID>
+    <ID>CyclomaticComplexMethod:SDHomeCurationCarousel.kt$@Composable fun SDHomeCurationCarousel( model: SDHomeSectionItemModel.Carousel, selectedCategoryId: String?, onCategoryClick: (SDHomeCurationCategoryFilterModel) -&gt; Unit, onCardClick: (ImagePreviewCardModel) -&gt; Unit, modifier: Modifier = Modifier, cards: List&lt;SDCardModel&gt; = model.cards, listState: LazyListState = rememberLazyListState(), onHeaderAction: (SDActionEvent) -&gt; Unit = {}, adMobContent: (@Composable (SDAdMobCardModel) -&gt; Unit)? = null, adMobCardWidth: Dp = SDHomeCurationDefaults.CardSize, hiddenAdCardIds: Set&lt;String&gt; = emptySet(), cardImageContentScale: (ImagePreviewCardModel) -&gt; ContentScale = { ContentScale.Crop }, emptyContent: @Composable () -&gt; Unit = {}, stateContent: @Composable () -&gt; Unit = {}, onCardVisible: (ImagePreviewCardModel) -&gt; Unit = {}, onAdCardClick: (SDAdCardModel) -&gt; Unit = {}, onAdCardVisible: (SDAdCardModel) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:SDHtmlText.kt$SDHtmlText$fun parse(html: String?): List&lt;SDTextRun&gt;</ID>
+    <ID>CyclomaticComplexMethod:SDSectionDeserializer.kt$SDSectionDeserializer$private fun SDSectionType.modelClass(): Class&lt;out SDSectionModel&gt;?</ID>
+    <ID>CyclomaticComplexMethod:SDStoreSection.kt$@Composable fun SDStoreSection( section: SDSectionModel, onAction: (SDActionEvent) -&gt; Unit, modifier: Modifier = Modifier, onImageClick: (images: List&lt;SDImageModel&gt;, index: Int) -&gt; Unit = { _, _ -&gt; }, selectedTabIndex: Int = 0, previewActionBarsModifier: Modifier = Modifier, slots: SDStoreSectionSlots = SDStoreSectionSlots(), onThreadPostRendered: (SDStoreThreadPostSectionModel) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:SignUpScreen.kt$@SuppressWarnings("UnusedMaterial3ScaffoldPaddingParameter") @Composable fun SignUpScreen( viewModel: SignUpViewModel, onBack: () -&gt; Unit, onSuccess: () -&gt; Unit, onInvalidState: () -&gt; Unit )</ID>
+    <ID>CyclomaticComplexMethod:StoreDetailActionResolver.kt$StoreDetailActionResolver$private fun resolveCustomAction(action: SDCustomActionModel, context: Context): Resolution</ID>
+    <ID>CyclomaticComplexMethod:StoreDetailSduiNavigator.kt$StoreDetailSduiNavigator$fun navigate(destination: StoreDetailDestination)</ID>
+    <ID>CyclomaticComplexMethod:StoreDetailSduiViewModel.kt$StoreDetailSduiViewModel$override fun dispatch(intent: StoreDetailSduiUiIntent)</ID>
+    <ID>CyclomaticComplexMethod:UserPollsMapper.kt$UserPollsMapper$fun toDomainModel(response: GetMyPollListResponse): UserPollsModel</ID>
+    <ID>CyclomaticComplexMethod:VisitHistoryMapper.kt$VisitHistoryMapper$fun toDomainModel(response: MyVisitHistoryResponseV2): VisitHistoryModel</ID>
+    <ID>CyclomaticComplexMethod:ZoomImageView.kt$ZoomImageView$override fun onTouchEvent(event: MotionEvent): Boolean</ID>
+    <ID>EmptyCatchBlock:LoginRequestDialog.kt$LoginRequestDialog${ }</ID>
+    <ID>EmptyCatchBlock:SignUpActivity.kt$SignUpActivity${ }</ID>
+    <ID>EmptyClassBlock:MedalInfoRecyclerAdapter.kt$MedalInfoRecyclerAdapter${ }</ID>
+    <ID>EmptyDefaultConstructor:NetworkException.kt$ResponseBodyNullPointerException$()</ID>
+    <ID>EmptyFunctionBlock:EditMenuRecyclerAdapter.kt$MenuEditViewHolder.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:EditNameFragment.kt$EditNameFragment.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:MyPageTeamActivity.kt$MyPageTeamActivity.&lt;no name provided&gt;${ }</ID>
+    <ID>EmptyFunctionBlock:MyPageTeamActivity.kt$MyPageTeamActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:SignUpActivity.kt$SignUpActivity.&lt;no name provided&gt;${}</ID>
+    <ID>EmptyFunctionBlock:StoreReviewDetailActivity.kt$StoreReviewDetailActivity.&lt;no name provided&gt;${}</ID>
+    <ID>FileLength:EditStoreViewModel.kt$com.zion830.threedollars.ui.edit.viewModel.EditStoreViewModel.kt</ID>
+    <ID>FileLength:HomeBottomSheetContent.kt$com.zion830.threedollars.ui.home.ui.compose.HomeBottomSheetContent.kt</ID>
+    <ID>FileLength:HomeFragment.kt$com.zion830.threedollars.ui.home.ui.HomeFragment.kt</ID>
+    <ID>FileLength:HomeMapper.kt$com.threedollar.data.home.HomeMapper.kt</ID>
+    <ID>FileLength:HomeViewModel.kt$com.zion830.threedollars.ui.home.viewModel.HomeViewModel.kt</ID>
+    <ID>FileLength:SDPreviewFixtures.kt$com.zion830.threedollars.core.ui.sdui.preview.SDPreviewFixtures.kt</ID>
+    <ID>ForEachOnRange:AppProgressBar.kt$1..4</ID>
+    <ID>ForEachOnRange:AppRating.kt$APP_RATING_MAX downTo 1</ID>
+    <ID>ForEachOnRange:ReviewWriteScreen.kt$1..ReviewWriteState.MAX_RATING</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `0_3초_안에_나간_로그는_한_그룹으로_묶고_넘으면_새_그룹을_만든다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `0_7초_안의_직전_탭을_그룹_트리거로_붙이고_한번만_쓴다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `500건을_넘으면_오래된_그룹부터_버린다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `같은_이벤트와_대상은_한줄로_합치고_impression은_뺄수있다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `기록이_꺼져_있으면_탭을_남기지_않는다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `서버드리븐_로그의_대상과_추가파라미터를_요약한다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `클리어하면_그룹과_대기중인_탭을_비운다`()</ID>
+    <ID>FunctionNaming:GALogStoreTest.kt$GALogStoreTest$@Test fun `탭이_0_7초보다_오래되면_트리거로_붙이지_않는다`()</ID>
+    <ID>HardcodedColor:CouponTicket.kt$Color(0xFFBC4BD6)</ID>
+    <ID>HardcodedColor:HomeBottomSheetContent.kt$Color(0xFFD9D9D9)</ID>
+    <ID>HardcodedColor:HomeStorePreviewDesignActivity.kt$HomeStorePreviewDesignActivity$Color(0xFFE8EDF0)</ID>
+    <ID>HardcodedColor:NaverMapFragment.kt$NaverMapFragment$rgb(255, 133, 143)</ID>
+    <ID>HardcodedColor:SDStoreCouponSection.kt$SDStoreCouponSectionDefaults$Color(0xFFBC4BD6)</ID>
+    <ID>HardcodedColor:ServerDrivenRenderer.kt$Color(0xFF0F0F0F)</ID>
+    <ID>HardcodedColor:ServerDrivenRenderer.kt$Color(0xFF666666)</ID>
+    <ID>HardcodedColor:ServerDrivenRenderer.kt$Color(0xFFE4E4E4)</ID>
+    <ID>HardcodedColor:ServerDrivenRenderer.kt$Color(0xFFEDF7EF)</ID>
+    <ID>HardcodedColor:StoreContributorActivity.kt$Color(0xFF0F0F0F)</ID>
+    <ID>HardcodedColor:StoreContributorActivity.kt$Color(0xFFE4E4E4)</ID>
+    <ID>HardcodedColor:StoreContributorActivity.kt$Color(0xFFF7F7F7)</ID>
+    <ID>ImplicitDefaultLocale:StringExt.kt$String.format("%d-%02d-%02d", year, month, day)</ID>
+    <ID>InstanceOfCheckForException:ServerUtil.kt$e is IOException</ID>
+    <ID>InvalidPackageDeclaration:ActivityExt.kt$package zion830.com.common.ext</ID>
+    <ID>InvalidPackageDeclaration:BitmapExt.kt$package zion830.com.common.ext</ID>
+    <ID>InvalidPackageDeclaration:EditTextExt.kt$package zion830.com.common.ext</ID>
+    <ID>InvalidPackageDeclaration:ListExt.kt$package zion830.com.common.ext</ID>
+    <ID>LargeClass:EditStoreViewModel.kt$EditStoreViewModel : BaseViewModel</ID>
+    <ID>LargeClass:HomeFragment.kt$HomeFragment : BaseFragment</ID>
+    <ID>LargeClass:HomeViewModel.kt$HomeViewModel : BaseViewModel</ID>
+    <ID>LargeClass:SDPreviewFixtures.kt$SDPreviewFixtures</ID>
+    <ID>LongMethod:AddStoreFlowScreen.kt$@OptIn(ExperimentalMaterialApi::class) @Composable fun AddStoreFlowScreen( viewModel: AddStoreViewModel, menuExtractionViewModel: MenuExtractionViewModel, onNavigateBack: () -&gt; Unit, onCloseClick: () -&gt; Unit, onComplete: () -&gt; Unit, onLocationChangeClick: () -&gt; Unit = {}, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:DynamicLinkActivity.kt$DynamicLinkActivity$private fun handleDeepLinkNavigation(deeplink: Uri, isExternal: Boolean)</ID>
+    <ID>LongMethod:EditMenuScreen.kt$@OptIn(ExperimentalMaterialApi::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class) @Composable fun EditMenuScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, onImageMenuAddClick: (() -&gt; Unit)?, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:EditStoreInfoScreen.kt$@OptIn(ExperimentalMaterialApi::class, ExperimentalLayoutApi::class) @Composable fun EditStoreInfoScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:EditStoreScreen.kt$@Composable fun EditStoreScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, modifier: Modifier = Modifier )</ID>
+    <ID>LongMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storePreviewCollapsed: Boolean = false, onStorePreviewCollapsedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HomeBottomSheetScreenMapperTest.kt$HomeBottomSheetScreenMapperTest$@Test fun storeScreenMapper_mapsPreviewSectionAdditionalInfosCustomActionsAndViewLogExtras()</ID>
+    <ID>LongMethod:HomeFragment.kt$HomeFragment$private fun initFlow()</ID>
+    <ID>LongMethod:HomeFragment.kt$HomeFragment$private fun initHomeBottomSheetComposeView()</ID>
+    <ID>LongMethod:HomeStorePreviewDesignActivity.kt$private fun Context.designStoreScreen(): StoreScreenModel</ID>
+    <ID>LongMethod:MarketingDialog.kt$MarketingDialog$override fun initViews()</ID>
+    <ID>LongMethod:MyPageScreen.kt$@Composable fun MyPageScreen(viewModel: MyPageViewModel)</ID>
+    <ID>LongMethod:SignUpScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun Input( state: SignUpNameState.Success, textStyle: TextStyle = LocalTextStyle.current.copy( color = if (state.isDuplicated) { Red } else { Pink }, fontSize = 30.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center ), onChanged: (TextFieldValue) -&gt; Unit, onModeToManual: () -&gt; Unit )</ID>
+    <ID>LongMethod:StoreDetailSduiContent.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun StoreDetailSduiContent( state: StoreDetailSduiUiState, listState: LazyListState, onBack: () -&gt; Unit, onClose: () -&gt; Unit, onFavoriteClick: () -&gt; Unit, onAction: (SDActionEvent) -&gt; Unit, onImageClick: (List&lt;SDImageModel&gt;, Int) -&gt; Unit, onImpression: (key: String, log: SDLogModel?) -&gt; Unit, modifier: Modifier = Modifier, slots: SDStoreSectionSlots = SDStoreSectionSlots(), placeholderHeader: (@Composable () -&gt; Unit)? = null, inSheet: Boolean = false, isDisplayed: Boolean = true, )</ID>
+    <ID>LongParameterList:AppButton.kt$AppButtonSize$( val height: Dp, val cornerRadius: Dp, val horizontalPadding: Dp, val iconSize: Dp, val fontSize: Int, val lineHeight: Int, val fontWeight: FontWeight, )</ID>
+    <ID>LongParameterList:FeedApi.kt$FeedApi$( @Path("ticketId") ticketId: String, @Query("cursor") cursor: String?, @Query("size") size: Int, @Query("mapLatitude") mapLatitude: Double?, @Query("mapLongitude") mapLongitude: Double?, @Query("maxDistanceM") maxDistanceM: Double?, @Header("X-Device-Latitude") deviceLatitude: Double?, @Header("X-Device-Longitude") deviceLongitude: Double?, )</ID>
+    <ID>LongParameterList:FeedRepository.kt$FeedRepository$( cursor: String?, mapLatitude: Double?, mapLongitude: Double?, maxDistanceM: Double?, deviceLatitude: Double?, deviceLongitude: Double?, size: Int = DEFAULT_PAGE_SIZE, )</ID>
+    <ID>LongParameterList:HomeCurationScreenMapper.kt$( cardId: String?, title: SDTextResponse?, subTitle: SDTextResponse?, labels: List&lt;SDChipResponse&gt;?, image: SDImageResponse?, trailingIcon: SDImageResponse?, link: SDLinkResponse?, clickLog: SDClickLogResponse?, impressionLog: SDImpressionLogResponse?, )</ID>
+    <ID>LongParameterList:HomeRemoteDataSource.kt$HomeRemoteDataSource$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), )</ID>
+    <ID>LongParameterList:HomeRemoteDataSource.kt$HomeRemoteDataSource$( storeId: Int, deviceLatitude: Double, deviceLongitude: Double, storeImagesCount: Int?, reviewsCount: Int?, visitHistoriesCount: Int?, filterVisitStartDate: String, )</ID>
+    <ID>LongParameterList:HomeRepository.kt$HomeRepository$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), )</ID>
+    <ID>LongParameterList:HomeRepository.kt$HomeRepository$( storeId: Int, deviceLatitude: Double, deviceLongitude: Double, storeImagesCount: Int?, reviewsCount: Int?, visitHistoriesCount: Int?, filterVisitStartDate: String, )</ID>
+    <ID>LongParameterList:SDPreviewFixtures.kt$( id: String, date: String, medalUrl: String, medalName: String, body: String, likeCount: Int, images: List&lt;String&gt; = emptyList(), reply: SDStoreReviewSectionModel.Reply? = null, )</ID>
+    <ID>LongParameterList:SDPreviewFixtures.kt$(id: String, name: String, rating: String, reviewCount: String, distance: String, menuIcon: String)</ID>
+    <ID>LongParameterList:SDStorePostSection.kt$( fullText: AnnotatedString, suffix: AnnotatedString, textMeasurer: TextMeasurer, style: TextStyle, maxWidth: Int, maxLines: Int, )</ID>
+    <ID>LongParameterList:ScreenRemoteDataSource.kt$ScreenRemoteDataSource$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt;, cursor: String?, )</ID>
+    <ID>LongParameterList:ScreenRemoteDataSource.kt$ScreenRemoteDataSource$( newsTabId: String, mapLatitude: Double, mapLongitude: Double, maxDistanceM: Double?, cursor: String?, deviceLatitude: Double?, deviceLongitude: Double?, )</ID>
+    <ID>LongParameterList:ScreenRemoteDataSource.kt$ScreenRemoteDataSource$( tabId: String, carouselId: String, categoryId: String, mapLatitude: Double, mapLongitude: Double, maxDistanceM: Double?, deviceLatitude: Double?, deviceLongitude: Double?, )</ID>
+    <ID>LongParameterList:ScreenRemoteDataSource.kt$ScreenRemoteDataSource$( tabId: String, mapLatitude: Double, mapLongitude: Double, maxDistanceM: Double?, deviceLatitude: Double?, deviceLongitude: Double?, )</ID>
+    <ID>LongParameterList:ScreenRepository.kt$ScreenRepository$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), cursor: String? = null, )</ID>
+    <ID>LongParameterList:ServerApi.kt$ServerApi$( @Path("storeId") storeId: Int, @Header("X-Device-Latitude") deviceLatitude: Double, @Header("X-Device-Longitude") deviceLongitude: Double, @Query("storeImagesCount") storeImagesCount: Int?, @Query("reviewsCount") reviewsCount: Int?, @Query("visitHistoriesCount") visitHistoriesCount: Int?, @Query("filterVisitStartDate") filterVisitStartDate: String, )</ID>
+    <ID>LongParameterList:SystemUtils.kt$( shareFormat: ShareFormat, title: String?, description: String?, imageUrl: String?, storeId: String?, type: String? )</ID>
+    <ID>LoopWithTooManyJumpStatements:HomeViewModel.kt$HomeViewModel$for</ID>
+    <ID>MatchingDeclarationName:AppBadge.kt$AppBadgeStyle</ID>
+    <ID>MatchingDeclarationName:AppHandleBar.kt$AppHandleBarDefaults</ID>
+    <ID>MatchingDeclarationName:AppRating.kt$AppRatingStyle</ID>
+    <ID>MatchingDeclarationName:AppTop.kt$AppTopTheme</ID>
+    <ID>MatchingDeclarationName:BottomNavigationModels.kt$BottomNavigationTabModel</ID>
+    <ID>MatchingDeclarationName:MenuCategoryScreen.kt$CategorySection</ID>
+    <ID>MatchingDeclarationName:MyPageSectionTitle.kt$MyPageSectionTitleData</ID>
+    <ID>MatchingDeclarationName:MyPageUserInformation.kt$MyPageUserInformationData</ID>
+    <ID>MatchingDeclarationName:RepresentativeImages.kt$RepresentativeImage</ID>
+    <ID>MatchingDeclarationName:SDActionBarRow.kt$SDActionBarRowDefaults</ID>
+    <ID>MatchingDeclarationName:SDAdCard.kt$SDAdCardDefaults</ID>
+    <ID>MatchingDeclarationName:SDButton.kt$SDButtonDefaults</ID>
+    <ID>MatchingDeclarationName:SDHomeCurationCarousel.kt$SDHomeCurationDefaults</ID>
+    <ID>MatchingDeclarationName:SDHomeSectionItemModels.kt$SDHomeSectionItemModel</ID>
+    <ID>MatchingDeclarationName:SDImagePreviewCard.kt$SDImagePreviewCardDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreAppearanceDaySection.kt$SDStoreAppearanceDaySectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreCalloutSection.kt$SDStoreCalloutSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreCouponSection.kt$SDStoreCouponSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreCtaSection.kt$SDStoreCtaSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreEditSection.kt$SDStoreEditSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreInfoV1Section.kt$SDStoreInfoV1SectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreInfoV2Section.kt$SDStoreInfoV2SectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStorePostSection.kt$SDStorePostSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreReviewSection.kt$SDStoreReviewSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreSection.kt$SDStoreSectionSlots</ID>
+    <ID>MatchingDeclarationName:SDStoreTabSection.kt$SDStoreTabSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreThreadPostSection.kt$SDStoreThreadPostSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SDStoreVisitSection.kt$SDStoreVisitSectionDefaults</ID>
+    <ID>MatchingDeclarationName:SignResponse.kt$SignUser</ID>
+    <ID>MatchingDeclarationName:StoreDetailSduiContent.kt$StoreDetailSduiDefaults</ID>
+    <ID>MatchingDeclarationName:TapRecorder.kt$TapRecordingWindowCallback : Callback</ID>
+    <ID>MayBeConst:NaverMapUtils.kt$NaverMapUtils$val DEFAULT_DISTANCE_M = 100000.0</ID>
+    <ID>MayBeConst:StoreContributorAnalytics.kt$internal val storeContributorPageViewClassName: String = "StoreContributorActivity"</ID>
+    <ID>NestedBlockDepth:SDHtmlText.kt$SDHtmlText$fun parse(html: String?): List&lt;SDTextRun&gt;</ID>
+    <ID>NestedBlockDepth:SystemUtils.kt$fun Activity.navigateToMainActivityOnCloseIfNeeded()</ID>
+    <ID>NestedBlockDepth:ZoomImageView.kt$ZoomImageView$override fun onTouchEvent(event: MotionEvent): Boolean</ID>
+    <ID>PackageNaming:Activity.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PackageNaming:ActivityExt.kt$package zion830.com.common.ext</ID>
+    <ID>PackageNaming:ApplicationTest.kt$package zion830.com.common</ID>
+    <ID>PackageNaming:BaseBindingAdapter.kt$package zion830.com.common.base</ID>
+    <ID>PackageNaming:BaseDiffUtilCallback.kt$package zion830.com.common.base</ID>
+    <ID>PackageNaming:BaseRecyclerView.kt$package zion830.com.common.base</ID>
+    <ID>PackageNaming:BaseViewHolder.kt$package zion830.com.common.base</ID>
+    <ID>PackageNaming:BitmapExt.kt$package zion830.com.common.ext</ID>
+    <ID>PackageNaming:ContextProvider.kt$package zion830.com.common</ID>
+    <ID>PackageNaming:EditTextExt.kt$package zion830.com.common.ext</ID>
+    <ID>PackageNaming:ListExt.kt$package zion830.com.common.ext</ID>
+    <ID>PackageNaming:MyVisitHistory.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PackageNaming:MyVisitHistoryResponse.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PackageNaming:MyVisitHistoryResponseV2.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PackageNaming:MyVisitHistoryV2.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PackageNaming:VisitHistoryContent.kt$package com.threedollar.network.data.visit_history</ID>
+    <ID>PrintStackTrace:BaseViewHolder.kt$BaseViewHolder$e</ID>
+    <ID>PrintStackTrace:BitmapExt.kt$e</ID>
+    <ID>PrintStackTrace:DirectionBottomDialog.kt$DirectionBottomDialog$e</ID>
+    <ID>PrintStackTrace:LoadingDialog.kt$LoadingDialog$e</ID>
+    <ID>PrintStackTrace:LoginActivity.kt$LoginActivity$e</ID>
+    <ID>PrintStackTrace:LoginRequestDialog.kt$LoginRequestDialog$e</ID>
+    <ID>PrintStackTrace:PollCommentAdapter.kt$PollCommentViewHolder$e</ID>
+    <ID>PrintStackTrace:SignUpActivity.kt$SignUpActivity$e</ID>
+    <ID>PrintStackTrace:ViewExt.kt$e</ID>
+    <ID>ReturnCount:EditStoreFragment.kt$EditStoreFragment$private fun buildPendingPhotos(uris: List&lt;Uri&gt;): List&lt;EditStoreContract.PendingPhoto&gt;?</ID>
+    <ID>ReturnCount:FavoriteMyFolderDataSourceImpl.kt$FavoriteMyFolderDataSourceImpl$override suspend fun load(params: LoadParams&lt;String&gt;): LoadResult&lt;String, MyFavoriteFolderResponse.MyFavoriteFolderFavoriteModel&gt;</ID>
+    <ID>ReturnCount:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$override suspend fun load(params: LoadParams&lt;String&gt;): LoadResult&lt;String, MyFavoriteFolderResponse.MyFavoriteFolderFavoriteModel&gt;</ID>
+    <ID>ReturnCount:FeedBadgeText.kt$FeedBadgeText$fun split(model: SDTextModel): Parts</ID>
+    <ID>ReturnCount:FeedBadgeText.kt$FeedBadgeText$private fun splitLeadingEmoji(raw: String): Pair&lt;String, String&gt;?</ID>
+    <ID>ReturnCount:FeedListViewModel.kt$FeedListViewModel$private fun loadNextPage()</ID>
+    <ID>ReturnCount:FileUtils.kt$FileUtils$fun imagePixelSize(uri: Uri): Pair&lt;Int, Int&gt;?</ID>
+    <ID>ReturnCount:HomeFilterScreenMapper.kt$private fun HomeFilterBarResponse.asModelOrNull(): HomeFilterBar?</ID>
+    <ID>ReturnCount:HomeFilterScreenMapper.kt$private fun HomeMapControlResponse.asModelOrNull(): HomeMapControl?</ID>
+    <ID>ReturnCount:MenuExtractionCategories.kt$fun List&lt;SelectCategoryModel&gt;.findMenuInputError(): MenuInputError?</ID>
+    <ID>ReturnCount:MyCouponsViewModel.kt$MyCouponsViewModel$private fun loadPage(tab: CouponTab)</ID>
+    <ID>ReturnCount:NaverMapFragment.kt$NaverMapFragment$private fun applyHomeListMarkerIcon( marker: Marker, chip: SDChipModel?, @DrawableRes drawableRes: Int, )</ID>
+    <ID>ReturnCount:PollCommentAdapter.kt$PollCommentViewHolder$private fun getTimeAgo(timeString: String): String</ID>
+    <ID>ReturnCount:ReviewSubmitter.kt$ReviewSubmitter$private suspend fun resolveImages(photos: List&lt;ReviewPhoto&gt;): List&lt;UploadFileModel&gt;?</ID>
+    <ID>ReturnCount:SDStorePostSection.kt$private fun collapseText( fullText: AnnotatedString, suffix: AnnotatedString, textMeasurer: TextMeasurer, style: TextStyle, maxWidth: Int, maxLines: Int, ): AnnotatedString?</ID>
+    <ID>ReturnCount:SelectCategoryViewModel.kt$SelectCategoryViewModel$private fun ImmutableList&lt;SelectableCategory&gt;.injectAd( target: AdvertisementModelV2 ): ImmutableList&lt;SelectableCategory&gt;</ID>
+    <ID>ReturnCount:ServerUtil.kt$suspend inline fun &lt;T&gt; runApi( crossinline call: suspend () -&gt; Response&lt;BaseResponse&lt;T&gt;&gt; ): Result&lt;T&gt;</ID>
+    <ID>ReturnCount:SignUpUseCaseImpl.kt$SignUpUseCaseImpl$override suspend fun invoke(param: SignUpModel): Result&lt;Unit&gt;</ID>
+    <ID>ReturnCount:SignUpViewModel.kt$SignUpViewModel$private fun onSignUpClick()</ID>
+    <ID>ReturnCount:StoreContributorActivity.kt$StoreContributorActivity$private fun handleLocalEditAction(action: SDLinkModel): Boolean</ID>
+    <ID>ReturnCount:StoreDetailActionResolver.kt$StoreDetailActionResolver$private fun resolveLink(link: SDLink, context: Context): Resolution</ID>
+    <ID>ReturnCount:StoreDisplayItemModel.kt$SessionViewCountRangeModel$fun contains(count: Int): Boolean</ID>
+    <ID>ReturnCount:StoreSectionFragment.kt$StoreSectionFragment$fun parseLink(link: String?): Link?</ID>
+    <ID>ReturnCount:TapRecorder.kt$TapRecordingWindowCallback.Companion$private fun displayText(view: View): String?</ID>
+    <ID>ReturnCount:TapRecorder.kt$TapRecordingWindowCallback.Companion$private fun firstText(view: View, depth: Int): String?</ID>
+    <ID>ReturnCount:TimeUtils.kt$TimeUtils$fun parse(timeString: String): LocalTime?</ID>
+    <ID>ReturnCount:Utils.kt$fun getDeadlineString(inputDate: String): String</ID>
+    <ID>ReturnCount:ViewExt.kt$fun View.isVisibleInWindow( @FloatRange(from = 0.0, to = 1.0) threshold: Float = 0f ): Boolean</ID>
+    <ID>ReturnCount:WebTabUrl.kt$WebTabUrl$fun resolve(link: String, baseUrl: String): String?</ID>
+    <ID>SerialVersionUIDInSerializableClass:AddressModel.kt$AddressModel : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:CategoriesResponse.kt$CategoriesModel : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:CategoryModel.kt$CategoryModel : AdAndStoreItemSerializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:ClassificationModel.kt$ClassificationModel : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:LocationModel.kt$LocationModel : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:NearStoreInfo.kt$NearStoreInfo : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:OpeningHoursModel.kt$OpeningHoursModel : Serializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:UserStoreMenuModel.kt$UserStoreMenuModel : UserStoreDetailItemSerializable</ID>
+    <ID>SerialVersionUIDInSerializableClass:UserStoreModel.kt$UserStoreModel : Serializable</ID>
+    <ID>SpreadOperator:SDPreviewFixtures.kt$(addType, *params)</ID>
+    <ID>SpreadOperator:SDPreviewFixtures.kt$(cancelType, *params)</ID>
+    <ID>SwallowedException:CommunityViewModel.kt$CommunityViewModel$e: Exception</ID>
+    <ID>SwallowedException:ComposeColorUtils.kt$e: Exception</ID>
+    <ID>SwallowedException:DirectionBottomDialog.kt$DirectionBottomDialog$e: Exception</ID>
+    <ID>SwallowedException:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
+    <ID>SwallowedException:MenuExtractionScreens.kt$e: ActivityNotFoundException</ID>
+    <ID>SwallowedException:MyVoteHistory.kt$e: Exception</ID>
+    <ID>SwallowedException:PollDetailViewModel.kt$PollDetailViewModel$e: Exception</ID>
+    <ID>SwallowedException:ResultWrapperExt.kt$e: Exception</ID>
+    <ID>SwallowedException:ResultWrapperExt.kt$throwable: Throwable</ID>
+    <ID>SwallowedException:ServerUtil.kt$e: Exception</ID>
+    <ID>SwallowedException:SharedPrefUtils.kt$SharedPrefUtils$e: Exception</ID>
+    <ID>SwallowedException:SignUpActivity.kt$SignUpActivity$e: Exception</ID>
+    <ID>SwallowedException:StoreCertificationActivity.kt$StoreCertificationActivity$e: SecurityException</ID>
+    <ID>SwallowedException:StringExt.kt$e: Exception</ID>
+    <ID>SwallowedException:SystemUtils.kt$e: Exception</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteMyFolderDataSourceImpl.kt$FavoriteMyFolderDataSourceImpl$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteMyFolderDataSourceImpl.kt$FavoriteMyFolderDataSourceImpl$NullPointerException()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$NullPointerException()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:ImagePagingDataSource.kt$ImagePagingDataSource$NullPointerException()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$Exception()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:PlacePagingDataSource.kt$PlacePagingDataSource$NullPointerException()</ID>
+    <ID>ThrowingExceptionsWithoutMessageOrCause:ReviewPagingDataSource.kt$ReviewPagingDataSource$NullPointerException()</ID>
+    <ID>TooGenericExceptionCaught:BaseViewHolder.kt$BaseViewHolder$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BitmapExt.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:CommunityViewModel.kt$CommunityViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ComposeColorUtils.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:DirectionBottomDialog.kt$DirectionBottomDialog$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FavoriteMyFolderDataSourceImpl.kt$FavoriteMyFolderDataSourceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:FeedListViewModel.kt$FeedListViewModel$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:ImagePagingDataSource.kt$ImagePagingDataSource$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoadingDialog.kt$LoadingDialog$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoginActivity.kt$LoginActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:MyVoteHistory.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:NaverMapFragment.kt$NaverMapFragment$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PlacePagingDataSource.kt$PlacePagingDataSource$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PollCommentAdapter.kt$PollCommentViewHolder$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:PollDetailViewModel.kt$PollDetailViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ResultWrapperExt.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ResultWrapperExt.kt$throwable: Throwable</ID>
+    <ID>TooGenericExceptionCaught:ReviewPagingDataSource.kt$ReviewPagingDataSource$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:ServerUtil.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SharedPrefUtils.kt$SharedPrefUtils$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SignUpActivity.kt$SignUpActivity$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:StringExt.kt$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SystemUtils.kt$e: Exception</ID>
+    <ID>UnusedParameter:AroundStoreMapViewRecyclerAdapter.kt$NearStoreAdMapViewViewHolder$item: AdvertisementModelV2Empty</ID>
+    <ID>UnusedParameter:CompletionScreen.kt$onIntent: (AddStoreContract.Intent) -&gt; Unit</ID>
+    <ID>UnusedParameter:DebugTools.kt$DebugTools$application: Application</ID>
+    <ID>UnusedParameter:ListenerExt.kt$clickDelayMilliSeconds: Long = MIN_CLICK_DELAY_MS</ID>
+    <ID>UnusedParameter:StoreDetailScreen.kt$isCompletionMode: Boolean = false</ID>
+    <ID>UnusedPrivateMember:HomeBottomSheetContent.kt$@Composable private fun StoreActionButton( actionBar: StoreActionBarModel, onClick: () -&gt; Unit, )</ID>
+    <ID>UnusedPrivateMember:HomeViewModel.kt$HomeViewModel$private fun updateCarouselItemList(itemList: List&lt;AdAndStoreItem&gt;)</ID>
+    <ID>UnusedPrivateMember:LoginActivity.kt$LoginActivity$private fun handleSignInResult(completedTask: Task&lt;GoogleSignInAccount&gt;?)</ID>
+    <ID>UnusedPrivateProperty:AddStoreViewModel.kt$AddStoreViewModel$val existingIds = existingList.map { it.menuType.categoryId }.toSet()</ID>
+    <ID>UnusedPrivateProperty:HomeBottomSheetContent.kt$val textMeasurer = rememberTextMeasurer()</ID>
+    <ID>UnusedPrivateProperty:InputNameViewModel.kt$InputNameViewModel$private val userDataSource: UserDataSource</ID>
+    <ID>UnusedPrivateProperty:LoginActivity.kt$LoginActivity$private val inputNameLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result -&gt; if (result.resultCode == RESULT_OK) { startMainAndFinish() } }</ID>
+    <ID>UnusedPrivateProperty:MyPageTeamActivity.kt$MyPageTeamActivity$val rewardAmount = rewardItem.amount</ID>
+    <ID>UnusedPrivateProperty:MyPageTeamActivity.kt$MyPageTeamActivity$val rewardType = rewardItem.type</ID>
+    <ID>UnusedPrivateProperty:MyReviewFragment.kt$MyReviewFragment$private val myReviewViewModel: MyReviewViewModel by viewModels()</ID>
+    <ID>UnusedPrivateProperty:NearExistBottomSheetDialogFragment.kt$val bundle = Bundle().apply { putString("screen", "write_address_popup") putString("address", address) }</ID>
+    <ID>UnusedPrivateProperty:NewAddressFragment.kt$NewAddressFragment$val bundle = Bundle().apply { putString("screen", "write_address") putString("address", address) }</ID>
+    <ID>UnusedPrivateProperty:ServerDrivenRenderer.kt$private val Gray30 = Color(0xFFE4E4E4)</ID>
+    <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val CATEGORY_LIST = "category_list"</ID>
+    <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val FOOD_TRUCK_TOOL_TIP = "food_truck_tool_tip"</ID>
+    <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val TRUCK_CATEGORY_LIST = "truck_category_list"</ID>
+    <ID>UnusedPrivateProperty:SplashViewModel.kt$SplashViewModel$private val currentVersion by lazy { GlobalApplication.instance.packageManager .getPackageInfo(GlobalApplication.instance.packageName, 0) .versionName .orEmpty() }</ID>
+    <ID>VariableNaming:BaseViewModel.kt$BaseViewModel$protected val _isLoading = MutableLiveData&lt;Boolean&gt;()</ID>
+    <ID>VariableNaming:BaseViewModel.kt$BaseViewModel$protected val _msgTextId = MutableLiveData&lt;Int&gt;()</ID>
+    <ID>VariableNaming:BaseViewModel.kt$BaseViewModel$protected val _serverError = MutableSharedFlow&lt;String?&gt;()</ID>
+    <ID>ViewModelUiDependency:SignUpViewModel.kt$import androidx.compose.ui.text.TextRange</ID>
+    <ID>ViewModelUiDependency:SignUpViewModel.kt$import androidx.compose.ui.text.input.TextFieldValue</ID>
+  </CurrentIssues>
+</SmellBaseline>

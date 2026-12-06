@@ -22,12 +22,8 @@ import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreEditSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreImageSectionModel
 
-/**
- * 탭 이벤트를 실행할 일로 번역한다. 네트워크·화면 전환은 하지 않고 무엇을 할지만 정한다.
- */
 object StoreDetailActionResolver {
 
-    /** 상세 화면이 알고 있는 현재 가게 정보. */
     data class Context(
         val storeId: String,
         val isBossStore: Boolean,
@@ -42,6 +38,7 @@ object StoreDetailActionResolver {
         data class LikePost(val storeId: String, val postId: String, val stickerId: String?) : Resolution
         data class IssueCoupon(val storeId: String, val couponId: String) : Resolution
         data class ReportReview(val storeId: String, val reviewId: Long) : Resolution
+        data class ReportStore(val storeId: String) : Resolution
         data object Ignore : Resolution
     }
 
@@ -52,6 +49,12 @@ object StoreDetailActionResolver {
     private const val STORE_ID_QUERY = "storeId"
 
     fun resolve(event: SDActionEvent, context: Context): Resolution {
+        val externalUrl = event.externalUrl?.takeIf { it.isNotBlank() }
+        if (externalUrl != null) return navigate(StoreDetailDestination.OpenExternal(externalUrl))
+        return resolveAction(event, context)
+    }
+
+    private fun resolveAction(event: SDActionEvent, context: Context): Resolution {
         event.customAction?.let { action ->
             val resolution = resolveCustomAction(action, context)
             if (resolution != Resolution.Ignore) return resolution
@@ -80,7 +83,7 @@ object StoreDetailActionResolver {
                 navigate(StoreDetailDestination.WriteReview(storeId, action.param(STORE_NAME).orEmpty()))
 
             SDCustomActionType.STORE_EDIT_SECTION_UPDATE -> navigate(StoreDetailDestination.EditStore(storeId))
-            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> navigate(StoreDetailDestination.ReportStore(storeId))
+            SDCustomActionType.STORE_EDIT_SECTION_REPORT -> Resolution.ReportStore(storeId)
             SDCustomActionType.STORE_EDIT_SECTION_COPY_ADDRESS ->
                 action.param(ADDRESS)?.let { navigate(StoreDetailDestination.CopyAddress(it)) }
 
@@ -176,10 +179,6 @@ object StoreDetailActionResolver {
         return latitude to longitude
     }
 
-    /**
-     * 가게 사진 섹션 카드 탭은 가게 사진 전체 목록 뷰어(삭제 가능)를 탭한 사진 위치로 연다 (iOS `PhotoDetailViewController` 와 동일).
-     * 섹션 카드는 사진 목록 첫 부분과 같은 순서라 카드 위치를 시작 위치로 쓴다.
-     */
     private fun Context.storePhotos(storeId: String, action: SDCustomActionModel): StoreDetailDestination.StorePhotos {
         val cards = sections.filterIsInstance<SDStoreImageSectionModel>()
             .flatMap { it.cards.orEmpty() }

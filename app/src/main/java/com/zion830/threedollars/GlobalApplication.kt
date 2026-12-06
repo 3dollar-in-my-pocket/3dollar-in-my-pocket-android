@@ -91,7 +91,6 @@ class GlobalApplication : Application() {
         observeSessionExpired()
     }
 
-    // 딥링크/푸시 진입 화면은 MainActivity가 아닐 수 있어 세션 만료(401)는 프로세스 단위로 관찰한다.
     private fun observeSessionExpired() {
         applicationScope.launch {
             GlobalEvent.logoutEvent.collect { isSessionExpired ->
@@ -105,7 +104,6 @@ class GlobalApplication : Application() {
     private fun moveToLoginBySessionExpired() {
         LegacySharedPrefUtils.clearUserInfo()
         loginPlatform = LoginType.NONE
-        // TH-1070: 링크로 연 화면에서 바로 만료되면 로그인 뒤 그 링크로 돌아간다
         startActivity(LoginActivity.getSessionExpiredIntent(this, pendingLink = PendingDeepLink.takeIfRecent()))
     }
 }

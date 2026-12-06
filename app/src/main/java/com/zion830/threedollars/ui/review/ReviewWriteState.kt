@@ -2,7 +2,6 @@ package com.zion830.threedollars.ui.review
 
 import com.threedollar.domain.home.data.store.UploadFileModel
 
-/** 리뷰 시트에 붙은 사진. 이미 올라간 사진(수정 시 기존 사진)과 이번에 고른 사진을 구분한다. */
 sealed interface ReviewPhoto {
     val key: String
 
@@ -15,10 +14,6 @@ sealed interface ReviewPhoto {
     }
 }
 
-/**
- * 리뷰 작성·수정 시트 상태. 제보 가게와 사장님 가게가 같은 규칙을 쓴다.
- * 별점과 내용이 있어야 등록할 수 있고, 사진은 선택이며 [MAX_PHOTO_COUNT] 장까지 붙인다.
- */
 data class ReviewWriteState(
     val storeId: Int = 0,
     val storeName: String = "",

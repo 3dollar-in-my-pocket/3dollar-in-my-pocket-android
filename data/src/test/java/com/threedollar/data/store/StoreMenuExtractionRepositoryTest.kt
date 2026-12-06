@@ -32,16 +32,12 @@ class StoreMenuExtractionRepositoryTest {
         return Response.success(Gson().fromJson(json, type))
     }
 
-    // TH-1333 TC7
     @Test
     fun `TH1333_TC7_메뉴판_인식결과를_메뉴별_카테고리와_가격으로_옮긴다`() = runBlocking {
-        // Given
         extractionApi.response = load("store/StoreMenuExtractionMenuBoard.json")
 
-        // When
         val menus = repository.extractStoreMenus(imagePart).getOrThrow()
 
-        // Then
         assertEquals(29, menus.size)
         assertEquals("아메리카노", menus.first().name)
         assertEquals(4000, menus.first().price)
@@ -51,51 +47,38 @@ class StoreMenuExtractionRepositoryTest {
         assertEquals("file", imagePart.headers?.get("Content-Disposition")?.substringAfter("name=\"")?.substringBefore("\""))
     }
 
-    // TH-1333 TC9
     @Test
     fun `TH1333_TC9_수량과_가격을_인식하지_못하면_null로_둔다`() = runBlocking {
-        // Given
         extractionApi.response = load("store/StoreMenuExtractionNoPrice.json")
 
-        // When
         val menu = repository.extractStoreMenus(imagePart).getOrThrow().single()
 
-        // Then
         assertEquals("붕어빵", menu.name)
         assertNull(menu.count)
         assertNull(menu.price)
     }
 
-    // TH-1333 TC17
     @Test
     fun `TH1333_TC17_인식된_메뉴가_없으면_빈목록을_돌려준다`() = runBlocking {
-        // Given
         extractionApi.response = load("store/StoreMenuExtractionEmpty.json")
 
-        // When
         val menus = repository.extractStoreMenus(imagePart).getOrThrow()
 
-        // Then
         assertTrue(menus.isEmpty())
     }
 
-    // TH-1333 TC17
     @Test
     fun `TH1333_TC17_서버에러면_서버메시지를_담은_ApiException으로_실패한다`() = runBlocking {
-        // Given
         val errorBody = """{"ok":false,"resultCode":"BR000","message":"사진을 다시 선택해주세요"}"""
         extractionApi.response = Response.error(400, errorBody.toResponseBody("application/json".toMediaType()))
 
-        // When
         val error = repository.extractStoreMenus(imagePart).exceptionOrNull()
 
-        // Then
         assertEquals("사진을 다시 선택해주세요", (error as ApiException).message)
     }
 
     @Test
     fun `이름이나_카테고리가_비어있는_메뉴는_버린다`() = runBlocking {
-        // Given
         extractionApi.response = Response.success(
             BaseResponse(
                 ok = true,
@@ -108,10 +91,8 @@ class StoreMenuExtractionRepositoryTest {
             ),
         )
 
-        // When
         val menus = repository.extractStoreMenus(imagePart).getOrThrow()
 
-        // Then
         assertTrue(menus.isEmpty())
     }
 }

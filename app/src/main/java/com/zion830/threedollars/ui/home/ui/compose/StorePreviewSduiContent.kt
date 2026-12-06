@@ -3,9 +3,14 @@ package com.zion830.threedollars.ui.home.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -14,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import base.compose.Gray100
 import base.compose.Pink
 import com.threedollar.common.sdui.model.element.SDActionEvent
+import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
@@ -24,19 +30,13 @@ import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewMoreSec
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewMoreSectionDefaults
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewSection
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewSectionSlots
+import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSection
+import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSectionSlots
 import com.zion830.threedollars.ui.ads.StoreAdMobBanner
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StorePreviewSections
+import com.zion830.threedollars.ui.storeDetail.sdui.ui.storeDetailSduiSlots
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 홈 미리보기 시트(tip) 본문. 상세 PREVIEW 섹션과 같은 [SDStorePreviewSection] 으로 그려서 tip → full 로 바뀔 때
- * 가게명·메타·버튼·사진 위치가 그대로이고 아래 내용만 붙는다. tip 에만 있는 저장·닫기 버튼, 사진 추가 칸, 리뷰 캐러셀은 슬롯으로 붙인다.
- *
- * @param showHeaderButtons full 로 올라가는 중·응답 전 자리표시로 쓸 때는 상단 네비가 같은 버튼을 가지므로 false.
- * @param sections 서버 순서대로 그릴 섹션(`StorePreviewSections`). PREVIEW 자리에 [preview] 를, AD_MOB 자리에 배너를 그린다.
- * 비어 있거나 PREVIEW 가 없으면 [preview] 만 그린다. PREVIEW_MORE 는 맨 아래에 그리되 [PeekBottomLayout] 으로
- * 높이를 줄여 보고하므로, 시트가 그 높이에 맞춰 멈추면 티저 윗부분만 보이고 나머지는 화면 밖으로 잘린다(TH-1584).
- */
 @Composable
 internal fun StorePreviewSduiContent(
     preview: SDStorePreviewSectionModel,
@@ -47,9 +47,11 @@ internal fun StorePreviewSduiContent(
     onImageClick: (imageUrls: List<String>, index: Int) -> Unit,
     onAddPhotoClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    collapsedContentModifier: Modifier = Modifier,
     showHeaderButtons: Boolean = true,
     sections: List<SDSectionModel> = emptyList(),
     onAdClick: (SDLogModel?) -> Unit = {},
+    onDetailSectionAction: (SDActionEvent) -> Unit = {},
     onImpression: (key: String, log: SDLogModel) -> Unit = { _, _ -> },
 ) {
     val canSave = preview.additionalInfos != null
@@ -59,7 +61,7 @@ internal fun StorePreviewSduiContent(
     } else {
         0.dp
     }
-    val slots = remember(showHeaderButtons, canSave, isFavorite, onAddPhotoClick) {
+    val slots = remember(showHeaderButtons, canSave, isFavorite, onAddPhotoClick, collapsedContentModifier) {
         SDStorePreviewSectionSlots(
             headerTrailing = if (showHeaderButtons) {
                 {
@@ -88,6 +90,7 @@ internal fun StorePreviewSduiContent(
             headerTrailingWidth = headerTrailingWidth,
             imagesTrailing = onAddPhotoClick?.let { onAdd -> { rowHeight -> AddPhotoTile(tileSize = rowHeight, onClick = onAdd) } },
             bodiesAsCarousel = true,
+            summaryModifier = collapsedContentModifier,
         )
     }
     val orderedSections = sections.takeIf { list -> list.any { it is SDStorePreviewSectionModel } } ?: listOf(preview)
@@ -97,25 +100,20 @@ internal fun StorePreviewSduiContent(
         peekHeight = SDStorePreviewMoreSectionDefaults.PeekHeight,
         modifier = modifier,
         body = {
-            Column {
-                orderedSections.forEachIndexed { index, section ->
-                    when (section) {
-                        is SDStorePreviewSectionModel -> SDStorePreviewSection(
-                            model = preview,
-                            onAction = onAction,
-                            onImageClick = { images, imageIndex -> onImageClick(images.mapNotNull { it.url }, imageIndex) },
-                            slots = slots,
-                        )
-                        is SDStoreAdmobSectionModel -> StorePreviewAdMobSection(
-                            index = index,
-                            section = section,
-                            onAdClick = onAdClick,
-                            onImpression = onImpression,
-                        )
-                        else -> Unit
-                    }
-                }
-            }
+            StorePreviewBody(
+                sections = orderedSections,
+                previewContent = {
+                    SDStorePreviewSection(
+                        model = preview,
+                        onAction = onAction,
+                        onImageClick = { images, imageIndex -> onImageClick(images.mapNotNull { it.url }, imageIndex) },
+                        slots = slots,
+                    )
+                },
+                onAdClick = onAdClick,
+                onDetailSectionAction = onDetailSectionAction,
+                onImpression = onImpression,
+            )
         },
         peek = more?.let { section ->
             { StorePreviewMoreSection(index = moreIndex, section = section, onImpression = onImpression) }
@@ -123,10 +121,41 @@ internal fun StorePreviewSduiContent(
     )
 }
 
-/**
- * [body] 아래에 [peek] 를 붙이되, 부모에게는 [peek] 를 [peekHeight] 까지만 포함한 높이를 알린다.
- * 넘친 부분은 그대로 그려지지만 시트가 알린 높이에 맞춰 멈추므로 화면 아래로 잘려 보인다.
- */
+@Composable
+private fun StorePreviewBody(
+    sections: List<SDSectionModel>,
+    previewContent: @Composable () -> Unit,
+    onAdClick: (SDLogModel?) -> Unit,
+    onDetailSectionAction: (SDActionEvent) -> Unit,
+    onImpression: (key: String, log: SDLogModel) -> Unit,
+) {
+    val detailSlots = remember { storeDetailSduiSlots(onAdClick = {}) }
+    Column {
+        sections.forEachIndexed { index, section ->
+            if (section is SDStorePreviewMoreSectionModel) return@forEachIndexed
+            if (StorePreviewSections.hasGapBefore(sections.getOrNull(index - 1), section)) {
+                Spacer(modifier = Modifier.height(StorePreviewSectionSpacing))
+            }
+            StorePreviewSectionImpression(index = index, section = section, onImpression = onImpression)
+            when (section) {
+                is SDStorePreviewSectionModel -> previewContent()
+                is SDStoreAdmobSectionModel -> SDStoreAdmobSection(
+                    model = section,
+                    adContent = { card, adModifier -> StoreAdMobBanner(card = card, onAdClick = onAdClick, modifier = adModifier) },
+                )
+                else -> StorePreviewDetailSection(
+                    index = index,
+                    section = section,
+                    onAction = onDetailSectionAction,
+                    onImageClick = { _, _ -> onDetailSectionAction(SDActionEvent()) },
+                    slots = detailSlots,
+                    onImpression = onImpression,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PeekBottomLayout(
     peekHeight: Dp,
@@ -157,7 +186,6 @@ private fun PeekBottomLayout(
     }
 }
 
-/** 티저 노출 로그는 서버가 준 값만 보낸다. 상세 노출과 겹치지 않게 AD_MOB 과 같은 접두를 붙인다. */
 @Composable
 private fun StorePreviewMoreSection(
     index: Int,
@@ -171,20 +199,39 @@ private fun StorePreviewMoreSection(
     SDStorePreviewMoreSection(model = section)
 }
 
-/** 미리보기 광고는 시트에 바로 보이므로 상세와 달리 VISIBLE 로 요청한다. 노출 로그 키는 상세와 겹치지 않게 접두를 붙인다. */
+private val StorePreviewSectionSpacing = 16.dp
+
 @Composable
-private fun StorePreviewAdMobSection(
+private fun StorePreviewSectionImpression(
     index: Int,
-    section: SDStoreAdmobSectionModel,
-    onAdClick: (SDLogModel?) -> Unit,
+    section: SDSectionModel,
     onImpression: (key: String, log: SDLogModel) -> Unit,
 ) {
     val logs = StorePreviewSections.impressionLogs(index, section)
     LaunchedEffect(logs) {
         logs.forEach { (key, log) -> onImpression(key, log) }
     }
-    SDStoreAdmobSection(
-        model = section,
-        adContent = { card, adModifier -> StoreAdMobBanner(card = card, onAdClick = onAdClick, modifier = adModifier) },
+}
+
+@Composable
+private fun StorePreviewDetailSection(
+    index: Int,
+    section: SDSectionModel,
+    onAction: (SDActionEvent) -> Unit,
+    onImageClick: (images: List<SDImageModel>, index: Int) -> Unit,
+    slots: SDStoreSectionSlots,
+    onImpression: (key: String, log: SDLogModel) -> Unit,
+) {
+    var isThreadPostRendered by remember(section) { mutableStateOf(false) }
+    val threadPostLog = StorePreviewSections.threadPostImpressionLog(index, section)
+    LaunchedEffect(threadPostLog, isThreadPostRendered) {
+        if (isThreadPostRendered) threadPostLog?.let { (key, log) -> onImpression(key, log) }
+    }
+    SDStoreSection(
+        section = section,
+        onAction = onAction,
+        onImageClick = onImageClick,
+        slots = slots,
+        onThreadPostRendered = { isThreadPostRendered = true },
     )
 }

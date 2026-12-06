@@ -37,10 +37,6 @@ object SDStoreTabSectionDefaults {
     val IndicatorHeight = 2.dp
 }
 
-/**
- * TAB 섹션. 선택 상태는 스크롤 위치로 정해지므로 화면이 [selectedIndex]로 넘겨준다.
- * 글자·링크는 서버 값을 쓰고, 선택 표시(굵기·밑줄·색)만 클라이언트가 정한다.
- */
 @Composable
 fun SDStoreTabSection(
     model: SDStoreTabSectionModel,

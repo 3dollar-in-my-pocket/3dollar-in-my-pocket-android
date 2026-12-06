@@ -18,19 +18,21 @@ import com.threedollar.common.listener.OnSnapPositionChangeListener
 import com.threedollar.common.listener.SnapOnScrollListener
 import com.zion830.threedollars.databinding.FragmentStorePhotoBinding
 import com.zion830.threedollars.ui.storeDetail.user.adapter.StoreImageSliderAdapter
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StorePhotoViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
 
 @AndroidEntryPoint
 class StorePhotoDialog : DialogFragment() {
-    private val viewModel: StoreDetailViewModel by activityViewModels()
+    private val viewModel: StorePhotoViewModel by activityViewModels()
 
     private lateinit var binding: FragmentStorePhotoBinding
     private var currentPosition = 0
     private val storeId: Int by lazy { arguments?.getInt(STORE_ID, -1) ?: -1 }
+    private val reusesLoadedImages: Boolean by lazy { arguments?.getBoolean(REUSES_LOADED_IMAGES, false) ?: false }
     private val adapter: StoreImageSliderAdapter by lazy { StoreImageSliderAdapter() }
     private var isInitScroll = false
     override fun onStart() {
@@ -61,7 +63,11 @@ class StorePhotoDialog : DialogFragment() {
     }
 
     private fun initViewModel() {
-        viewModel.getImage(storeId)
+        if (reusesLoadedImages) {
+            viewModel.loadImagesIfNeeded(storeId)
+        } else {
+            viewModel.getImage(storeId)
+        }
     }
 
     private fun initAdapter() {
@@ -70,7 +76,7 @@ class StorePhotoDialog : DialogFragment() {
 
         val snapHelper = PagerSnapHelper()
         snapHelper.attachToRecyclerView(binding.slider)
-        if(!isInitScroll) {
+        if (!isInitScroll) {
             binding.slider.postDelayed({
                 if (currentPosition > 0) {
                     isInitScroll = true
@@ -127,7 +133,7 @@ class StorePhotoDialog : DialogFragment() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
-                    viewModel.imagePagingData.collect {
+                    viewModel.imagePagingData.collectLatest {
                         it?.let { data ->
                             adapter.submitData(data)
                         }
@@ -140,10 +146,12 @@ class StorePhotoDialog : DialogFragment() {
     companion object {
         private const val KEY_START_INDEX = "start_index"
         private const val STORE_ID = "store_id"
-        fun getInstance(startIndex: Int, storeId: Int) = StorePhotoDialog().apply {
+        private const val REUSES_LOADED_IMAGES = "reuses_loaded_images"
+        fun getInstance(startIndex: Int, storeId: Int, reusesLoadedImages: Boolean = false) = StorePhotoDialog().apply {
             val bundle = Bundle()
             bundle.putInt(KEY_START_INDEX, startIndex)
             bundle.putInt(STORE_ID, storeId)
+            bundle.putBoolean(REUSES_LOADED_IMAGES, reusesLoadedImages)
             arguments = bundle
         }
     }

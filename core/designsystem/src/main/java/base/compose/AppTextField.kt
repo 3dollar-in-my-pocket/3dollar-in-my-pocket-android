@@ -31,10 +31,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 
-/**
- * 피그마 TextField. 제목(선택) + 입력 박스(H44) + 도움말(선택).
- * 포커스되면 main/pink 테두리, [isError]면 main/red 테두리와 빨간 도움말.
- */
 @Composable
 fun AppTextField(
     value: String,

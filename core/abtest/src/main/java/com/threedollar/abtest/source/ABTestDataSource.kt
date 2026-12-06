@@ -31,7 +31,7 @@ internal class ABTestDataSourceImpl @Inject constructor() : ABTestDataSource {
         firebaseRemoteConfig.setConfigSettingsAsync(
             FirebaseRemoteConfigSettings
                 .Builder()
-                .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG) 600 else 3600) // debug : 5분, release : 1시간
+                .setMinimumFetchIntervalInSeconds(if (BuildConfig.DEBUG) DEBUG_FETCH_INTERVAL_SECONDS else RELEASE_FETCH_INTERVAL_SECONDS)
                 .build()
         )
     }
@@ -72,5 +72,7 @@ internal class ABTestDataSourceImpl @Inject constructor() : ABTestDataSource {
 
     companion object {
         private const val PREFIX = "abtest"
+        private const val DEBUG_FETCH_INTERVAL_SECONDS = 10 * 60L
+        private const val RELEASE_FETCH_INTERVAL_SECONDS = 60 * 60L
     }
 }

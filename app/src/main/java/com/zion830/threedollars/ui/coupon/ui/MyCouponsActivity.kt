@@ -24,10 +24,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import com.threedollar.common.R as CommonR
 
-/**
- * 내 쿠폰함. 사용 가능/지난 쿠폰 두 탭과 쿠폰 사용 바텀시트 (iOS `CouponTabViewController`).
- * 마이페이지 쿠폰 섹션과 `myCoupons` 딥링크로 들어온다.
- */
 @AndroidEntryPoint
 class MyCouponsActivity : AppCompatActivity() {
 

@@ -2,6 +2,8 @@ package com.zion830.threedollars.core.ui.sdui.section.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,10 +14,6 @@ import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.zion830.threedollars.core.ui.sdui.component.SDHomeBottomSheetTabs
 
-/**
- * 홈 시트 탭과 선택된 탭의 목록 자리. 세 탭 목록은 같은 모듈 렌더러로 그려야 해서 호출부가 슬롯으로 넘긴다.
- * 선택·통신 상태·핸들은 호출부가 소유한다.
- */
 @Composable
 fun SDHomeCurationView(
     tabs: SDHomeBottomSheetTabsModel,
@@ -38,6 +36,8 @@ fun SDHomeCurationView(
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp),
                 dotTabIds = dotTabIds,
             )
+        } else {
+            Spacer(modifier = Modifier.height(NO_TABS_LIST_TOP_INSET))
         }
         when (selectedTab?.viewType) {
             SDHomeBottomSheetViewType.NEWS -> newsContent()
@@ -46,3 +46,5 @@ fun SDHomeCurationView(
         }
     }
 }
+
+private val NO_TABS_LIST_TOP_INSET = 12.dp

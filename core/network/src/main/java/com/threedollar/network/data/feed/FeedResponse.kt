@@ -39,7 +39,6 @@ data class FeedCategoryResponse(
     val style: SDSurfaceStyleModel? = null,
 )
 
-/** `type` 으로 구분되는 헤더. 타입별 필드를 모두 nullable 로 받아 알 수 없는 타입도 파싱이 깨지지 않게 한다. */
 data class FeedHeaderResponse(
     @SerializedName("type")
     val type: String? = null,
@@ -60,7 +59,6 @@ data class FeedHeaderMetadataResponse(
     val content: SDTextModel? = null,
 )
 
-/** `type` 으로 구분되는 본문. 타입별 필드를 모두 nullable 로 받아 알 수 없는 타입도 파싱이 깨지지 않게 한다. */
 data class FeedBodyResponse(
     @SerializedName("type")
     val type: String? = null,

@@ -9,9 +9,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.threedollar.common.sdui.model.element.SDRatingChipModel
 
-/**
- * 별점. 채운 별·빈 별 이미지를 서버가 개수만큼 내려준다.
- */
 @Composable
 fun SDRatingChip(
     model: SDRatingChipModel,

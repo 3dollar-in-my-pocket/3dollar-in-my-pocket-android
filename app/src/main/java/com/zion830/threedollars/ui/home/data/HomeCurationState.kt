@@ -124,7 +124,6 @@ object HomeCurationStateReducer {
         message: String,
     ): HomeCurationUiState = state.withCarousels(HomeCarouselsReducer.failCategory(state.carouselState, carouselId, requestId, sectionRequestId, message))
 
-    /** 캐러셀 상태가 그대로면 같은 인스턴스를 돌려줘 늦은 응답이 recomposition 을 만들지 않게 한다. */
     private fun HomeCurationUiState.withCarousels(next: HomeCarouselsUiState): HomeCurationUiState =
         if (next === carouselState) this else copy(carouselState = next)
 }

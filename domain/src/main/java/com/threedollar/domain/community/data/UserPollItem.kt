@@ -7,36 +7,36 @@ data class UserPollItem(
     data class Poll(
         val category: Category,
         val content: Content,
-        val createdAt: String, // 2023-10-07T03:50:53
+        val createdAt: String,
         val options: List<Option>,
         val period: Period,
-        val pollId: String, // string
-        val updatedAt: String // 2023-10-07T03:50:53
+        val pollId: String,
+        val updatedAt: String
     ) {
         data class Category(
-            val categoryId: String, // string
-            val title: String // string
+            val categoryId: String,
+            val title: String
         )
 
         data class Content(
-            val title: String // string
+            val title: String
         )
 
         data class Option(
             val choice: Choice,
-            val name: String, // string
-            val optionId: String // string
+            val name: String,
+            val optionId: String
         ) {
             data class Choice(
-                val count: Int, // 0
-                val ratio: Int, // 0
-                val selectedByMe: Boolean // true
+                val count: Int,
+                val ratio: Int,
+                val selectedByMe: Boolean
             )
         }
 
         data class Period(
-            val endDateTime: String, // 2023-10-07T03:50:53
-            val startDateTime: String // 2023-10-07T03:50:53
+            val endDateTime: String,
+            val startDateTime: String
         )
     }
 }

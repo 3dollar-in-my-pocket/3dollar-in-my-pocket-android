@@ -56,7 +56,6 @@ private val ShadowInset = HomeSheetLayout.MAP_CONTROL_SHADOW_INSET_DP.dp
 private val ControlSpacing = 8.dp
 private const val DIMMED_ALPHA = 0.5f
 
-/** 홈 지도 좌측 하단 컨트롤. 서버가 내려준 순서대로 위에서 아래로 쌓는다. */
 @Composable
 fun HomeMapControlColumn(
     items: List<HomeMapControlItem>,
@@ -129,7 +128,6 @@ private fun FallbackCurrentLocationButton(onClick: () -> Unit) {
     }
 }
 
-/** 서버 컨트롤이 없거나 현재 위치 버튼 이미지를 못 받았을 때 쓰는 로컬 아이콘. */
 @Composable
 private fun CurrentLocationIcon() {
     Icon(
@@ -161,7 +159,6 @@ private fun ControlCircle(
     }
 }
 
-/** 홈 지도 우측 하단 [+ 가게 제보] 버튼. */
 @Composable
 fun HomeWriteButton(
     onClick: () -> Unit,

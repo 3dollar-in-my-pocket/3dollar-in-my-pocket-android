@@ -10,9 +10,9 @@ iOS 레포(`3dollars-in-my-pocket-ios`)와 **같은 형태·같은 용어**를 �
 | 단계 | 하는 일 | 도구 | 산출물이 가는 곳 |
 |---|---|---|---|
 | 1. 의도 정의 | 지라 티켓에서 테크스펙 생성, 요약·요구사항·TC 작성 | 지라 Actions "테크스펙 생성" → 노션 | 지라 `테크스펙` 필드 (단일 진실 소스) |
-| 2. 코드 작성 | 모듈 경계·리소스 규칙 안에서 구현 | `AGENTS.md`, `docs/context/module-dependencies-current.md`, `docs/context/resource-rules-current.md`, `scripts/check-module-deps.sh` | 로컬 + `lint.yml` |
+| 2. 코드 작성 | 모듈 경계·리소스 규칙 안에서 구현 | `AGENTS.md`, `docs/context/module-dependencies-current.md`, `docs/context/resource-rules-current.md`, `scripts/check-module-deps.sh`, detekt(`config/detekt/`, `detekt-rules/`)·ktlint(`.editorconfig`) | 로컬 + `lint.yml` |
 | 3. 테스트 | TC를 세 계층(유닛/자동화/수동)에 배정 → 승인 → 유닛만 코드 | `/3dollars:test-cases`, `docs/process/testing.md` | `*/src/test/**`, 메서드명 `` `TH1234_TC1_…` `` |
-| 4. 동작 증거 | 유닛 결과·TC 커버리지 표 / 자동화 TC 스크린샷·영상 | `test.yml` + `scripts/test-summary.sh`, `3dollars:simulator-test`(에뮬레이터) | PR 코멘트(자동), 본문 "증거" |
+| 4. 동작 증거 | 유닛 결과·TC 커버리지 표 / 자동화 TC 스크린샷·영상 | `test.yml` + `scripts/test-summary.sh`·`scripts/test-failure-comment.py`, `3dollars:simulator-test`(에뮬레이터) | Job Summary·실패/다시 통과 PR 코멘트(자동), 본문 "증거" |
 | 5. 스코프 드리프트 | 요구사항 ↔ diff 대조, 스펙 밖 변경 목록 | `/3dollars:drift` | 본문 "스펙 밖 변경" |
 | 6. 자동화·수동 범위 | 유닛으로 안 덮이는 TC를 자동화(에이전트·에뮬레이터)와 수동(사람·실기기)으로 가르고 UI 변경 공통 체크 추가 | `docs/process/e2e-and-manual-tests.md` (pr-body가 자동 삽입) | 본문 "TC" 체크리스트 |
 | 7. 검증 장치 변경 | 스크립트·CI·규칙 문서를 건드린 PR 표시 | `.github/labeler.yml` + `labeler.yml`, `docs/process/verification-change.md` | 라벨 + 파일 목록 코멘트 |
@@ -74,7 +74,7 @@ PR 본문 첫 줄 `위험도:`에 적는다. `/3dollars:pr-body`가 아래 기�
 
 | 항목 | iOS | AOS |
 |---|---|---|
-| 스타일 린트 | SwiftLint + 베이스라인 | **없음** — ktlint/detekt 도입은 의존성 추가라 별도 승인 필요(후속 과제) |
+| 스타일 린트 | SwiftLint + 베이스라인 | detekt(아키텍처 규칙 R4~R9·주석 금지 R11 커스텀 rule + 코드 스멜) + ktlint(포맷), 각각 baseline. iOS custom_rules 대응표는 `detekt-rules/README.md` |
 | SDUI 배치 | `Modules/Core/SDU` | 모델 `:core:common`, 렌더러 `:core:ui`, Gson 디시리얼라이저 `:core:network` (TH-1355) |
 | 모듈 경계 검사 | `scripts/check-module-deps.sh` (Tuist `Project.swift`) | `scripts/check-module-deps.sh` (`build.gradle.kts`의 `project(":…")`) |
 | 유닛 테스트 | `xcodebuild test` / XCTest | `./gradlew testDebugUnitTest` / JUnit4 |

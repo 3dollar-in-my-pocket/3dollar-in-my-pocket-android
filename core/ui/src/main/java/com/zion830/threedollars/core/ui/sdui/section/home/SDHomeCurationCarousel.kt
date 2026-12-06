@@ -53,7 +53,6 @@ object SDHomeCurationDefaults {
     val CategoryVerticalPadding = 12.dp
 }
 
-/** 조회·로그·광고 SDK는 호출부에 두고 원본 모델을 콜백과 슬롯에 전달한다. */
 @Composable
 fun SDHomeCurationCarousel(
     model: SDHomeSectionItemModel.Carousel,

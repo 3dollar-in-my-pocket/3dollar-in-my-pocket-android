@@ -81,14 +81,10 @@ import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.core.ui.component.compose.LottieFishLoading
 import com.zion830.threedollars.ui.write.ui.compose.MenuCategoryStickyHeader
 import com.zion830.threedollars.ui.write.ui.compose.menuCategoryEditorItems
+import com.zion830.threedollars.ui.write.ui.compose.rememberMenuReorderState
 import com.zion830.threedollars.ui.write.ui.compose.rememberScrollToAddedMenu
 import java.io.File
 
-/**
- * AI 메뉴 인식 흐름(사진 선택 모달 → 로딩 → 결과)을 [content] 위에 얹는다.
- * [content]에는 사진 선택 모달을 여는 함수가 전달되고, 이 흐름에서 이미 인식을 썼으면 null 이 전달된다(진입점 숨김).
- * 결과를 [등록하기] 하면 [onCompleted]로 카테고리·메뉴를 넘긴다.
- */
 @Composable
 fun MenuExtractionHost(
     viewModel: MenuExtractionViewModel,
@@ -129,7 +125,6 @@ fun MenuExtractionHost(
         content(
             if (isAvailable) {
                 {
-                    // 메뉴 입력 중이던 키보드가 모달·결과 화면 위에 남지 않도록 포커스를 푼다.
                     focusManager.clearFocus(force = true)
                     isPhotoSourceVisible = true
                 }
@@ -152,6 +147,7 @@ fun MenuExtractionHost(
                     onSelectCategory = viewModel::selectCategory,
                     onAddMenu = viewModel::addMenu,
                     onRemoveMenu = viewModel::removeMenu,
+                    onMoveMenu = viewModel::moveMenu,
                     onUpdateMenu = viewModel::updateMenu,
                     onRegister = {
                         if (state.categories.findMenuInputError() == null) {
@@ -200,9 +196,6 @@ fun MenuExtractionHost(
     }
 }
 
-/**
- * 음식 카테고리 선택 화면 타이틀 아래 진입 배너.
- */
 @Composable
 fun MenuExtractionBanner(
     onClick: () -> Unit,
@@ -365,6 +358,7 @@ private fun MenuExtractionResultScreen(
     onSelectCategory: (String) -> Unit,
     onAddMenu: (String) -> Unit,
     onRemoveMenu: (String, Int) -> Unit,
+    onMoveMenu: (String, Int, Int) -> Unit,
     onUpdateMenu: (String, Int, String, String, Int?) -> Unit,
     onRegister: () -> Unit,
 ) {
@@ -381,6 +375,7 @@ private fun MenuExtractionResultScreen(
         MenuExtractionTopBar(title = title, onBack = onClose, onClose = onClose)
         val listState = rememberLazyListState()
         val markMenuAdding = rememberScrollToAddedMenu(listState = listState, selectCategory = selectedCategory)
+        val reorderState = rememberMenuReorderState(listState)
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             item {
                 AppHeader(
@@ -402,7 +397,9 @@ private fun MenuExtractionResultScreen(
                 val categoryId = category.menuType.categoryId
                 menuCategoryEditorItems(
                     selectCategory = category,
+                    reorderState = reorderState,
                     onRemoveMenu = { index -> onRemoveMenu(categoryId, index) },
+                    onMoveMenu = { fromIndex, toIndex -> onMoveMenu(categoryId, fromIndex, toIndex) },
                     onUpdateMenu = { index, name, price, count -> onUpdateMenu(categoryId, index, name, price, count) },
                 )
             }

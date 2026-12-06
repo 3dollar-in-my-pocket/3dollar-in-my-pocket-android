@@ -26,16 +26,12 @@ class HomeFilterScreenMapperTest {
         HomeFilterScreenResponse::class.java,
     )
 
-    // TH-1401 TC1
     @Test
     fun `TH1401_TC1_실서버홈응답이면_탭순서와기본선택_표시와로그를_보존한다`() {
-        // Given
         val response = homeScreen("HomeFilterScreenWithTabs.json")
 
-        // When
         val model = response.asModel()
 
-        // Then
         val tabSections = model.sections.filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>()
         assertEquals(1, tabSections.size)
         val tabs = tabSections.single().tabs.tabs
@@ -50,33 +46,25 @@ class HomeFilterScreenMapperTest {
         assertTrue(model.sections.any { it is HomeScreenSection.HomeMapControlSectionModel })
     }
 
-    // TH-1401 TC8
     @Test
     fun `TH1401_TC8_실데이터에_미지원viewType이추가돼도_지원탭순서를_유지한다`() {
-        // Given
         val response = homeScreen("HomeFilterScreenWithUnknownTab.json")
 
-        // When
         val tabSections = response.asModel().sections.filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>()
 
-        // Then
         assertEquals(1, tabSections.size)
         val tabs = tabSections.single().tabs.tabs
         assertEquals(listOf("CURATION", "DEFAULT"), tabs.map { it.tabId })
         assertEquals(listOf("CURATION", "STORE_LIST"), tabs.map { it.viewType })
     }
 
-    // TH-1427 TC1
     @Test
     fun `TH1427_TC1_NEWS탭을_포함한_3탭을_서버순서_기본선택_클릭로그대로_옮긴다`() {
-        // Given
         val response = homeScreen("HomeFilterScreenWithNewsTab.json")
 
-        // When
         val tabs = response.asModel().sections
             .filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>().single().tabs.tabs
 
-        // Then
         assertEquals(listOf("DEFAULT", "CURATION", "NEWS"), tabs.map { it.tabId })
         assertEquals(listOf("STORE_LIST", "CURATION", "NEWS"), tabs.map { it.viewType })
         assertEquals(listOf(true, false, false), tabs.map { it.defaultSelected })
@@ -84,17 +72,13 @@ class HomeFilterScreenMapperTest {
         assertEquals("NEWS", tabs.last().clickLog?.extraParameters?.get("value"))
     }
 
-    // TH-1427 TC19
     @Test
     fun `TH1427_TC19_모르는viewType탭은_빼고_NEWS를_포함한_나머지탭은_유지한다`() {
-        // Given
         val response = homeScreen("HomeFilterScreenWithNewsAndUnknownTab.json")
 
-        // When
         val tabs = response.asModel().sections
             .filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>().single().tabs.tabs
 
-        // Then
         assertEquals(listOf("DEFAULT", "NEWS"), tabs.map { it.tabId })
         assertEquals(listOf("STORE_LIST", "NEWS"), tabs.map { it.viewType })
     }
@@ -170,6 +154,41 @@ class HomeFilterScreenMapperTest {
         val categoryBar = section.bars.single() as HomeFilterBar.CategoryBar
 
         assertEquals(longStoreId, categoryBar.categoriesFilterClickLog?.extraParameters?.get("STORE_ID")?.anyValue)
+    }
+
+    private fun currentCategoryFilterOf(currentCategoryFilterJson: String) = Gson().fromJson(
+        """
+        {"sections": [{"type": "HOME_FILTER", "bars": [{
+          "type": "CATEGORY_BAR",
+          "categoriesFilter": {"text": {"text": "간식 종류"}},
+          "currentCategoryFilter": $currentCategoryFilterJson
+        }]}]}
+        """.trimIndent(),
+        HomeFilterScreenResponse::class.java,
+    ).asModel().sections
+        .filterIsInstance<HomeScreenSection.HomeFilterSectionModel>().single()
+        .bars.filterIsInstance<HomeFilterBar.CategoryBar>().single()
+        .currentCategoryFilter
+
+    @Test
+    fun `TH1668_TC1_선택카테고리필터에_fontSize와fontWeight가오면_그대로옮긴다`() {
+        val current = currentCategoryFilterOf(
+            """{"fontColor": "#FF8181", "fontSize": 12, "fontWeight": 500, "style": {"backgroundColor": "#FFEFEF"}}""",
+        )
+
+        assertEquals("#FF8181", current?.fontColor)
+        assertEquals(12.0, current?.fontSize)
+        assertEquals(500, current?.fontWeight)
+        assertEquals("#FFEFEF", current?.style?.backgroundColor)
+    }
+
+    @Test
+    fun `TH1668_TC2_선택카테고리필터에_fontSize와fontWeight가없으면_null로둔다`() {
+        val current = currentCategoryFilterOf("""{"fontColor": "#FF8181"}""")
+
+        assertEquals("#FF8181", current?.fontColor)
+        assertNull(current?.fontSize)
+        assertNull(current?.fontWeight)
     }
 
     @Test

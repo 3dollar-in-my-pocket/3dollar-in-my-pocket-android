@@ -45,11 +45,6 @@ import com.zion830.threedollars.ui.coupon.model.CouponDisplay
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-/**
- * 쿠폰 모양 카드 (iOS `BossStoreCouponView`). 사용 가능 쿠폰은 좌상단에 남은 기간 뱃지를 겹쳐 보여주고,
- * 지난 쿠폰은 회색 카드에 우측 상태 문구(사용완료/기간만료)를 보여준다.
- * [showTrailing]이 false 면 우측 버튼 영역(점선·화살표·상태)을 그리지 않는다(쿠폰 사용 바텀시트).
- */
 @Composable
 internal fun CouponTicket(
     coupon: IssuedCouponModel,
@@ -179,5 +174,4 @@ private fun CouponDashedDivider(color: Color, modifier: Modifier = Modifier) {
 
 private val BADGE_OVERLAP = 18.dp
 
-/** 쿠폰 디자인 지정 보라. 디자인 시스템 토큰이 없어 iOS·가게 상세 쿠폰 섹션과 같은 값을 쓴다. */
 private val COUPON_DIVIDER_PURPLE = Color(0xFFBC4BD6)

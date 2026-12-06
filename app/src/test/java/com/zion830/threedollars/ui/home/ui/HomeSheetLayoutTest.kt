@@ -6,8 +6,15 @@ import org.junit.Test
 class HomeSheetLayoutTest {
 
     @Test
-    fun `collapsed peek height matches home guide`() {
-        assertEquals(293f, HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP, 0f)
+    fun `TH1684_TC10_기본_시트_높이와_펼침_상단은_iOS와_같은_267_95다`() {
+        assertEquals(267f, HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP, 0f)
+        assertEquals(95f, HomeSheetLayout.FULL_LIST_TOP_DP, 0f)
+    }
+
+    @Test
+    fun `TH1684_TC10_최소화_높이는_iOS와_같이_탭이_있으면_80_없으면_24다`() {
+        assertEquals(80f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = true), 0f)
+        assertEquals(24f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = false), 0f)
     }
 
     @Test

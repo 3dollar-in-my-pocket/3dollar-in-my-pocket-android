@@ -34,9 +34,6 @@ object SDStoreAppearanceDaySectionDefaults {
     val TextSpacing = 2.dp
 }
 
-/**
- * APPEARANCE_DAY 섹션: 요일별 영업 시간표. 카드 색은 첫 행의 스타일을 쓰고, 행 사이에 구분선을 둔다.
- */
 @Composable
 fun SDStoreAppearanceDaySection(
     model: SDStoreAppearanceDaySectionModel,

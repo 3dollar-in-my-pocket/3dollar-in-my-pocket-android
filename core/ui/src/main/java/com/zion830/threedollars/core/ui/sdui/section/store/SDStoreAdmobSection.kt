@@ -8,10 +8,6 @@ import base.compose.ColorWhite
 import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
 import com.zion830.threedollars.core.ui.sdui.foundation.sdSurface
 
-/**
- * AD_MOB 섹션. 광고 SDK 는 앱 모듈에만 있으므로 배너는 [adContent] 슬롯으로 받는다.
- * 광고가 실패하면 자리를 비워야 하므로 여백도 슬롯이 정한다.
- */
 @Composable
 fun SDStoreAdmobSection(
     model: SDStoreAdmobSectionModel,
