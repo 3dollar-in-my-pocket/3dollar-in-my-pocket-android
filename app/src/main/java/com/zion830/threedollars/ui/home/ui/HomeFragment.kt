@@ -144,7 +144,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     private val storeDetailImagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(
-        ActivityResultContracts.PickMultipleVisualMedia()
+        StoreDetailSduiNavigator.imagePickerContract()
     ) { uris ->
         storeDetailNavigator.onImagesPicked(uris)
     }
