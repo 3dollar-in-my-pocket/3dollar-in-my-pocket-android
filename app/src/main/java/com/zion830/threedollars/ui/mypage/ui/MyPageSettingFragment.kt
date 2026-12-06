@@ -21,15 +21,13 @@ import com.threedollar.common.ext.addNewFragment
 import com.threedollar.common.listener.OnBackPressedListener
 import com.threedollar.network.request.PatchPushInformationRequest
 import com.zion830.threedollars.BuildConfig
-import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.GlobalApplication.Companion.eventTracker
 import com.zion830.threedollars.R
-import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.UserInfoViewModel
 import com.zion830.threedollars.databinding.FragmentMypageSettingBinding
-import com.zion830.threedollars.datasource.model.LoginType
+import com.zion830.threedollars.ui.login.social.SocialSessionCleaner
+import com.zion830.threedollars.ui.mypage.model.SocialAccountLabel
 import com.zion830.threedollars.ui.splash.ui.SplashActivity
-import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import com.zion830.threedollars.utils.getMarketingDate
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
@@ -79,7 +77,7 @@ class MyPageSettingFragment :
     private fun initObserve() {
         viewModel.logoutResult.observe(viewLifecycleOwner) {
             if (it) {
-                LegacySharedPrefUtils.clearUserInfo()
+                SocialSessionCleaner.clearAfterLogout()
                 startActivity(Intent(requireContext(), SplashActivity::class.java))
                 requireActivity().finish()
             } else {
@@ -92,14 +90,7 @@ class MyPageSettingFragment :
             binding.pushMarketingSwitchButton.isSelected = it.settings.marketingConsent == "APPROVE"
             checkBoxListener()
             binding.tvName.text = it.name
-            binding.twLoginType.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                resources.getDrawable(if (it.socialType == LoginType.KAKAO.socialName) DesignSystemR.drawable.ic_logo_kakao else DesignSystemR.drawable.ic_logo_google),
-                null,
-                null,
-                null
-            )
-            binding.twLoginType.text =
-                if (it.socialType == LoginType.KAKAO.socialName) getString(CommonR.string.kakao_user) else getString(CommonR.string.google_user)
+            bindSocialAccountLabel(SocialAccountLabel.of(it.socialType))
         }
         viewModel.isLoading.observe(viewLifecycleOwner) {
             binding.progressBar.isVisible = it
@@ -109,6 +100,13 @@ class MyPageSettingFragment :
                 viewModel.updateUserInfo()
             }
         }
+    }
+
+    private fun bindSocialAccountLabel(label: SocialAccountLabel?) {
+        binding.twLoginType.isVisible = label != null
+        if (label == null) return
+        binding.twLoginType.setCompoundDrawablesRelativeWithIntrinsicBounds(label.iconRes, 0, 0, 0)
+        binding.twLoginType.setText(label.textRes)
     }
 
     private fun initButton() {
@@ -189,9 +187,7 @@ class MyPageSettingFragment :
         AlertDialog.Builder(requireContext())
             .setMessage(CommonR.string.delete_account_confirm)
             .setCancelable(true)
-            .setNegativeButton(android.R.string.cancel) { _, _ ->
-
-            }
+            .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(zion830.com.common.R.string.ok) { _, _ -> tryDeleteAccount() }
             .create()
             .show()
@@ -199,8 +195,7 @@ class MyPageSettingFragment :
 
     private fun tryDeleteAccount() {
         viewModel.deleteUser {
-            LegacySharedPrefUtils.clearUserInfo()
-            GlobalApplication.googleClient.signOut()
+            SocialSessionCleaner.clearAfterAccountDeleted(viewModel.userInfo.value?.socialType)
             requireActivity().finish()
         }
     }
