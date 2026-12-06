@@ -31,7 +31,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.LinearSnapHelper
 import com.google.firebase.messaging.FirebaseMessaging
 import com.naver.maps.geometry.LatLng
 import com.threedollar.common.analytics.CustomEvent
@@ -40,25 +39,17 @@ import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ParameterName
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseFragment
-import com.threedollar.common.data.AdAndStoreItem
 import com.threedollar.common.ext.addNewFragment
-import com.threedollar.common.listener.OnItemClickListener
-import com.threedollar.common.listener.OnSnapPositionChangeListener
-import com.threedollar.common.listener.SnapOnScrollListener
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
 import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.serverdriven.model.SDLocationBoundsModel
 import com.threedollar.common.utils.Constants
 import com.threedollar.common.utils.Constants.USER_STORE
-import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
-import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2Empty
-import com.threedollar.domain.home.data.store.ContentModel
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.FragmentHomeBinding
-import com.zion830.threedollars.datasource.model.v2.response.store.BossNearStoreResponse
 import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.address.displayTextOrNull
 import com.zion830.threedollars.ui.dialog.MarketingDialog
@@ -74,7 +65,6 @@ import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
 import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.sdui.model.section.home.basicCards
-import com.zion830.threedollars.ui.home.adapter.AroundStoreMapViewRecyclerAdapter
 import com.zion830.threedollars.ui.home.data.HomeListCardFavorite
 import com.zion830.threedollars.ui.home.data.HomeStoreLanding
 import com.zion830.threedollars.ui.home.data.HomeStoreLandingRequest
@@ -89,7 +79,6 @@ import com.zion830.threedollars.ui.home.ui.compose.HomeWriteButton
 import com.zion830.threedollars.ui.home.viewModel.HomeViewModel
 import com.zion830.threedollars.ui.home.viewModel.SearchAddressViewModel
 import com.zion830.threedollars.ui.map.ui.NearStoreNaverMapFragment
-import com.zion830.threedollars.ui.storeDetail.user.ui.StoreCertificationActivity
 import com.zion830.threedollars.ui.storeDetail.user.ui.MoreImageActivity
 import com.zion830.threedollars.ui.write.ui.AddStoreDetailFragment
 import com.zion830.threedollars.ui.edit.ui.EditStoreFragment
@@ -165,8 +154,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         )
     }
 
-    private lateinit var adapter: AroundStoreMapViewRecyclerAdapter
-
     private lateinit var naverMapFragment: NearStoreNaverMapFragment
 
     private var hasRequestedLocationPermission = false
@@ -219,7 +206,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             refreshHomeAfterStoreUpdate()
         }
         initMap()
-        initAdapter()
         initFilterComposeView()
         initMapControlComposeViews()
         initHomeBottomSheetBehavior()
@@ -227,7 +213,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         initViewModel()
         initFlow()
         initButton()
-        initScroll()
 
         arguments?.getInt(AddStoreDetailFragment.NAVIGATE_STORE_ID, 0)?.takeIf { it != 0 }?.let { storeId ->
             arguments?.remove(AddStoreDetailFragment.NAVIGATE_STORE_ID)
@@ -236,58 +221,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         consumeStorePreviewDeepLink()
     }
 
-    private fun initScroll() {
-        val snapHelper = LinearSnapHelper()
-        snapHelper.attachToRecyclerView(binding.aroundStoreRecyclerView)
-        binding.aroundStoreRecyclerView.addOnScrollListener(
-            SnapOnScrollListener(
-                snapHelper,
-                onSnapPositionChangeListener = object : OnSnapPositionChangeListener {
-                    override fun onSnapPositionChange(position: Int) {
-                        if (adapter.getItemLocation(position) != null) {
-                            naverMapFragment.updateMarkerIcon(
-                                drawableRes = DesignSystemR.drawable.ic_store_off,
-                                position = adapter.focusedIndex,
-                                markerModel = adapter.getItemMarker(if (adapter.focusedIndex <= 0) adapter.focusedIndex else adapter.focusedIndex + 1),
-                                isSelected = false
-                            )
-                            adapter.focusedIndex = if (position > 0) position - 1 else position
-                            naverMapFragment.updateMarkerIcon(
-                                drawableRes = DesignSystemR.drawable.ic_mappin_focused_on,
-                                position = adapter.focusedIndex,
-                                markerModel = adapter.getItemMarker(position),
-                                isSelected = true
-                            )
-                            adapter.getItemLocation(position)?.let {
-                                naverMapFragment.moveCameraWithAnim(it)
-                            }
-                        }
-                    }
-                })
-        )
-    }
-
     private fun initViewModel() {
         viewModel.getUserInfo()
-    }
-
-    private fun initAdapter() {
-        adapter = AroundStoreMapViewRecyclerAdapter(object : OnItemClickListener<ContentModel> {
-            override fun onClick(item: ContentModel) {
-                viewModel.sendClickStore(item.storeModel)
-                val intent = StoreDetailSduiActivity.getIntent(requireContext(), item.storeModel.storeId)
-                startActivityForResult(intent, Constants.SHOW_STORE_BY_CATEGORY)
-            }
-        }, object : OnItemClickListener<AdvertisementModelV2> {
-            override fun onClick(item: AdvertisementModelV2) {
-                viewModel.sendClickAdvertisementCardLog(item)
-                requireContext().openAppLink(item.link.type, item.link.url)
-            }
-        }) { item ->
-            viewModel.sendClickVisitButtonLog()
-            startActivity(StoreCertificationActivity.getIntent(requireContext(), item.storeModel.storeId.toInt()))
-        }
-        binding.aroundStoreRecyclerView.adapter = adapter
     }
 
     private fun initMap() {
@@ -588,12 +523,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     }
                 }
                 launch {
-                    viewModel.carouselUpdate
-                        .collect { itemList ->
-                            collectCarouselItemList(itemList, viewModel.consumeShouldResetScroll())
-                        }
-                }
-                launch {
                     viewModel.filterDeepLink.collect { link ->
                         handleFilterDeepLink(link)
                     }
@@ -709,11 +638,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                         it?.let {
                             showToast(it)
                         }
-                    }
-                }
-                launch {
-                    viewModel.storePreviewToast.collect {
-                        showToast(it)
                     }
                 }
                 launch {
@@ -925,41 +849,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             .show(parentFragmentManager, SelectCategoryDialogFragment.TAG)
     }
 
-    private fun onStoreClicked(adAndStoreItem: AdAndStoreItem) {
-        val position = adapter.getItemPosition(adAndStoreItem)
-        if (position >= 0) {
-            if (adAndStoreItem is ContentModel) {
-                viewModel.sendClickMarkerLog(adAndStoreItem.storeModel)
-            }
-
-            naverMapFragment.updateMarkerIcon(
-                drawableRes = DesignSystemR.drawable.ic_store_off,
-                position = adapter.focusedIndex,
-                markerModel = adapter.getItemMarker(if (adapter.focusedIndex <= 0) adapter.focusedIndex else adapter.focusedIndex + 1),
-                isSelected = false
-            )
-            adapter.focusedIndex = if (position > 0) position - 1 else position
-            naverMapFragment.updateMarkerIcon(
-                drawableRes = DesignSystemR.drawable.ic_mappin_focused_on,
-                position = adapter.focusedIndex,
-                markerModel = adapter.getItemMarker(position),
-                isSelected = true
-            )
-            naverMapFragment.moveCameraWithAnim(
-                if (adAndStoreItem is ContentModel) {
-                    LatLng(adAndStoreItem.storeModel.locationModel.latitude, adAndStoreItem.storeModel.locationModel.longitude)
-                } else {
-                    val location =
-                        (adAndStoreItem as BossNearStoreResponse.BossNearStoreModel).location
-                    LatLng(location.latitude, location.longitude)
-                }
-            )
-
-            adapter.notifyDataSetChanged()
-            binding.aroundStoreRecyclerView.scrollToPosition(position)
-        }
-    }
-
     private fun showMarketingDialog() {
         val dialog = MarketingDialog()
         dialog.setDialogListener(object : MarketingDialog.DialogListener {
@@ -1079,33 +968,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 )
             }
             viewModel.getAdvertisement(latLng = currentLocation)
-        }
-    }
-
-    private suspend fun collectCarouselItemList(itemList: List<AdAndStoreItem>, shouldResetScroll: Boolean) {
-        if (itemList.isEmpty()) return
-        val resultList = mutableListOf<AdAndStoreItem>()
-        resultList.addAll(itemList)
-        resultList.add(
-            1,
-            viewModel.advertisementModel.value ?: AdvertisementModelV2Empty()
-        )
-
-        adapter.submitList(resultList)
-
-        if (shouldResetScroll) {
-            val list = itemList.filterIsInstance<ContentModel>()
-            naverMapFragment.addStoreMarkers(DesignSystemR.drawable.ic_store_off, list) {
-                onStoreClicked(it)
-            }
-            naverMapFragment.updateMarkerIcon(
-                drawableRes = DesignSystemR.drawable.ic_mappin_focused_on,
-                position = 0,
-                markerModel = list.firstOrNull()?.markerModel,
-                isSelected = true
-            )
-            delay(200L)
-            binding.aroundStoreRecyclerView.scrollToPosition(0)
         }
     }
 
