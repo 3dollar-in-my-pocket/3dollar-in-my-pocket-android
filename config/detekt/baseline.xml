@@ -293,7 +293,6 @@
     <ID>UnusedPrivateProperty:NewAddressFragment.kt$NewAddressFragment$val bundle = Bundle().apply { putString("screen", "write_address") putString("address", address) }</ID>
     <ID>UnusedPrivateProperty:ServerDrivenRenderer.kt$private val Gray30 = Color(0xFFE4E4E4)</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val CATEGORY_LIST = "category_list"</ID>
-    <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val FEED_BACK_LIST = "feed_back_list"</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val FOOD_TRUCK_TOOL_TIP = "food_truck_tool_tip"</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val TRUCK_CATEGORY_LIST = "truck_category_list"</ID>
     <ID>UnusedPrivateProperty:SplashViewModel.kt$SplashViewModel$private val currentVersion by lazy { GlobalApplication.instance.packageManager .getPackageInfo(GlobalApplication.instance.packageName, 0) .versionName .orEmpty() }</ID>
