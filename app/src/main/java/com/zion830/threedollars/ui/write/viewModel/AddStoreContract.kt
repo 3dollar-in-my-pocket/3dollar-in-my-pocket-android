@@ -60,6 +60,7 @@ object AddStoreContract {
         data class SetSelectedCategoryId(val categoryId: String?) : Intent()
         data class AddMenuToCategory(val categoryId: String) : Intent()
         data class RemoveMenuFromCategory(val categoryId: String, val menuIndex: Int) : Intent()
+        data class MoveMenuInCategory(val categoryId: String, val fromIndex: Int, val toIndex: Int) : Intent()
         data class UpdateMenuInCategory(
             val categoryId: String,
             val menuIndex: Int,

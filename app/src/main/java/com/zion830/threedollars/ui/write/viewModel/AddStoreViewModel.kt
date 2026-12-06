@@ -20,6 +20,7 @@ import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import kotlinx.coroutines.flow.collect
 import com.zion830.threedollars.utils.isPreciseLocationAvailable
@@ -93,6 +94,7 @@ class AddStoreViewModel @Inject constructor(
             is AddStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is AddStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is AddStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is AddStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is AddStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is AddStoreContract.Intent.TogglePaymentMethod -> togglePaymentMethod(intent.paymentType)
             is AddStoreContract.Intent.ToggleDay -> toggleDay(intent.day)
@@ -191,7 +193,6 @@ class AddStoreViewModel @Inject constructor(
             )
         }
     }
-
 
     private fun updateSelectedCategories(categoryIds: List<String>) {
         _state.update { currentState ->
@@ -301,6 +302,10 @@ class AddStoreViewModel @Inject constructor(
             }
             currentState.copy(selectCategoryList = updatedList)
         }
+    }
+
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(selectCategoryList = it.selectCategoryList.moveMenu(categoryId, fromIndex, toIndex)) }
     }
 
     private fun updateMenuInCategory(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {

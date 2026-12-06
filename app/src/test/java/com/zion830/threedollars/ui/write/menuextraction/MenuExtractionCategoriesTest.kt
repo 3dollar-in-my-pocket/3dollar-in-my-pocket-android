@@ -194,4 +194,44 @@ class MenuExtractionCategoriesTest {
 
         assertEquals(MenuInputError.MIN_COUNT, error)
     }
+
+    @Test
+    fun `TH1684_TC9_같은_카테고리_안에서_메뉴를_옮기면_입력값이_메뉴를_따라간다`() {
+        val categories = listOf(
+            SelectCategoryModel(
+                menuType = cafe,
+                menuDetail = listOf(
+                    UserStoreMenuModel(category = cafe, name = "아메리카노", price = "4000", count = 1),
+                    UserStoreMenuModel(category = cafe, name = "라떼", price = "4500", count = 2),
+                    UserStoreMenuModel(category = cafe, name = "쿠키", price = "3000", count = 3),
+                ),
+            ),
+            SelectCategoryModel(menuType = etc, menuDetail = listOf(UserStoreMenuModel(category = etc, name = "떡"))),
+        )
+
+        val movedDown = categories.moveMenu("CAFE", fromIndex = 0, toIndex = 2)
+        val movedUp = categories.moveMenu("CAFE", fromIndex = 2, toIndex = 0)
+
+        assertEquals(listOf("라떼", "쿠키", "아메리카노"), movedDown.first().menuDetail?.map { it.name })
+        assertEquals(UserStoreMenuModel(category = cafe, name = "아메리카노", price = "4000", count = 1), movedDown.first().menuDetail?.last())
+        assertEquals(listOf("쿠키", "아메리카노", "라떼"), movedUp.first().menuDetail?.map { it.name })
+        assertEquals(categories[1], movedDown[1])
+    }
+
+    @Test
+    fun `TH1684_TC9_다른_카테고리나_범위를_벗어난_위치로는_옮기지_않는다`() {
+        val categories = listOf(
+            SelectCategoryModel(
+                menuType = cafe,
+                menuDetail = listOf(
+                    UserStoreMenuModel(category = cafe, name = "아메리카노"),
+                    UserStoreMenuModel(category = cafe, name = "라떼"),
+                ),
+            ),
+        )
+
+        assertEquals(categories, categories.moveMenu("ETC", fromIndex = 0, toIndex = 1))
+        assertEquals(categories, categories.moveMenu("CAFE", fromIndex = 0, toIndex = 2))
+        assertEquals(categories, categories.moveMenu("CAFE", fromIndex = -1, toIndex = 0))
+    }
 }

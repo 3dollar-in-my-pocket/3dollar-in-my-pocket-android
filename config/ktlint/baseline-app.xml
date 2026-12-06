@@ -492,15 +492,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/edit/viewModel/EditStoreViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="132" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="318" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="384" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="441" column="1" source="standard:indent" />
-        <error line="978" column="1" source="standard:indent" />
-        <error line="979" column="1" source="standard:indent" />
-        <error line="980" column="1" source="standard:indent" />
-        <error line="981" column="1" source="standard:indent" />
-        <error line="987" column="1" source="standard:indent" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/favorite/FavoriteMyFolderActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -914,7 +905,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/write/viewModel/AddStoreViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="195" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/utils/FileUtils.kt">
         <error line="76" column="1" source="standard:final-newline" />
