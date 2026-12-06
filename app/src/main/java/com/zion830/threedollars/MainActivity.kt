@@ -143,9 +143,8 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
                     popupViewModel.popups.collect { popups ->
-                        if (popups.isNotEmpty() && getCurrentDate() != sharedPrefUtils.getTodayNotPopupDate()) {
-                            binding.navHostFragment.findNavController().navigate(R.id.navigation_popup)
-                        }
+                        val isHiddenToday = getCurrentDate() == sharedPrefUtils.getTodayNotPopupDate()
+                        if (popupViewModel.consumeSplashPopup(popups, isHiddenToday)) showSplashPopup()
                     }
                 }
                 launch {
@@ -157,6 +156,12 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
                 }
             }
         }
+    }
+
+    private fun showSplashPopup() {
+        val navController = navHostFragment.navController
+        if (navController.currentDestination?.id == R.id.navigation_popup) return
+        navController.navigate(R.id.navigation_popup)
     }
 
     private fun loadTabsWithoutSplash(navController: NavController) {
