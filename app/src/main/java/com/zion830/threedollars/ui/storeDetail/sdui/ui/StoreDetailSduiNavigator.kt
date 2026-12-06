@@ -81,9 +81,7 @@ class StoreDetailSduiNavigator(
             is StoreDetailDestination.StorePhotos -> showStorePhotos(destination)
 
             is StoreDetailDestination.EditStore -> editStore(destination.storeId)
-            is StoreDetailDestination.ReportStore -> DeleteStoreDialog.getInstance()
-                .apply { setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.key)) } }
-                .show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
+            is StoreDetailDestination.ReportStore -> reportStore(destination)
 
             is StoreDetailDestination.ReportReview -> reportReview(destination)
             is StoreDetailDestination.ConfirmDeleteReview -> confirm(
@@ -178,6 +176,14 @@ class StoreDetailSduiNavigator(
         val tag = EditStoreFragment::class.java.simpleName
         if (activity.supportFragmentManager.findFragmentByTag(tag) != null) return
         activity.supportFragmentManager.addNewFragment(fragmentContainerId, EditStoreFragment.newInstance(id), tag)
+    }
+
+    private fun reportStore(destination: StoreDetailDestination.ReportStore) {
+        if (activity.supportFragmentManager.findFragmentByTag(DeleteStoreDialog::class.java.name) != null) return
+        DeleteStoreDialog.getInstance().apply {
+            setReportReasons(destination.reasons)
+            setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.type)) }
+        }.show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
     }
 
     private fun reportReview(destination: StoreDetailDestination.ReportReview) {

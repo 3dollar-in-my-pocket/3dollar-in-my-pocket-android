@@ -319,6 +319,7 @@ class StoreDetailSduiViewModel @Inject constructor(
                     .refreshOrShowError(successMessage = CommonR.string.store_detail_coupon_issued, refreshesPreview = refreshesPreview)
             }
             is Resolution.ReportReview -> fetchReviewReportReasons(resolution)
+            is Resolution.ReportStore -> fetchStoreReportReasons(resolution)
             Resolution.Ignore -> Unit
         }
     }
@@ -353,10 +354,11 @@ class StoreDetailSduiViewModel @Inject constructor(
 
     private fun reportStore(deleteReasonType: String) {
         val storeId = stateStore.value.storeId.toIntOrNull() ?: return
+        logger.reportStoreClick(deleteReasonType)
         launch {
             val response = homeRepository.deleteStore(storeId, deleteReasonType).first()
             if (response.ok) {
-                sendEffect(StoreDetailSduiUiEffect.Close(messageRes = CommonR.string.report_completed))
+                sendEffect(StoreDetailSduiUiEffect.Close(messageRes = CommonR.string.store_report_completed))
             } else {
                 sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(response.message))
             }
@@ -388,6 +390,16 @@ class StoreDetailSduiViewModel @Inject constructor(
             } else {
                 sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(response?.message))
             }
+        }
+    }
+
+    private fun fetchStoreReportReasons(resolution: Resolution.ReportStore) = launch {
+        val response = homeRepository.getReportReasons(ReportReasonsGroupType.STORE).first()
+        val reasons = response.data?.reasonModels.orEmpty()
+        if (response.ok && reasons.isNotEmpty()) {
+            sendEffect(StoreDetailSduiUiEffect.Navigate(StoreDetailDestination.ReportStore(resolution.storeId, reasons)))
+        } else {
+            sendEffect(StoreDetailSduiUiEffect.ShowErrorAlert(response.message))
         }
     }
 

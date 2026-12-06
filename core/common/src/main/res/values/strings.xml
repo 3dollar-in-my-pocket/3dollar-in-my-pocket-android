@@ -290,20 +290,16 @@
 
     <!-- Store Delete -->
     <string name="request_delete">신고하기</string>
-    <string name="request_delete_title">삭제 요청 하시는 이유가 궁금해요!</string>
-    <string name="request_delete_description">3건 이상의 요청이 들어오면 자동 삭제됩니다</string>
+    <string name="request_delete_title">신고 사유</string>
+    <string name="request_delete_description">접수된 신고에 따라 가게 정보가 삭제될 수 있어요.</string>
     <string name="disappearance_inquiry_modal_title">혹시... 이 가게 사라졌나요?</string>
     <string name="visit_inducement_modal_title">다시 찾은 이 가게, 지금 열었나요?</string>
     <string name="visit_inducement_modal_subtitle">3초면 충분해요!</string>
     <string name="visit_inducement_modal_opened">열었어요</string>
     <string name="visit_inducement_modal_closed">닫았어요</string>
     <string name="display_item_modal_thanks_toast">고마워요! 덕분에 정보가 업데이트 됐어요!</string>
-    <string name="request_delete_reason1">없어진 가게예요</string>
-    <string name="request_delete_reason2">허위 제보로 요청된 가게에요</string>
-    <string name="request_delete_reason3">가게가 중복으로 등록되어 있어요.</string>
     <string name="already_request_delete">이미 삭제 요청을 보낸 가게입니다.</string>
     <string name="failed_delete_store">가게 정보 삭제 요청이 실패했습니다. 다시 시도해주세요.</string>
-    <string name="success_delete_store">가게 삭제 요청을 보냈습니다. 3건 이상의 삭제 요청이 들어오면 자동 삭제됩니다.</string>
     <string name="failed_edit_store">가게 정보 추가에 실패했습니다. 다시 시도해주세요.</string>
     
     <!-- Menu -->
@@ -376,6 +372,7 @@
     <string name="review_report_already_message">이미 신고한 댓글입니다!</string>
     <string name="report_confirm">확인</string>
     <string name="report_completed">신고 완료!</string>
+    <string name="store_report_completed">신고가 접수되었어요</string>
     
     <!-- Boss Review -->
     <string name="boss_review_feedback_question">이 가게에서 가장 좋았던 점은 무엇인가요?</string>
