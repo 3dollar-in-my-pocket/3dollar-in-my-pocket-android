@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.androidx.vectordrawable)
     implementation(libs.flexbox)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.swiperefreshlayout)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)
