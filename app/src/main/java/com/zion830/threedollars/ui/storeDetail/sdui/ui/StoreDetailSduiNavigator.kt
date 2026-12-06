@@ -52,7 +52,7 @@ class StoreDetailSduiNavigator(
             is StoreDetailSduiUiEffect.ShowErrorAlert -> showErrorAlert(effect.message)
             is StoreDetailSduiUiEffect.Close -> close(effect)
             is StoreDetailSduiUiEffect.Navigate -> navigate(effect.destination)
-            is StoreDetailSduiUiEffect.ScrollToSection -> Unit
+            is StoreDetailSduiUiEffect.ScrollToSection, is StoreDetailSduiUiEffect.ExpandDetail -> Unit
         }
     }
 

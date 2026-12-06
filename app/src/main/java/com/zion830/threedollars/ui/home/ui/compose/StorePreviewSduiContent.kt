@@ -3,9 +3,14 @@ package com.zion830.threedollars.ui.home.ui.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
@@ -14,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import base.compose.Gray100
 import base.compose.Pink
 import com.threedollar.common.sdui.model.element.SDActionEvent
+import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.SDSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
@@ -24,8 +30,11 @@ import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewMoreSec
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewMoreSectionDefaults
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewSection
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStorePreviewSectionSlots
+import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSection
+import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSectionSlots
 import com.zion830.threedollars.ui.ads.StoreAdMobBanner
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StorePreviewSections
+import com.zion830.threedollars.ui.storeDetail.sdui.ui.storeDetailSduiSlots
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -41,6 +50,7 @@ internal fun StorePreviewSduiContent(
     showHeaderButtons: Boolean = true,
     sections: List<SDSectionModel> = emptyList(),
     onAdClick: (SDLogModel?) -> Unit = {},
+    onDetailSectionAction: (SDActionEvent) -> Unit = {},
     onImpression: (key: String, log: SDLogModel) -> Unit = { _, _ -> },
 ) {
     val canSave = preview.additionalInfos != null
@@ -88,30 +98,60 @@ internal fun StorePreviewSduiContent(
         peekHeight = SDStorePreviewMoreSectionDefaults.PeekHeight,
         modifier = modifier,
         body = {
-            Column {
-                orderedSections.forEachIndexed { index, section ->
-                    when (section) {
-                        is SDStorePreviewSectionModel -> SDStorePreviewSection(
-                            model = preview,
-                            onAction = onAction,
-                            onImageClick = { images, imageIndex -> onImageClick(images.mapNotNull { it.url }, imageIndex) },
-                            slots = slots,
-                        )
-                        is SDStoreAdmobSectionModel -> StorePreviewAdMobSection(
-                            index = index,
-                            section = section,
-                            onAdClick = onAdClick,
-                            onImpression = onImpression,
-                        )
-                        else -> Unit
-                    }
-                }
-            }
+            StorePreviewBody(
+                sections = orderedSections,
+                previewContent = {
+                    SDStorePreviewSection(
+                        model = preview,
+                        onAction = onAction,
+                        onImageClick = { images, imageIndex -> onImageClick(images.mapNotNull { it.url }, imageIndex) },
+                        slots = slots,
+                    )
+                },
+                onAdClick = onAdClick,
+                onDetailSectionAction = onDetailSectionAction,
+                onImpression = onImpression,
+            )
         },
         peek = more?.let { section ->
             { StorePreviewMoreSection(index = moreIndex, section = section, onImpression = onImpression) }
         },
     )
+}
+
+@Composable
+private fun StorePreviewBody(
+    sections: List<SDSectionModel>,
+    previewContent: @Composable () -> Unit,
+    onAdClick: (SDLogModel?) -> Unit,
+    onDetailSectionAction: (SDActionEvent) -> Unit,
+    onImpression: (key: String, log: SDLogModel) -> Unit,
+) {
+    val detailSlots = remember { storeDetailSduiSlots(onAdClick = {}) }
+    Column {
+        sections.forEachIndexed { index, section ->
+            if (section is SDStorePreviewMoreSectionModel) return@forEachIndexed
+            if (StorePreviewSections.hasGapBefore(sections.getOrNull(index - 1), section)) {
+                Spacer(modifier = Modifier.height(StorePreviewSectionSpacing))
+            }
+            StorePreviewSectionImpression(index = index, section = section, onImpression = onImpression)
+            when (section) {
+                is SDStorePreviewSectionModel -> previewContent()
+                is SDStoreAdmobSectionModel -> SDStoreAdmobSection(
+                    model = section,
+                    adContent = { card, adModifier -> StoreAdMobBanner(card = card, onAdClick = onAdClick, modifier = adModifier) },
+                )
+                else -> StorePreviewDetailSection(
+                    index = index,
+                    section = section,
+                    onAction = onDetailSectionAction,
+                    onImageClick = { _, _ -> onDetailSectionAction(SDActionEvent()) },
+                    slots = detailSlots,
+                    onImpression = onImpression,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -157,19 +197,39 @@ private fun StorePreviewMoreSection(
     SDStorePreviewMoreSection(model = section)
 }
 
+private val StorePreviewSectionSpacing = 16.dp
+
 @Composable
-private fun StorePreviewAdMobSection(
+private fun StorePreviewSectionImpression(
     index: Int,
-    section: SDStoreAdmobSectionModel,
-    onAdClick: (SDLogModel?) -> Unit,
+    section: SDSectionModel,
     onImpression: (key: String, log: SDLogModel) -> Unit,
 ) {
     val logs = StorePreviewSections.impressionLogs(index, section)
     LaunchedEffect(logs) {
         logs.forEach { (key, log) -> onImpression(key, log) }
     }
-    SDStoreAdmobSection(
-        model = section,
-        adContent = { card, adModifier -> StoreAdMobBanner(card = card, onAdClick = onAdClick, modifier = adModifier) },
+}
+
+@Composable
+private fun StorePreviewDetailSection(
+    index: Int,
+    section: SDSectionModel,
+    onAction: (SDActionEvent) -> Unit,
+    onImageClick: (images: List<SDImageModel>, index: Int) -> Unit,
+    slots: SDStoreSectionSlots,
+    onImpression: (key: String, log: SDLogModel) -> Unit,
+) {
+    var isThreadPostRendered by remember(section) { mutableStateOf(false) }
+    val threadPostLog = StorePreviewSections.threadPostImpressionLog(index, section)
+    LaunchedEffect(threadPostLog, isThreadPostRendered) {
+        if (isThreadPostRendered) threadPostLog?.let { (key, log) -> onImpression(key, log) }
+    }
+    SDStoreSection(
+        section = section,
+        onAction = onAction,
+        onImageClick = onImageClick,
+        slots = slots,
+        onThreadPostRendered = { isThreadPostRendered = true },
     )
 }
