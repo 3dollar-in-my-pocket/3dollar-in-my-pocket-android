@@ -63,6 +63,10 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
         intent.getStringExtra(EXTRA_URL) ?: ""
     }
 
+    private val fixedTitle: String? by lazy {
+        intent.getStringExtra(EXTRA_TITLE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
@@ -70,6 +74,7 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
             MaterialTheme {
                 WebViewScreen(
                     url = url,
+                    fixedTitle = fixedTitle,
                     viewModel = viewModel,
                     onClose = { finish() },
                     onCopyUrl = { currentUrl ->
@@ -89,10 +94,12 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
 
     companion object {
         private const val EXTRA_URL = "extra_url"
+        private const val EXTRA_TITLE = "extra_title"
 
-        fun getIntent(context: Context, url: String): Intent {
+        fun getIntent(context: Context, url: String, title: String? = null): Intent {
             return Intent(context, WebActivity::class.java).apply {
                 putExtra(EXTRA_URL, url)
+                title?.let { putExtra(EXTRA_TITLE, it) }
             }
         }
     }
@@ -153,10 +160,12 @@ fun WebViewTopBar(
 fun WebViewScreen(
     url: String,
     viewModel: WebViewModel,
+    fixedTitle: String? = null,
     onClose: () -> Unit,
     onCopyUrl: (String) -> Unit
 ) {
-    val title by viewModel.title.collectAsState()
+    val pageTitle by viewModel.title.collectAsState()
+    val title = fixedTitle ?: pageTitle
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
 
