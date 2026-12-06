@@ -31,6 +31,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -59,6 +60,7 @@ import com.threedollar.domain.home.data.store.PaymentType
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.utils.TimeUtils
+import java.time.LocalTime
 
 @Composable
 fun StoreDetailScreen(
@@ -349,7 +351,7 @@ private fun TimeSelector(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Gray10,RoundedCornerShape(8.dp))
+            .background(Gray10, RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
@@ -367,7 +369,8 @@ private fun TimeSelector(
 @Composable
 fun TimePickerBottomSheet(
     selectedTime: String?,
-    onTimeSelected: (String) -> Unit
+    onTimeSelected: (String) -> Unit,
+    isOpening: Boolean = true,
 ) {
     val amText = stringResource(CommonR.string.time_am)
     val pmText = stringResource(CommonR.string.time_pm)
@@ -375,11 +378,11 @@ fun TimePickerBottomSheet(
     val hourOptions = (1..12).toList()
     val minuteOptions = listOf(0, 10, 20, 30, 40, 50)
 
-    val parsedTime = remember(selectedTime) { parseTimeString(selectedTime) }
+    val parsedTime = remember(selectedTime, isOpening) { TimePickerSelection.initial(selectedTime, LocalTime.now()) }
 
-    var selectedPeriodIndex by remember { mutableIntStateOf(parsedTime.periodIndex) }
-    var selectedHourIndex by remember { mutableIntStateOf(parsedTime.hourIndex) }
-    var selectedMinuteIndex by remember { mutableIntStateOf(parsedTime.minuteIndex) }
+    var selectedPeriodIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.periodIndex) }
+    var selectedHourIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.hourIndex) }
+    var selectedMinuteIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.minuteIndex) }
 
     Column(
         modifier = Modifier
@@ -444,24 +447,6 @@ fun TimePickerBottomSheet(
     }
 }
 
-private data class ParsedTime(
-    val periodIndex: Int = 0,
-    val hourIndex: Int = 11,
-    val minuteIndex: Int = 0
-)
-
-private fun parseTimeString(timeString: String?): ParsedTime {
-    if (timeString.isNullOrBlank()) return ParsedTime()
-    val time = TimeUtils.parse(timeString) ?: return ParsedTime()
-
-    val periodIndex = if (time.hour < 12) 0 else 1
-    val hour12 = if (time.hour % 12 == 0) 12 else time.hour % 12
-    val hourIndex = (hour12 - 1).coerceIn(0, 11)
-    val minuteIndex = (time.minute / 10).coerceIn(0, 5)
-
-    return ParsedTime(periodIndex, hourIndex, minuteIndex)
-}
-
 @Composable
 private fun WheelPicker(
     items: List<String>,
@@ -472,6 +457,8 @@ private fun WheelPicker(
     val visibleItemCount = 5
     val itemHeight = 36.dp
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    val currentSelectedIndex by rememberUpdatedState(selectedIndex)
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
     LaunchedEffect(selectedIndex) {
         listState.scrollToItem(selectedIndex)
@@ -482,8 +469,8 @@ private fun WheelPicker(
             .collect { isScrolling ->
                 if (!isScrolling) {
                     val centerIndex = listState.firstVisibleItemIndex
-                    if (centerIndex in items.indices && centerIndex != selectedIndex) {
-                        onItemSelected(centerIndex)
+                    if (centerIndex in items.indices && centerIndex != currentSelectedIndex) {
+                        currentOnItemSelected(centerIndex)
                     }
                 }
             }

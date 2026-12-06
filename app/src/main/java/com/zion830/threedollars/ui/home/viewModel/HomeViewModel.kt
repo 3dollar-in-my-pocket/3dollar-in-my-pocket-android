@@ -64,6 +64,7 @@ import com.zion830.threedollars.ui.dialog.category.StoreCategoryItem
 import com.zion830.threedollars.ui.home.data.HomeAroundStoreRequestParamsBuilder
 import com.zion830.threedollars.ui.home.data.ChipAction
 import com.zion830.threedollars.ui.home.data.HomeFilterCellType
+import com.zion830.threedollars.ui.home.data.HomeFocusBoundsFitGate
 import com.zion830.threedollars.ui.home.data.HomeListSectionQueryParamsBuilder
 import com.zion830.threedollars.ui.home.data.HomeMapControlItem
 import com.zion830.threedollars.ui.home.data.HomeMapControlResolver
@@ -192,6 +193,9 @@ class HomeViewModel @Inject constructor(
     private val _selectedStorePreviewStoreId = MutableStateFlow<Long?>(null)
     val selectedStorePreviewStoreId: StateFlow<Long?> = _selectedStorePreviewStoreId.asStateFlow()
 
+    private val _collapsedStorePreviewStoreId = MutableStateFlow<Long?>(null)
+    val collapsedStorePreviewStoreId: StateFlow<Long?> = _collapsedStorePreviewStoreId.asStateFlow()
+
     private val _isStoreDetailExpanded = MutableStateFlow(false)
 
     val isStoreDetailExpanded: StateFlow<Boolean> = _isStoreDetailExpanded.asStateFlow()
@@ -238,6 +242,7 @@ class HomeViewModel @Inject constructor(
     private var isPageViewPending = false
 
     private var hasRequestedHomeList = false
+    private val focusBoundsFitGate = HomeFocusBoundsFitGate()
     private var isHomeListLoading = false
 
     private var shouldResetScroll = false
@@ -350,7 +355,11 @@ class HomeViewModel @Inject constructor(
         requestHomeCurationSection(forceRefresh = refreshCuration)
     }
 
-    internal fun openStoreLanding(request: HomeStoreLandingRequest) {
+    internal fun openCurationStore(storeId: Long) {
+        openStoreLanding(HomeStoreLandingRequest(storeId = storeId, expanded = false), refetchesAroundStores = false)
+    }
+
+    internal fun openStoreLanding(request: HomeStoreLandingRequest, refetchesAroundStores: Boolean = true) {
         viewModelScope.launch(coroutineExceptionHandler) {
             val userLocation = uiState.value.userLocation
             val location = storeRepository.getStorePreviewScreen(
@@ -368,6 +377,7 @@ class HomeViewModel @Inject constructor(
                 storeId = request.storeId,
                 location = LatLng(latitude, longitude),
                 expanded = request.expanded,
+                refetchesAroundStores = refetchesAroundStores,
             )
             showStoreLanding(landing)
             _storeLandingMove.emit(landing)
@@ -382,6 +392,7 @@ class HomeViewModel @Inject constructor(
             _isStoreDetailExpanded.value = false
         }
         _storeLanding.value = landing
+        _collapsedStorePreviewStoreId.value = null
         _selectedHomeListCardId.value = card?.cardId
         _selectedStorePreviewStoreId.value = landing.storeId
         _selectedStoreScreen.value = card?.toFallbackStorePreviewScreen(
@@ -532,6 +543,7 @@ class HomeViewModel @Inject constructor(
         landingStoreId: Long? = null,
     ) {
         val requestSerial = if (append) homeListRequestSerial else ++homeListRequestSerial
+        val shouldFitFocusBounds = !append && focusBoundsFitGate.consumeForListRequest()
         viewModelScope.launch(coroutineExceptionHandler) {
             isHomeListLoading = true
             hasRequestedHomeList = true
@@ -593,7 +605,9 @@ class HomeViewModel @Inject constructor(
                     homeListNextCursor = section.cursor?.nextCursor?.takeIf { section.cursor?.hasMore == true }
                     if (!append) {
                         if (!preserveSelectedStore) _nearbyListResetRevision.update { it + 1L }
-                        if (landingStoreId == null) section.focusBounds?.let { _focusBounds.tryEmit(it) }
+                        if (landingStoreId == null && shouldFitFocusBounds) {
+                            section.focusBounds?.let { _focusBounds.tryEmit(it) }
+                        }
                         val cards = section.cards.basicCards()
                         val selectedCardId = when {
                             landingStoreId != null -> cards.firstOrNull { it.storePreviewStoreIdOrNull() == landingStoreId }?.cardId
@@ -642,6 +656,7 @@ class HomeViewModel @Inject constructor(
 
     fun selectHomeListMarker(card: HomeListCardModel.BasicCard) {
         _selectedHomeListCardId.value = card.cardId
+        _collapsedStorePreviewStoreId.value = null
         card.marker.clickLog?.let { SDClickLogger.send(it) }
         val storeId = card.storePreviewStoreIdOrNull()
         fetchStoreScreen(storeId, fallbackCard = card)
@@ -681,11 +696,28 @@ class HomeViewModel @Inject constructor(
         _selectedStorePreviewStoreId.value = null
         _selectedHomeListCardId.value = null
         _isStoreDetailExpanded.value = false
+        _collapsedStorePreviewStoreId.value = null
     }
 
     fun setStoreDetailExpanded(isExpanded: Boolean) {
         if (isExpanded && _selectedStoreScreen.value == null) return
+        if (isExpanded) _collapsedStorePreviewStoreId.value = null
         _isStoreDetailExpanded.value = isExpanded
+    }
+
+    fun setStorePreviewCollapsed(isCollapsed: Boolean) {
+        val selectedStoreId = _selectedStorePreviewStoreId.value
+        _collapsedStorePreviewStoreId.value = selectedStoreId.takeIf { isCollapsed && _selectedStoreScreen.value != null }
+    }
+
+    fun clickStorePreview() {
+        val isCollapsed = _collapsedStorePreviewStoreId.value != null &&
+            _collapsedStorePreviewStoreId.value == _selectedStorePreviewStoreId.value
+        if (isCollapsed) {
+            setStorePreviewCollapsed(false)
+        } else {
+            setStoreDetailExpanded(true)
+        }
     }
 
     fun refreshSelectedStorePreview() {
@@ -953,6 +985,7 @@ class HomeViewModel @Inject constructor(
                             mapControlFilterValues = emptyMap(),
                         )
                     }
+                    focusBoundsFitGate.armForNextListRequest()
                     _initialMapZoomLevel.value = screen.configuration?.initialMapZoomLevel
                     applyBottomSheetTabs(screen, resetSelection = shouldResetTabSelection(tabId, deepLinkSerial))
                     applyServerSelectionDefaults()
@@ -1046,6 +1079,7 @@ class HomeViewModel @Inject constructor(
         _uiState.update {
             it.copy(mapControlFilterValues = HomeMapControlResolver.toggle(filter, it.mapControlFilterValues))
         }
+        focusBoundsFitGate.onMapControlFilterToggled(isTurnedOn = uiState.value.mapControlFilterValues[filter.paramKey] == true)
         updateMapControlItems()
         if (hasRequestedHomeList) fetchAroundStores()
     }

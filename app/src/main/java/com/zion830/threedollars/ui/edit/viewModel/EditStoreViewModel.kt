@@ -22,6 +22,7 @@ import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
@@ -121,6 +122,7 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is EditStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is EditStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is EditStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is EditStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is EditStoreContract.Intent.ShowExitConfirmDialog -> showExitConfirmDialog()
             is EditStoreContract.Intent.HideExitConfirmDialog -> hideExitConfirmDialog()
@@ -849,6 +851,13 @@ class EditStoreViewModel @Inject constructor(
                 }
             }
             currentState.copy(tempSelectCategoryList = updatedList)
+        }
+    }
+
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { currentState ->
+            val list = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
+            currentState.copy(tempSelectCategoryList = list.moveMenu(categoryId, fromIndex, toIndex))
         }
     }
 

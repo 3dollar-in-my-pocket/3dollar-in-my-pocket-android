@@ -23,6 +23,10 @@ class MoreImageAdapter(private val photoClickListener: OnItemClickListener<Int>)
 
 class MoreImageViewHolder(private val binding: ItemMorePhotoBinding) : RecyclerView.ViewHolder(binding.root) {
 
+    init {
+        binding.photoImageView.clipToOutline = true
+    }
+
     fun bind(item: ImageContentModel?, photoClickListener: OnItemClickListener<Int>, position: Int) {
         item?.let {
             binding.photoImageView.loadImage(item.url)

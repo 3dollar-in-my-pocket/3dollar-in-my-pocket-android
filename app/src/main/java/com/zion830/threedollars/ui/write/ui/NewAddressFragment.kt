@@ -30,8 +30,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +72,7 @@ import com.zion830.threedollars.ui.address.AddressLabel
 import com.zion830.threedollars.ui.address.rememberSettledDisplayText
 import com.zion830.threedollars.ui.dialog.NearExistBottomSheetLayout
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
+import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiActivity
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.ui.write.viewModel.AddStoreViewModel
 import com.zion830.threedollars.utils.NaverMapUtils.DEFAULT_DISTANCE_M
@@ -79,6 +80,7 @@ import com.zion830.threedollars.utils.NaverMapUtils.calculateDistance
 import com.zion830.threedollars.utils.navigateSafe
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -121,6 +123,9 @@ class NewAddressFragment : Fragment() {
                     },
                     onNavigateToDetail = {
                         findNavController().navigateSafe(R.id.action_navigation_write_to_navigation_write_detail)
+                    },
+                    onNearStoreClick = { store ->
+                        startActivity(StoreDetailSduiActivity.getIntent(requireContext(), store.storeId))
                     },
                     onBossDownloadClick = {
                         BossDownloadDialog.newInstance()
@@ -173,6 +178,7 @@ fun NewAddressScreen(
     onFinishClick: (String) -> Unit,
     onBossDownloadClick: () -> Unit,
     onNavigateToDetail: () -> Unit,
+    onNearStoreClick: (NearStoreInfo) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val selectedLocation = state.selectedLocation
@@ -183,7 +189,7 @@ fun NewAddressScreen(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = true
     )
-    val nearStoresState = remember { mutableStateOf<List<NearStoreInfo>>(emptyList()) }
+    val nearStoresState = rememberSaveable { mutableStateOf<List<NearStoreInfo>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -229,7 +235,8 @@ fun NewAddressScreen(
         onConfirm = {
             coroutineScope.launch { sheetState.hide() }
             onNavigateToDetail()
-        }
+        },
+        onStoreClick = onNearStoreClick
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             TopTitleBar(
@@ -287,6 +294,8 @@ fun TopTitleBar(
     }
 }
 
+private const val WRITE_ADDRESS_MAP_ZOOM = 17.0
+
 @OptIn(ExperimentalNaverMapApi::class)
 @Composable
 fun NaverMapSection(
@@ -299,19 +308,19 @@ fun NaverMapSection(
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition(
             selectedLocation ?: defaultLocation,
-            15.0
+            WRITE_ADDRESS_MAP_ZOOM
         )
     }
 
     LaunchedEffect(selectedLocation) {
-        selectedLocation?.let { location ->
-            cameraPositionState.position = CameraPosition(location, 15.0)
+        selectedLocation?.takeIf { it != cameraPositionState.position.target }?.let { location ->
+            cameraPositionState.position = CameraPosition(location, WRITE_ADDRESS_MAP_ZOOM)
         }
     }
 
     LaunchedEffect(cameraPositionState) {
         snapshotFlow { cameraPositionState.isMoving }
-            .collect { isMoving ->
+            .collectLatest { isMoving ->
                 if (!isMoving) {
                     delay(300)
                     val target = cameraPositionState.position.target

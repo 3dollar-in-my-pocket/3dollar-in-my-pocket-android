@@ -1,8 +1,6 @@
 package com.zion830.threedollars.ui.dialog
 
-import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -10,36 +8,32 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.gms.auth.GoogleAuthUtil
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.tasks.Task
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.firebase.messaging.FirebaseMessaging
-import com.kakao.sdk.auth.model.OAuthToken
-import com.kakao.sdk.user.UserApiClient
-import com.threedollar.common.utils.Constants
-import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.databinding.DialogBottomLoginRequestBinding
 import com.zion830.threedollars.datasource.model.LoginType
 import com.zion830.threedollars.ui.login.model.LoginResultModel
+import com.zion830.threedollars.ui.login.social.SocialLoginLauncher
 import com.zion830.threedollars.ui.login.viewModel.LoginViewModel
 import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
-
 
 @AndroidEntryPoint
 class LoginRequestDialog : BottomSheetDialogFragment() {
     private lateinit var binding: DialogBottomLoginRequestBinding
     private val viewModel: LoginViewModel by viewModels()
     private var callBack: (Boolean) -> Unit = {}
+    private val socialLoginLauncher = SocialLoginLauncher(
+        caller = this,
+        lifecycleOwner = this,
+        contextProvider = { requireContext() },
+        onTokenIssued = { loginType, token -> viewModel.tryLogin(loginType, token) },
+        onFailed = { showToast(CommonR.string.login_failed) },
+    )
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         binding = DialogBottomLoginRequestBinding.inflate(inflater, container, false)
         return binding.root
@@ -51,83 +45,14 @@ class LoginRequestDialog : BottomSheetDialogFragment() {
         collectFlows()
         binding.btnLoginKakao.onSingleClick {
             LegacySharedPrefUtils.saveLoginType(LoginType.KAKAO)
-            tryLoginBySocialType()
+            socialLoginLauncher.login(LoginType.KAKAO)
         }
         binding.btnLoginGoogle.onSingleClick {
             LegacySharedPrefUtils.saveLoginType(LoginType.GOOGLE)
-            tryLoginBySocialType()
+            socialLoginLauncher.login(LoginType.GOOGLE)
         }
         binding.closeImage.onSingleClick {
             dismiss()
-        }
-    }
-
-    private fun tryLoginBySocialType() {
-        if (LegacySharedPrefUtils.getLoginType() == LoginType.KAKAO.socialName) {
-            tryKakaoLogin()
-        } else {
-            tryGoogleLogin()
-        }
-    }
-
-    private fun tryGoogleLogin() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val account = GoogleSignIn.getLastSignedInAccount(GlobalApplication.getContext())
-            if (account != null && account.idToken != null) {
-                loginWithGoogle(account)
-            } else {
-                withContext(Dispatchers.Main) {
-                    val intent = GlobalApplication.googleClient.signInIntent
-                    startActivityForResult(intent, Constants.GOOGLE_SIGN_IN)
-                }
-            }
-        }
-    }
-
-    private fun loginWithGoogle(account: GoogleSignInAccount?) {
-        try {
-            lifecycleScope.launch(Dispatchers.IO) {
-                val token =
-                    GoogleAuthUtil.getToken(
-                        GlobalApplication.getContext(),
-                        account?.account!!,
-                        "oauth2:https://www.googleapis.com/auth/plus.me"
-                    )
-                LegacySharedPrefUtils.saveLoginType(LoginType.GOOGLE)
-                viewModel.tryLogin(LoginType.GOOGLE, token)
-            }
-        } catch (e: Exception) {
-
-        }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == Constants.GOOGLE_SIGN_IN) {
-            handleSignInResult(GoogleSignIn.getSignedInAccountFromIntent(data))
-        }
-    }
-
-    private fun handleSignInResult(completedTask: Task<GoogleSignInAccount>?) {
-        try {
-            val account: GoogleSignInAccount? = completedTask?.getResult(ApiException::class.java)
-            if (account != null && account.idToken != null) {
-                loginWithGoogle(account)
-            } else {
-                Log.e("LoginActivity", "account is null")
-                showToast(CommonR.string.login_failed)
-            }
-        } catch (e: ApiException) {
-            e.printStackTrace()
-            showToast(CommonR.string.login_failed)
-        }
-    }
-
-    private fun tryLoginBySocialType(token: OAuthToken) {
-        UserApiClient.instance.me { user, _ ->
-            user?.let {
-                viewModel.tryLogin(LoginType.KAKAO, token.accessToken)
-            }
         }
     }
 
@@ -176,27 +101,8 @@ class LoginRequestDialog : BottomSheetDialogFragment() {
         }
     }
 
-    private fun tryKakaoLogin() {
-        val loginResCallback: (OAuthToken?, Throwable?) -> Unit = { token, error ->
-            if (error != null) {
-                showToast(CommonR.string.error_no_kakao_login)
-            } else if (token != null) {
-                LegacySharedPrefUtils.saveLoginType(LoginType.KAKAO)
-                tryLoginBySocialType(token)
-            }
-        }
-        context?.apply {
-            if (UserApiClient.instance.isKakaoTalkLoginAvailable(this)) {
-                UserApiClient.instance.loginWithKakaoTalk(this, callback = loginResCallback)
-            } else {
-                UserApiClient.instance.loginWithKakaoAccount(this, callback = loginResCallback)
-            }
-        }
-    }
-
     fun setLoginCallBack(callBack: (Boolean) -> Unit): LoginRequestDialog {
         this.callBack = callBack
         return this
     }
-
 }

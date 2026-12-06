@@ -1,7 +1,6 @@
 package com.zion830.threedollars.ui.home.data
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class HomeStoreLandingRequestTest {
@@ -43,12 +42,27 @@ class HomeStoreLandingRequestTest {
     }
 
     @Test
-    fun `TH1537_TC10_앱안에서연_store링크면_홈랜딩하지않고_기존상세로간다`() {
-        val isExternal = false
+    fun `TH1537_TC10_앱안에서연_store링크에_view가_없으면_홈랜딩하지않고_기존상세로간다`() {
+        val views = listOf(null, "", " ")
 
-        val request = HomeStoreLandingRequest.from(storeId = "100", view = "collapsed", isExternal = isExternal)
+        val requests = views.map { HomeStoreLandingRequest.from(storeId = "100", view = it, isExternal = false) }
 
-        assertNull(request)
+        assertEquals(listOf(null, null, null), requests)
+    }
+
+    @Test
+    fun `TH1684_TC6_앱안에서연_store링크라도_view가_있으면_홈미리보기로_랜딩한다`() {
+        val views = listOf("collapsed", "expanded")
+
+        val requests = views.map { HomeStoreLandingRequest.from(storeId = "100", view = it, isExternal = false) }
+
+        assertEquals(
+            listOf(
+                HomeStoreLandingRequest(storeId = 100L, expanded = false),
+                HomeStoreLandingRequest(storeId = 100L, expanded = true),
+            ),
+            requests,
+        )
     }
 
     @Test
