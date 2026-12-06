@@ -329,7 +329,11 @@ class HomeViewModel @Inject constructor(
         requestHomeCurationSection(forceRefresh = refreshCuration)
     }
 
-    internal fun openStoreLanding(request: HomeStoreLandingRequest) {
+    internal fun openCurationStore(storeId: Long) {
+        openStoreLanding(HomeStoreLandingRequest(storeId = storeId, expanded = false), refetchesAroundStores = false)
+    }
+
+    internal fun openStoreLanding(request: HomeStoreLandingRequest, refetchesAroundStores: Boolean = true) {
         viewModelScope.launch(coroutineExceptionHandler) {
             val userLocation = uiState.value.userLocation
             val location = storeRepository.getStorePreviewScreen(
@@ -347,6 +351,7 @@ class HomeViewModel @Inject constructor(
                 storeId = request.storeId,
                 location = LatLng(latitude, longitude),
                 expanded = request.expanded,
+                refetchesAroundStores = refetchesAroundStores,
             )
             showStoreLanding(landing)
             _storeLandingMove.emit(landing)

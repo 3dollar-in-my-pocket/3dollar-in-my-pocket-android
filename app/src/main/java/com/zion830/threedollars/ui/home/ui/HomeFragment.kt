@@ -66,6 +66,7 @@ import com.zion830.threedollars.ui.feed.model.FeedListUiEffect
 import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
 import com.zion830.threedollars.ui.feed.model.FeedLocation
 import com.zion830.threedollars.ui.feed.viewModel.FeedListViewModel
+import com.zion830.threedollars.ui.home.data.HomeStoreDetailReturn
 import com.zion830.threedollars.ui.home.ui.compose.HomeSectionItemActions
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.element.SDLogModel
@@ -140,7 +141,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         ActivityResultContracts.StartActivityForResult()
     ) {
         storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
-        refreshHomeAfterStoreUpdate()
     }
 
     private val storeDetailImagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(
@@ -792,22 +792,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     private fun handleCurationLink(link: com.threedollar.common.sdui.model.element.SDLink) {
-        val url = link.link?.takeIf { it.isNotBlank() } ?: return
-        if (link.type == com.threedollar.common.sdui.model.element.SDLinkType.APP_SCHEME && url.substringBefore('?') == "/store") {
-            val route = HomeStorePreviewRoute.fromLink(url) ?: return
-            val landing = HomeStoreLandingRequest.from(
-                storeId = route.storeId.toString(),
-                view = route.view,
-                isExternal = false,
-            )
-            if (landing != null) {
-                viewModel.openStoreLanding(landing)
-                return
-            }
-            startActivityForResult(StoreDetailSduiActivity.getIntent(requireContext(), route.storeId.toString()), Constants.SHOW_STORE_BY_CATEGORY)
-        } else {
-            val type = link.type?.name ?: return
-            handleFilterDeepLink(SDLinkModel(type = type, link = url))
+        when (val target = HomeCurationLinkTarget.from(link)) {
+            is HomeCurationLinkTarget.StorePreview -> viewModel.openCurationStore(target.storeId)
+            is HomeCurationLinkTarget.Link -> handleFilterDeepLink(SDLinkModel(type = target.type, link = target.link))
+            null -> Unit
         }
     }
 
@@ -826,6 +814,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private fun moveToStoreLanding(landing: HomeStoreLanding) {
         naverMapFragment.moveCameraWithAnim(landing.location)
+        if (!landing.refetchesAroundStores) return
         binding.tvRetrySearch.isVisible = false
         viewModel.fetchAroundStoreLanding(landing)
     }
@@ -1024,7 +1013,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         val cachedLocation = naverMapFragment.getCachedUserLocation()
         val fallbackLocation = cachedLocation ?: NaverMapUtils.DEFAULT_LOCATION
         val deviceLocationAvailable = cachedLocation != null && isLocationAvailable()
-        val landing = viewModel.storeLanding.value
+        val landing = viewModel.storeLanding.value?.takeIf { it.refetchesAroundStores }
         if (landing != null) {
             viewModel.updateCurrentLocation(fallbackLocation, deviceLocationAvailable = deviceLocationAvailable)
             moveToStoreLanding(landing)
@@ -1068,6 +1057,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     private fun onLocationPermissionGranted() {
+        hasRequestedLocationPermission = false
         loadHomeWithCurrentLocation(showAnim = true)
     }
 
@@ -1079,7 +1069,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 return@moveToCurrentLocation
             }
 
-            val landing = viewModel.storeLanding.value
+            val landing = viewModel.storeLanding.value?.takeIf { it.refetchesAroundStores }
             if (landing != null) {
                 viewModel.updateCurrentLocation(currentLocation)
                 moveToStoreLanding(landing)
@@ -1128,8 +1118,13 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
 
         if (requestCode == Constants.SHOW_STORE_BY_CATEGORY) {
-            refreshHomeAfterStoreUpdate()
+            refreshHomeAfterStoreDetail(HomeStoreDetailReturn.from(resultCode, viewModel.selectedStoreScreen.value != null))
         }
+    }
+
+    private fun refreshHomeAfterStoreDetail(detailReturn: HomeStoreDetailReturn) {
+        if (detailReturn.refreshesHomeList) viewModel.refreshHomeListSectionAfterStoreUpdate()
+        if (detailReturn.refreshesStorePreview) storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
     }
 
     private fun refreshHomeAfterStoreUpdate() {

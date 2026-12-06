@@ -21,4 +21,5 @@ internal data class HomeStoreLanding(
     val storeId: Long,
     val location: LatLng,
     val expanded: Boolean,
+    val refetchesAroundStores: Boolean = true,
 )
