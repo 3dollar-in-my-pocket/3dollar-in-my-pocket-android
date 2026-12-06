@@ -48,6 +48,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.base.BaseComposeActivity
 import com.zion830.threedollars.utils.showToast
+import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.ExternalAppLink
 import dagger.hilt.android.AndroidEntryPoint
 import base.compose.ColorBlack
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -196,8 +198,13 @@ fun WebViewScreen(
 
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val requestUrl = request.url.toString()
+                                        if (ExternalAppLink.opensOutsideWebView(requestUrl)) {
+                                            if (request.hasGesture() || request.isRedirect) view.openOutsideWebView(requestUrl, viewModel)
+                                            return true
+                                        }
                                         if (request.isForMainFrame) {
-                                            view.settings.userAgentString = viewModel.browserRequest(request.url.toString()).userAgent
+                                            view.settings.userAgentString = viewModel.browserRequest(requestUrl).userAgent
                                         }
                                         return false
                                     }
@@ -229,6 +236,18 @@ fun WebViewScreen(
                 modifier = Modifier.fillMaxSize()
             )
         }
+    }
+}
+
+private fun WebView.openOutsideWebView(url: String, viewModel: WebViewModel) {
+    if (ExternalAppLink.isAppScheme(url)) {
+        DynamicLinkActivity.launch(context, url)
+        return
+    }
+    ExternalAppLink.open(context, url) { fallbackUrl ->
+        val request = viewModel.browserRequest(fallbackUrl)
+        settings.userAgentString = request.userAgent
+        loadUrl(fallbackUrl, request.headers)
     }
 }
 

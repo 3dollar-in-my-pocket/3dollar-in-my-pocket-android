@@ -332,6 +332,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
 
     override fun onCreate(savedInstanceState: Bundle?) {
         isFirstCreate = savedInstanceState == null
+        if (!isFirstCreate) intent.removeExtra(DynamicLinkActivity.BROWSER)
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) resumePendingLink(intent)
     }
@@ -456,6 +457,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             binding.navView.post { selectTabById(tabId) }
         } else if (intent.getStringExtra(DynamicLinkActivity.BROWSER).isNotNullOrEmpty()) {
             val url = intent.getStringExtra(DynamicLinkActivity.BROWSER).orEmpty()
+            intent.removeExtra(DynamicLinkActivity.BROWSER)
             startActivity(WebActivity.getIntent(this, url))
         }
     }
@@ -481,7 +483,6 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
             binding.navView.isVisible = state
         }
     }
-
 
     companion object {
 

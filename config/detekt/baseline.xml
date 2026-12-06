@@ -228,8 +228,6 @@
     <ID>SwallowedException:MenuExtractionScreens.kt$e: ActivityNotFoundException</ID>
     <ID>SwallowedException:MyVoteHistory.kt$e: Exception</ID>
     <ID>SwallowedException:PollDetailViewModel.kt$PollDetailViewModel$e: Exception</ID>
-    <ID>SwallowedException:PopupFragment.kt$PopupFragment.WebViewClient$e: PackageManager.NameNotFoundException</ID>
-    <ID>SwallowedException:PopupFragment.kt$PopupFragment.WebViewClient$e: URISyntaxException</ID>
     <ID>SwallowedException:ResultWrapperExt.kt$e: Exception</ID>
     <ID>SwallowedException:ResultWrapperExt.kt$throwable: Throwable</ID>
     <ID>SwallowedException:ServerUtil.kt$e: Exception</ID>

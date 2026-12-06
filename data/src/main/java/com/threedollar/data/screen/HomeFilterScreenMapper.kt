@@ -194,6 +194,8 @@ private fun HomeFilterCurrentCategoryResponse.asModel(): HomeFilterCurrentCatego
     fontColor = fontColor,
     style = style?.asModel(),
     clickLog = clickLog?.asModel(),
+    fontSize = fontSize,
+    fontWeight = fontWeight,
 )
 
 private fun HomeFilterTextResponse?.asModel(): SDTextModel = SDTextModel(
