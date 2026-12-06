@@ -45,7 +45,6 @@ import com.threedollar.network.data.store.UploadFileResponse
 import com.threedollar.network.data.store.UserStoreResponse
 import com.threedollar.network.data.user.MyFeedbacksResponse
 import com.threedollar.network.data.user.MyReviewResponseV2
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.data.user.UserWithDetailApiResponse
 import com.threedollar.network.data.visit_history.MyVisitHistoryResponseV2
 import com.threedollar.network.request.MarketingConsentRequest
@@ -172,17 +171,14 @@ interface ServerApi {
         @Query("size") size: Int = 20,
     ): Response<BaseResponse<GetPopularStoresResponse>>
 
-    @GET("/api/v2/user/me")
-    suspend fun getMyInfo(): Response<BaseResponse<UserResponse>>
-
     @GET("/api/v4/my/user")
     suspend fun getUserInfo(@Query("includeActivities") includeActivities: Boolean = true): Response<BaseResponse<UserWithDetailApiResponse>>
 
     @PATCH("/api/v4/my/user")
     suspend fun patchUserInfo(@Body patchUserInfoRequest: PatchUserInfoRequest): Response<BaseResponse<String>>
 
-    @PUT("/api/v1/user/me/marketing-consent")
-    suspend fun putMarketingConsent(@Body marketingConsentRequest: MarketingConsentRequest): Response<BaseResponse<String>>
+    @PATCH("/api/v4/my/user-settings")
+    suspend fun patchMarketingConsent(@Body marketingConsentRequest: MarketingConsentRequest): Response<BaseResponse<String>>
 
     @GET("/api/v2/my/favorite-stores")
     suspend fun getMyFavoriteStores(@Query("size") size: Int): Response<BaseResponse<MyFavoriteFolderResponse>>
@@ -300,7 +296,6 @@ interface ServerApi {
 
     @DELETE("/api/v2/store/visit/{visitId}")
     suspend fun deleteStoreVisit(@Path("visitId") visitId: String): Response<BaseResponse<String>>
-
 
     @PUT("/api/v2/device")
     suspend fun putPushInformation(@Body informationRequest: PushInformationRequest): Response<BaseResponse<String>>

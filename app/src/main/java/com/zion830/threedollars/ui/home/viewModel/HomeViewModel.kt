@@ -55,8 +55,9 @@ import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.domain.home.data.store.ContentModel
 import com.threedollar.domain.home.data.store.StoreModel
 import com.threedollar.domain.home.data.store.UserStoreModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.repository.HomeRepository
+import com.threedollar.domain.my.model.UserInfoModel
+import com.threedollar.domain.my.repository.MyRepository
 import com.threedollar.domain.screen.repository.ScreenRepository
 import com.threedollar.domain.store.repository.StoreRepository
 import com.zion830.threedollars.datasource.model.v2.response.StoreEmptyResponse
@@ -106,6 +107,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
+    private val myRepository: MyRepository,
     private val screenRepository: ScreenRepository,
     private val storeRepository: StoreRepository,
     addressRepository: AddressRepository,
@@ -114,8 +116,8 @@ class HomeViewModel @Inject constructor(
 
     override val screenName: ScreenName = ScreenName.HOME
 
-    private val _userInfo: MutableStateFlow<UserModel> = MutableStateFlow(UserModel())
-    val userInfo: StateFlow<UserModel> get() = _userInfo
+    private val _userInfo: MutableStateFlow<UserInfoModel> = MutableStateFlow(UserInfoModel())
+    val userInfo: StateFlow<UserInfoModel> get() = _userInfo
 
     private val _currentLocation: MutableStateFlow<LatLng> = MutableStateFlow(NaverMapUtils.DEFAULT_LOCATION)
     val currentLocation: StateFlow<LatLng> = _currentLocation.asStateFlow()
@@ -282,9 +284,9 @@ class HomeViewModel @Inject constructor(
 
     fun getUserInfo() {
         viewModelScope.launch(coroutineExceptionHandler) {
-            homeRepository.getMyInfo().collect { response ->
+            myRepository.getUserInfo(includeActivities = false).collect { response ->
                 if (response.ok) {
-                    _userInfo.value = response.data!!
+                    response.data?.let { _userInfo.value = it }
                 } else {
                     _serverError.emit(response.message)
                 }

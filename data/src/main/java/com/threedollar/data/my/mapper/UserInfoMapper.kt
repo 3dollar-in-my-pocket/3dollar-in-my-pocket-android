@@ -5,12 +5,14 @@ import com.threedollar.domain.my.model.MedalModel
 import com.threedollar.domain.my.model.UserActivityModel
 import com.threedollar.domain.my.model.UserInfoUpdateModel
 import com.threedollar.domain.my.model.UserSettingsModel
+import com.threedollar.network.data.user.Activities
 import com.threedollar.network.data.user.UserWithDetailApiResponse
 import com.threedollar.network.request.PatchUserInfoRequest
 
 object UserInfoMapper {
 
     fun toDomainModel(response: UserWithDetailApiResponse): UserInfoModel {
+        val activities = response.activities ?: Activities()
         return UserInfoModel(
             userId = response.userId.toString(),
             name = response.name,
@@ -23,14 +25,15 @@ object UserInfoMapper {
                     introduction = medal.introduction ?: ""
                 )
             },
+            ownedMedalIds = response.ownedMedals.mapNotNull { medal -> medal.medalId?.takeIf { it != 0 }?.toString() },
             activity = UserActivityModel(
-                reviewsCount = response.activities.writeReviewCount,
-                storesCount = response.activities.createStoreCount,
+                reviewsCount = activities.writeReviewCount,
+                storesCount = activities.createStoreCount,
                 pollsCount = 0,
                 medalCount = response.ownedMedals.size,
-                favoriteStoresCount = response.activities.favoriteStoreCount,
-                existsFavoriteFolder = response.activities.favoriteStoreCount > 0,
-                totalFeedbacksCounts = response.activities.visitStoreCount
+                favoriteStoresCount = activities.favoriteStoreCount,
+                existsFavoriteFolder = activities.favoriteStoreCount > 0,
+                totalFeedbacksCounts = activities.visitStoreCount
             ),
             settings = UserSettingsModel(
                 enableActivitiesPush = response.settings.enableActivitiesPush,
