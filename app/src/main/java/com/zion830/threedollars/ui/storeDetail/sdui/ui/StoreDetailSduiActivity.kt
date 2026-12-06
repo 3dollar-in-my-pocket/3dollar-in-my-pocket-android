@@ -46,7 +46,7 @@ class StoreDetailSduiActivity : AppCompatActivity() {
         viewModel.dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
     }
 
-    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
+    private val imagePickerLauncher: ActivityResultLauncher<PickVisualMediaRequest> = registerForActivityResult(StoreDetailSduiNavigator.imagePickerContract()) { uris ->
         navigator.onImagesPicked(uris)
     }
 

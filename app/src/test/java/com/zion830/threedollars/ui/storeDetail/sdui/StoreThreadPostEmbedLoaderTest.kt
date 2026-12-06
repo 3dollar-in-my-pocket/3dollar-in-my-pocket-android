@@ -1,8 +1,6 @@
 package com.zion830.threedollars.ui.storeDetail.sdui
 
 import com.threedollar.common.sdui.model.element.SDActionEvent
-import com.threedollar.common.sdui.model.element.SDLink
-import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.common.sdui.model.element.SDLogModel
 import com.threedollar.common.sdui.model.section.SDStoreThreadPostSectionModel
 import com.threedollar.domain.store.repository.ThreadsRepository
@@ -99,7 +97,7 @@ class StoreThreadPostEmbedLoaderTest {
 
     @Test
     fun `TH1449_TC13_카드내부_외부링크_탭은_카드의_clickLog를_실은_웹링크로_외부에서_연다`() {
-        val event = SDActionEvent(link = SDLink(type = SDLinkType.WEB, link = firstPermalink), clickLog = clickLog)
+        val event = SDActionEvent(clickLog = clickLog, externalUrl = firstPermalink)
         val context = StoreDetailActionResolver.Context(
             storeId = STORE_ID,
             isBossStore = false,
@@ -109,7 +107,7 @@ class StoreThreadPostEmbedLoaderTest {
 
         val resolution = StoreDetailActionResolver.resolve(event, context)
 
-        assertEquals(Resolution.Navigate(StoreDetailDestination.OpenLink(event.link!!)), resolution)
+        assertEquals(Resolution.Navigate(StoreDetailDestination.OpenExternal(firstPermalink)), resolution)
         assertEquals(clickLog, event.clickLog)
     }
 

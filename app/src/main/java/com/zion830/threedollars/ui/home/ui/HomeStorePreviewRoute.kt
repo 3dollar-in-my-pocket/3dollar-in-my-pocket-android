@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets
 internal data class HomeStorePreviewRoute(
     val storeId: Long,
     val storeType: String?,
+    val view: String? = null,
 ) {
     companion object {
         fun fromLink(
@@ -21,6 +22,7 @@ internal data class HomeStorePreviewRoute(
             return HomeStorePreviewRoute(
                 storeId = storeId,
                 storeType = storeType,
+                view = queryParameters["view"],
             )
         }
     }

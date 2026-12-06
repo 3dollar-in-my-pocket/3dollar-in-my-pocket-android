@@ -5,7 +5,8 @@ import com.threedollar.common.sdui.model.component.SDAdCardModel
 data class SDActionEvent(
     val link: SDLink? = null,
     val customAction: SDCustomActionModel? = null,
-    val clickLog: SDLogModel? = null
+    val clickLog: SDLogModel? = null,
+    val externalUrl: String? = null,
 )
 
 fun SDAdCardModel.toActionEvent(): SDActionEvent = SDActionEvent(link = link, clickLog = clickLog)

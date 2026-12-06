@@ -40,4 +40,13 @@ class HomeStorePreviewRouteTest {
 
         assertNull(route)
     }
+
+    @Test
+    fun `TH1684_TC6_store링크의_view값을_함께_읽는다`() {
+        val link = "/store?storeId=12806182&view=collapsed"
+
+        val route = HomeStorePreviewRoute.fromLink(link)
+
+        assertEquals("collapsed", route?.view)
+    }
 }
