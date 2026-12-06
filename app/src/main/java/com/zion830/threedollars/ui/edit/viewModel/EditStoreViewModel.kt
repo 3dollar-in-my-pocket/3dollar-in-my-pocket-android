@@ -2,6 +2,8 @@ package com.zion830.threedollars.ui.edit.viewModel
 
 import androidx.lifecycle.viewModelScope
 import com.naver.maps.geometry.LatLng
+import com.threedollar.domain.address.repository.AddressRepository
+import com.zion830.threedollars.ui.address.AddressLookup
 import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
@@ -34,6 +36,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
@@ -52,6 +56,7 @@ class EditStoreViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
     private val storeDataSource: StoreDataSource,
     private val menuBoardImageUploader: MenuBoardImageUploader,
+    addressRepository: AddressRepository,
 ) : BaseViewModel() {
 
     private val _state = MutableStateFlow(EditStoreContract.State())
@@ -65,8 +70,10 @@ class EditStoreViewModel @Inject constructor(
     private var lastSubmitRequest: UserStoreModelRequest? = null
     private var isMenuEditConfirmed = false
     private val menuBoardImage = MenuBoardImage()
+    private val tempAddressLookup = AddressLookup(addressRepository, viewModelScope)
 
     init {
+        tempAddressLookup.label.onEach { label -> _state.update { it.copy(tempLocationAddress = label) } }.launchIn(viewModelScope)
         loadAvailableCategories()
     }
 
@@ -252,9 +259,11 @@ class EditStoreViewModel @Inject constructor(
 
     private fun updateTempLocation(location: LatLng?) {
         _state.update { it.copy(tempLocation = location) }
+        if (location != null) tempAddressLookup.lookup(location) else tempAddressLookup.clear()
     }
 
     private fun confirmLocation() {
+        tempAddressLookup.clear()
         _state.update { currentState ->
             val newState = currentState.copy(selectedLocation = currentState.tempLocation, tempLocation = null)
             newState.copy(hasLocationChanges = checkLocationChanges(newState))
@@ -262,6 +271,7 @@ class EditStoreViewModel @Inject constructor(
     }
 
     private fun cancelLocationEdit() {
+        tempAddressLookup.clear()
         _state.update { it.copy(tempLocation = null) }
     }
 

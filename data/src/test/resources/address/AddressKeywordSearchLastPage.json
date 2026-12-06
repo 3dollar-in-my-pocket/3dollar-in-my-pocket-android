@@ -1,0 +1,15 @@
+{
+  "contents": [
+    {
+      "placeName": "백록담",
+      "jibunAddress": "제주특별자치도 서귀포시 토평동 산 15-1",
+      "location": {
+        "latitude": 33.3623238804239,
+        "longitude": 126.53332974236314
+      }
+    }
+  ],
+  "cursor": {
+    "hasMore": false
+  }
+}

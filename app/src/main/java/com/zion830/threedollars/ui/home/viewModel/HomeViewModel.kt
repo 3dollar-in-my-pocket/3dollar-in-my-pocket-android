@@ -3,6 +3,10 @@ package com.zion830.threedollars.ui.home.viewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.naver.maps.geometry.LatLng
+import com.threedollar.domain.address.repository.AddressRepository
+import com.zion830.threedollars.ui.address.AddressLabel
+import com.zion830.threedollars.ui.address.AddressLookup
+import com.zion830.threedollars.ui.address.SearchedPlace
 import com.threedollar.common.analytics.ClickEvent
 import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.LogObjectId
@@ -104,6 +108,7 @@ class HomeViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
     private val screenRepository: ScreenRepository,
     private val storeRepository: StoreRepository,
+    addressRepository: AddressRepository,
     private val savedStateHandle: SavedStateHandle
 ) : BaseViewModel() {
 
@@ -114,6 +119,11 @@ class HomeViewModel @Inject constructor(
 
     private val _currentLocation: MutableStateFlow<LatLng> = MutableStateFlow(NaverMapUtils.DEFAULT_LOCATION)
     val currentLocation: StateFlow<LatLng> = _currentLocation.asStateFlow()
+
+    private val addressLookup = AddressLookup(addressRepository, viewModelScope)
+    val addressLabel: StateFlow<AddressLabel> = addressLookup.label
+
+    private var searchedPlace: SearchedPlace? = null
 
     private val _uiState = MutableStateFlow(HomeUIState())
     val uiState = _uiState.asStateFlow()
@@ -252,6 +262,22 @@ class HomeViewModel @Inject constructor(
     init {
         updateFilterCells()
         fetchHomeFilterScreen()
+        observeCurrentLocationAddress()
+    }
+
+    private fun observeCurrentLocationAddress() {
+        viewModelScope.launch {
+            currentLocation.collect { location ->
+                val place = searchedPlace?.takeIf { it.isAt(location) }
+                searchedPlace = place
+                if (place != null) addressLookup.show(place.placeName) else addressLookup.lookup(location)
+            }
+        }
+    }
+
+    fun showSearchedPlace(place: SearchedPlace) {
+        searchedPlace = place
+        addressLookup.show(place.placeName)
     }
 
     fun getUserInfo() {
