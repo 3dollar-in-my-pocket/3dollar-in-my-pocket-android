@@ -30,8 +30,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +70,7 @@ import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
 import com.zion830.threedollars.ui.dialog.NearExistBottomSheetLayout
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
+import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiActivity
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.ui.write.viewModel.AddStoreViewModel
 import com.zion830.threedollars.utils.NaverMapUtils.DEFAULT_DISTANCE_M
@@ -120,6 +121,9 @@ class NewAddressFragment : Fragment() {
                     },
                     onNavigateToDetail = {
                         findNavController().navigateSafe(R.id.action_navigation_write_to_navigation_write_detail)
+                    },
+                    onNearStoreClick = { store ->
+                        startActivity(StoreDetailSduiActivity.getIntent(requireContext(), store.storeId))
                     },
                     onBossDownloadClick = {
                         BossDownloadDialog.newInstance()
@@ -172,6 +176,7 @@ fun NewAddressScreen(
     onFinishClick: (String) -> Unit,
     onBossDownloadClick: () -> Unit,
     onNavigateToDetail: () -> Unit,
+    onNearStoreClick: (NearStoreInfo) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val selectedLocation = state.selectedLocation
@@ -181,7 +186,7 @@ fun NewAddressScreen(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = true
     )
-    val nearStoresState = remember { mutableStateOf<List<NearStoreInfo>>(emptyList()) }
+    val nearStoresState = rememberSaveable { mutableStateOf<List<NearStoreInfo>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
@@ -227,7 +232,8 @@ fun NewAddressScreen(
         onConfirm = {
             coroutineScope.launch { sheetState.hide() }
             onNavigateToDetail()
-        }
+        },
+        onStoreClick = onNearStoreClick
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             TopTitleBar(

@@ -66,6 +66,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -157,6 +158,7 @@ private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
 
 private val StorePreviewDefaultHeight = 400.dp
+private val StorePreviewCollapsedBottomSpacing = 10.dp
 
 @Composable
 internal fun HomeBottomSheetContent(
@@ -171,9 +173,11 @@ internal fun HomeBottomSheetContent(
     onMapViewClick: () -> Unit = {},
     storeDetailExpanded: Boolean = false,
     onStoreDetailExpandedChange: (Boolean) -> Unit = {},
+    storePreviewCollapsed: Boolean = false,
+    onStorePreviewCollapsedChange: (Boolean) -> Unit = {},
     storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -> Unit) -> Unit)? = null,
     storeDetailNavigationBar: (@Composable (Modifier) -> Unit)? = null,
-    storePreview: (@Composable (showHeaderButtons: Boolean) -> Unit)? = null,
+    storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -> Unit)? = null,
     nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(),
     nearbyActions: HomeSectionItemActions = HomeSectionItemActions(),
     curationState: HomeCurationUiState = HomeCurationUiState(),
@@ -219,6 +223,25 @@ internal fun HomeBottomSheetContent(
                 anchors = anchors,
             )
         }
+        val collapsedContentBounds = remember { StorePreviewCollapsedContentBounds() }
+        val previewPositionModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onPreviewPositioned)
+        }
+        val collapsedContentModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onCollapsedContentPositioned)
+        }
+        val storePreviewSheetOffsets = StorePreviewSheetOffsets(
+            detailOffset = storeDetailFullOffsetPx,
+            previewOffset = storePreviewOffsetPx,
+            collapsedOffset = StorePreviewSheetOffsets.collapsedOffset(
+                containerHeightPx = containerHeightPx,
+                collapsedVisibleHeightPx = collapsedContentBounds.visibleHeightPx?.let { contentHeightPx ->
+                    contentHeightPx + with(density) { StorePreviewCollapsedBottomSpacing.roundToPx() }
+                },
+                previewOffset = storePreviewOffsetPx,
+            ),
+        )
+        val storePreviewLowestOffsetPx = storePreviewSheetOffsets.lowestOffset
         val coroutineScope = rememberCoroutineScope()
         val nearbyListState = rememberLazyListState()
         var consumedNearbyListResetRevision by rememberSaveable { mutableLongStateOf(nearbyListResetRevision) }
@@ -286,9 +309,16 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        fun animateStorePreviewTo(expanded: Boolean, initialVelocity: Float = 0f) {
+        fun restingStorePreviewValue(): StorePreviewSheetValue = when {
+            storeDetailExpanded -> StorePreviewSheetValue.Detail
+            storePreviewCollapsed -> StorePreviewSheetValue.Collapsed
+            else -> StorePreviewSheetValue.Preview
+        }
+
+        fun animateStorePreviewTo(value: StorePreviewSheetValue, initialVelocity: Float = 0f) {
             stopSheetAnimation()
-            val targetOffset = if (expanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+            val expanded = value == StorePreviewSheetValue.Detail
+            val targetOffset = storePreviewSheetOffsets.offsetOf(value)
             val initialOffset = sheetOffsetPx
             isShowingStoreDetail = expanded
             animationJob = coroutineScope.launch {
@@ -305,16 +335,16 @@ internal fun HomeBottomSheetContent(
                 }
                 sheetOffsetPx = targetOffset
                 onStoreDetailExpandedChange(expanded)
+                onStorePreviewCollapsedChange(value == StorePreviewSheetValue.Collapsed)
             }
         }
 
         fun settleStorePreview(velocityY: Float) {
             animateStorePreviewTo(
-                expanded = StoreDetailSheetSpec.shouldExpand(
+                value = storePreviewSheetOffsets.settleValue(
                     currentOffset = sheetOffsetPx,
-                    tipOffset = storePreviewOffsetPx,
                     velocityY = velocityY,
-                    fullOffset = storeDetailFullOffsetPx,
+                    from = restingStorePreviewValue(),
                 ),
                 initialVelocity = velocityY,
             )
@@ -348,7 +378,7 @@ internal fun HomeBottomSheetContent(
         LaunchedEffect(anchors) {
             sheetOffsetPx = if (isSheetInitialized) {
                 if (storeScreen != null) {
-                    if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                 } else {
                     val restoredValue = HomeSheetStateCalculator.restoreAfterPreview(lastListSettledValue)
                     settledValue = restoredValue
@@ -360,13 +390,13 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx) {
+        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx, storePreviewLowestOffsetPx) {
             if (!isSheetInitialized) return@LaunchedEffect
             if (storeScreen != null) {
                 if (storeDetailExpanded) return@LaunchedEffect
                 isShowingStoreDetail = false
                 animateSheetToOffset(
-                    targetOffset = storePreviewOffsetPx,
+                    targetOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue()),
                     settled = HomeSheetValue.Collapsed,
                 )
             } else {
@@ -374,18 +404,19 @@ internal fun HomeBottomSheetContent(
             }
         }
 
-        LaunchedEffect(storeDetailExpanded, storeDetailExpanded && storeScreen != null) {
+        LaunchedEffect(storeDetailExpanded, storePreviewCollapsed, storeDetailExpanded && storeScreen != null) {
             if (!isSheetInitialized || storeScreen == null) return@LaunchedEffect
             if (storeDetailExpanded) isShowingStoreDetail = true
-            val targetOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
-            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(storeDetailExpanded)
+            val restingValue = restingStorePreviewValue()
+            val targetOffset = storePreviewSheetOffsets.offsetOf(restingValue)
+            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(restingValue)
         }
 
         DisposableEffect(Unit) {
             onDispose { animationJob?.cancel() }
         }
 
-        val storePreviewNestedScrollConnection = remember(storePreviewOffsetPx, storeDetailFullOffsetPx, storeDetailExpanded) {
+        val storePreviewNestedScrollConnection = remember(storePreviewSheetOffsets, storeDetailExpanded, storePreviewCollapsed) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
@@ -396,7 +427,7 @@ internal fun HomeBottomSheetContent(
 
                 override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
-                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewOffsetPx
+                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewLowestOffsetPx
                     if (!canMoveDown || source != NestedScrollSource.UserInput) return Offset.Zero
                     return moveStorePreviewSheet(dragY)
                 }
@@ -409,7 +440,7 @@ internal fun HomeBottomSheetContent(
                 private fun moveStorePreviewSheet(dragY: Float): Offset {
                     stopSheetAnimation()
                     val previousOffset = sheetOffsetPx
-                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewOffsetPx)
+                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewLowestOffsetPx)
                     val progress = StoreDetailSheetSpec.expandProgress(sheetOffsetPx, storePreviewOffsetPx, storeDetailFullOffsetPx)
                     if (dragY < 0f && progress > StoreDetailSheetSpec.DETAIL_SWAP_PROGRESS) isShowingStoreDetail = true
                     return Offset(x = 0f, y = sheetOffsetPx - previousOffset)
@@ -417,7 +448,7 @@ internal fun HomeBottomSheetContent(
 
                 private fun settleIfMoved(velocityY: Float): Velocity {
                     if (animationJob?.isActive == true) return Velocity(x = 0f, y = velocityY)
-                    val settledOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    val settledOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                     if (abs(sheetOffsetPx - settledOffset) <= 1f) return Velocity.Zero
                     settleStorePreview(velocityY)
                     return Velocity(x = 0f, y = velocityY)
@@ -557,7 +588,7 @@ internal fun HomeBottomSheetContent(
                             .nestedScroll(storePreviewNestedScrollConnection)
                     ) {
                         storeDetailContent?.invoke(showsStoreDetail) {
-                            storePreview?.invoke(false)
+                            storePreview?.invoke(false, Modifier)
                         }
                         if (!storeDetailExpanded || !isShowingStoreDetail) {
                             Box(
@@ -569,8 +600,12 @@ internal fun HomeBottomSheetContent(
                                     .noRippleClickable(onClick = onStorePreviewClick),
                             ) {
                                 if (storePreview != null) {
-                                    Box(modifier = Modifier.onSizeChanged { measuredStorePreviewHeightPx = it.height }) {
-                                        storePreview(true)
+                                    Box(
+                                        modifier = Modifier
+                                            .onSizeChanged { measuredStorePreviewHeightPx = it.height }
+                                            .then(previewPositionModifier),
+                                    ) {
+                                        storePreview(true, collapsedContentModifier)
                                     }
                                 }
                             }

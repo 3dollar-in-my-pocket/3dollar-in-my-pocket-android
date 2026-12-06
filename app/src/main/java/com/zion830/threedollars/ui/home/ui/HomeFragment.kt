@@ -384,6 +384,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 val storeScreen = viewModel.selectedStoreScreen.collectAsStateWithLifecycle().value
                 val isStoreDetailExpanded = viewModel.isStoreDetailExpanded.collectAsStateWithLifecycle().value
                 val selectedStoreId = viewModel.selectedStorePreviewStoreId.collectAsStateWithLifecycle().value
+                val collapsedStorePreviewStoreId = viewModel.collapsedStorePreviewStoreId.collectAsStateWithLifecycle().value
                 val storeDetailListState = remember(selectedStoreId) { LazyListState() }
                 LaunchedEffect(isStoreDetailExpanded) {
                     if (!isStoreDetailExpanded) storeDetailListState.scrollToItem(0)
@@ -442,7 +443,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     onFeedIntent = feedListViewModel::dispatch,
                     storeScreen = storeScreen,
                     onLoadNextPage = viewModel::fetchNextHomeListSection,
-                    onStorePreviewClick = { viewModel.setStoreDetailExpanded(true) },
+                    onStorePreviewClick = viewModel::clickStorePreview,
                     fullListTopPx = homeBottomSheetFullListTopPx,
                     onFullListBackgroundVisibleChange = { isVisible ->
                         binding.homeFullListTopBackgroundView.isVisible = isVisible
@@ -451,6 +452,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     onMapViewClick = viewModel::sendClickMapViewLog,
                     storeDetailExpanded = isStoreDetailExpanded,
                     onStoreDetailExpandedChange = viewModel::setStoreDetailExpanded,
+                    storePreviewCollapsed = collapsedStorePreviewStoreId != null && collapsedStorePreviewStoreId == selectedStoreId,
+                    onStorePreviewCollapsedChange = viewModel::setStorePreviewCollapsed,
                     storeDetailContent = { isDisplayed, placeholderHeader ->
                         StoreDetailSduiRoute(
                             viewModel = storeDetailViewModel,
@@ -465,7 +468,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                         )
                     },
                     storePreview = storePreview?.let { preview ->
-                        { showHeaderButtons ->
+                        { showHeaderButtons, collapsedContentModifier ->
                             val isFavorite = storeDetailViewModel.state.collectAsStateWithLifecycle().value.isFavorite
                             StorePreviewSduiContent(
                                 preview = preview,
@@ -476,6 +479,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                                 onImageClick = ::showStorePreviewImages,
                                 onAddPhotoClick = if (canAddPhotoToStorePreview()) ::moveStorePreviewPhotoAdd else null,
                                 showHeaderButtons = showHeaderButtons,
+                                collapsedContentModifier = collapsedContentModifier,
                                 sections = if (showHeaderButtons) storePreviewSections else emptyList(),
                                 onAdClick = { storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnAdClick(it)) },
                                 onDetailSectionAction = { storeDetailViewModel.dispatch(StoreDetailSduiUiIntent.OnPreviewSectionAction(it)) },
@@ -791,6 +795,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         val url = link.link?.takeIf { it.isNotBlank() } ?: return
         if (link.type == com.threedollar.common.sdui.model.element.SDLinkType.APP_SCHEME && url.substringBefore('?') == "/store") {
             val route = HomeStorePreviewRoute.fromLink(url) ?: return
+            val landing = HomeStoreLandingRequest.from(
+                storeId = route.storeId.toString(),
+                view = route.view,
+                isExternal = false,
+            )
+            if (landing != null) {
+                viewModel.openStoreLanding(landing)
+                return
+            }
             startActivityForResult(StoreDetailSduiActivity.getIntent(requireContext(), route.storeId.toString()), Constants.SHOW_STORE_BY_CATEGORY)
         } else {
             val type = link.type?.name ?: return
