@@ -10,5 +10,6 @@
 -keep class com.threedollar.common.base.BaseResponse { *; }
 -keep class com.threedollar.common.sdui.model.** { *; }
 -keep class com.zion830.threedollars.datasource.model.** { *; }
+-keepclassmembers class com.threedollar.domain.login.model.FeedbackTypeModel { <fields>; }
 
 -keepnames class * extends androidx.fragment.app.Fragment
