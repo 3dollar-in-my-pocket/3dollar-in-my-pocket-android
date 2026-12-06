@@ -68,6 +68,8 @@ import com.threedollar.common.compose.dialog.DialogButton
 import com.threedollar.common.utils.Constants
 import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
+import com.zion830.threedollars.ui.address.AddressLabel
+import com.zion830.threedollars.ui.address.rememberSettledDisplayText
 import com.zion830.threedollars.ui.dialog.NearExistBottomSheetLayout
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiActivity
@@ -75,7 +77,6 @@ import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.ui.write.viewModel.AddStoreViewModel
 import com.zion830.threedollars.utils.NaverMapUtils.DEFAULT_DISTANCE_M
 import com.zion830.threedollars.utils.NaverMapUtils.calculateDistance
-import com.zion830.threedollars.utils.getCurrentLocationName
 import com.zion830.threedollars.utils.navigateSafe
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
@@ -181,7 +182,8 @@ fun NewAddressScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val selectedLocation = state.selectedLocation
-    val address = selectedLocation?.let { getCurrentLocationName(it) } ?: ""
+    val address = state.locationAddress.rememberSettledDisplayText()
+    val isAddressSettled = state.locationAddress != AddressLabel.Loading
 
     val sheetState = rememberModalBottomSheetState(
         initialValue = ModalBottomSheetValue.Hidden,
@@ -252,6 +254,7 @@ fun NewAddressScreen(
 
             BottomAddressSheet(
                 address = address,
+                isFinishEnabled = isAddressSettled,
                 onFinishClick = onFinishClick,
                 onBossDownloadClick = onBossDownloadClick
             )
@@ -362,6 +365,7 @@ fun NaverMapSection(
 fun BottomAddressSheet(
     modifier: Modifier = Modifier,
     address: String,
+    isFinishEnabled: Boolean,
     onFinishClick: (String) -> Unit,
     onBossDownloadClick: () -> Unit
 ) {
@@ -389,7 +393,7 @@ fun BottomAddressSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(color = Pink, shape = RoundedCornerShape(12.dp))
-                .clickable(onClick = { onFinishClick(address) })
+                .clickable(enabled = isFinishEnabled, onClick = { onFinishClick(address) })
                 .padding(vertical = 14.dp),
             text = stringResource(CommonR.string.add_store_report_current_location),
             textAlign = TextAlign.Center,

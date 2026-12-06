@@ -1,9 +1,6 @@
 package com.zion830.threedollars.ui.dialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,74 +42,9 @@ import base.compose.Gray80
 import base.compose.Pink
 import base.compose.Pink100
 import base.compose.PretendardFontFamily
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.naver.maps.geometry.LatLng
 import com.threedollar.common.utils.Constants.CLICK_ADDRESS_OK
-import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiActivity
-import com.zion830.threedollars.utils.getCurrentLocationName
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
-
-class NearExistBottomSheetDialogFragment : BottomSheetDialogFragment() {
-
-    interface DialogListener {
-        fun accept()
-    }
-
-    private var listener: DialogListener? = null
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setContent {
-                val latitude = arguments?.getDouble(LATITUDE) ?: 0.0
-                val longitude = arguments?.getDouble(LONGITUDE) ?: 0.0
-
-                @Suppress("UNCHECKED_CAST")
-                val nearStores = (arguments?.getSerializable(NEAR_STORES) as? ArrayList<NearStoreInfo>) ?: arrayListOf()
-                val address = getCurrentLocationName(LatLng(latitude, longitude)) ?: ""
-
-                NearExistBottomSheetContent(
-                    nearStores = nearStores,
-                    address = address,
-                    onDismiss = { dismiss() },
-                    onConfirm = {
-                        listener?.accept()
-                        dismiss()
-                    },
-                    onStoreClick = { store ->
-                        startActivity(StoreDetailSduiActivity.getIntent(requireContext(), store.storeId))
-                    }
-                )
-            }
-        }
-    }
-
-    fun setDialogListener(listener: DialogListener) {
-        this.listener = listener
-    }
-
-    companion object {
-        private const val LATITUDE = "latitude"
-        private const val LONGITUDE = "longitude"
-        private const val NEAR_STORES = "near_stores"
-
-        fun getInstance(
-            latitude: Double,
-            longitude: Double,
-            nearStores: List<NearStoreInfo> = emptyList()
-        ) = NearExistBottomSheetDialogFragment().apply {
-            arguments = Bundle().apply {
-                putDouble(LATITUDE, latitude)
-                putDouble(LONGITUDE, longitude)
-                putSerializable(NEAR_STORES, ArrayList(nearStores))
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable

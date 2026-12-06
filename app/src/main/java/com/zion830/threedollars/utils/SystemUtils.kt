@@ -10,14 +10,11 @@ import android.content.Context.LOCATION_SERVICE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.location.Address
-import android.location.Geocoder
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.Toast
@@ -42,7 +39,6 @@ import com.kakao.sdk.template.model.Button
 import com.kakao.sdk.template.model.Content
 import com.kakao.sdk.template.model.FeedTemplate
 import com.kakao.sdk.template.model.Link
-import com.naver.maps.geometry.LatLng
 import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
@@ -51,9 +47,7 @@ import com.zion830.threedollars.ui.login.ui.LoginActivity
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.threedollar.common.R as CommonR
-
 
 fun showToast(@StringRes resId: Int) {
     Toast.makeText(
@@ -121,31 +115,6 @@ fun isLocationServiceEnabled(): Boolean {
     val locationManager =
         GlobalApplication.getContext().getSystemService(LOCATION_SERVICE) as LocationManager
     return LocationManagerCompat.isLocationEnabled(locationManager)
-}
-
-fun getCurrentLocationName(location: LatLng?): String? {
-    val notFindMsg = GlobalApplication.getContext().getString(CommonR.string.location_no_address)
-    if (location == null) {
-        return notFindMsg
-    }
-
-    val geoCoder = Geocoder(GlobalApplication.getContext(), Locale.KOREA)
-    return try {
-        val addresses: List<Address> =
-            geoCoder.getFromLocation(location.latitude, location.longitude, 1) as List<Address>
-        if (addresses.isEmpty()) {
-            notFindMsg
-        } else {
-            with(addresses[0]) {
-                (0..maxAddressLineIndex).map {
-                    getAddressLine(it)
-                }
-            }.joinToString().substringAfter(" ")
-        }
-    } catch (e: Exception) {
-        Log.e("getCurrentLocationName", e.message ?: "")
-        notFindMsg
-    }
 }
 
 private fun Activity.openPermissionSettingPage() {
