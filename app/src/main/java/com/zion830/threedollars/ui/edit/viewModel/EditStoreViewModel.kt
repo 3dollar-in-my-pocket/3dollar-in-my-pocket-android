@@ -20,6 +20,7 @@ import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
@@ -114,6 +115,7 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is EditStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is EditStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is EditStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is EditStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is EditStoreContract.Intent.ShowExitConfirmDialog -> showExitConfirmDialog()
             is EditStoreContract.Intent.HideExitConfirmDialog -> hideExitConfirmDialog()
@@ -128,7 +130,6 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.CancelMenuEdit -> cancelMenuEdit()
         }
     }
-
 
     private fun loadStoreDetail(storeId: Int) {
         if (_state.value.isInitialized) return
@@ -315,7 +316,6 @@ class EditStoreViewModel @Inject constructor(
         }
     }
 
-
     private fun updateSelectedCategories(categoryIds: List<String>) {
         _state.update { currentState ->
             val existingList = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
@@ -381,7 +381,6 @@ class EditStoreViewModel @Inject constructor(
         }
     }
 
-
     private fun validateAndNormalizeMenu(menu: UserStoreMenuModel): UserStoreMenuModel {
         val hasName = !menu.name.isNullOrBlank()
         val hasPrice = !menu.price.isNullOrBlank()
@@ -438,7 +437,7 @@ class EditStoreViewModel @Inject constructor(
         val original = state.originalStoreData
 
         val hasLocationChange = original?.location?.latitude != state.selectedLocation?.latitude ||
-                               original?.location?.longitude != state.selectedLocation?.longitude
+            original?.location?.longitude != state.selectedLocation?.longitude
         val hasNameChange = original?.storeName != state.storeName
         val hasTypeChange = original?.storeType != state.storeType
         val hasDaysChange = original?.appearanceDays != state.selectedDays
@@ -845,6 +844,13 @@ class EditStoreViewModel @Inject constructor(
         }
     }
 
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { currentState ->
+            val list = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
+            currentState.copy(tempSelectCategoryList = list.moveMenu(categoryId, fromIndex, toIndex))
+        }
+    }
+
     private fun updateMenuInCategory(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
         _state.update { currentState ->
             val list = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
@@ -975,16 +981,16 @@ class EditStoreViewModel @Inject constructor(
     private fun checkInfoChanges(state: EditStoreContract.State): Boolean {
         val original = state.originalStoreData ?: return false
         return state.storeName != original.storeName ||
-                state.storeType != original.storeType ||
-                state.selectedPaymentMethods != original.paymentMethods ||
-                state.selectedDays != original.appearanceDays ||
-                state.openingHours != original.openingHours
+            state.storeType != original.storeType ||
+            state.selectedPaymentMethods != original.paymentMethods ||
+            state.selectedDays != original.appearanceDays ||
+            state.openingHours != original.openingHours
     }
 
     private fun checkLocationChanges(state: EditStoreContract.State): Boolean {
         val original = state.originalStoreData ?: return false
         return state.selectedLocation != original.location ||
-                state.address != original.address
+            state.address != original.address
     }
 
     private fun checkMenuChanges(state: EditStoreContract.State): Boolean {
