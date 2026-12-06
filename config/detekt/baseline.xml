@@ -16,7 +16,7 @@
     <ID>CyclomaticComplexMethod:EditStoreScreen.kt$@Composable private fun StoreInfoContent(state: EditStoreContract.State)</ID>
     <ID>CyclomaticComplexMethod:EditStoreViewModel.kt$EditStoreViewModel$fun processIntent(intent: EditStoreContract.Intent)</ID>
     <ID>CyclomaticComplexMethod:EditStoreViewModel.kt$EditStoreViewModel$private suspend fun submitEditInternal( storeId: Int, request: UserStoreModelRequest, retryPendingOnly: Boolean, )</ID>
-    <ID>CyclomaticComplexMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
+    <ID>CyclomaticComplexMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storePreviewCollapsed: Boolean = false, onStorePreviewCollapsedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:HomeCurationDesignActivity.kt$private fun Context.designFixture(scenario: String): HomeCurationDesignFixture</ID>
     <ID>CyclomaticComplexMethod:HomeMapper.kt$fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2</ID>
     <ID>CyclomaticComplexMethod:HomeMapper.kt$fun PostUserStoreResponse.asModel()</ID>
@@ -37,7 +37,6 @@
     <ID>CyclomaticComplexMethod:ZoomImageView.kt$ZoomImageView$override fun onTouchEvent(event: MotionEvent): Boolean</ID>
     <ID>EmptyCatchBlock:LoginRequestDialog.kt$LoginRequestDialog${ }</ID>
     <ID>EmptyCatchBlock:SignUpActivity.kt$SignUpActivity${ }</ID>
-    <ID>EmptyClassBlock:BossStoreFeedbackFullResponse.kt$BossStoreFeedbackFullResponse.BossStoreFeedbackFullModel${ }</ID>
     <ID>EmptyClassBlock:MedalInfoRecyclerAdapter.kt$MedalInfoRecyclerAdapter${ }</ID>
     <ID>EmptyDefaultConstructor:NetworkException.kt$ResponseBodyNullPointerException$()</ID>
     <ID>EmptyFunctionBlock:EditMenuRecyclerAdapter.kt$MenuEditViewHolder.&lt;no name provided&gt;${}</ID>
@@ -90,14 +89,13 @@
     <ID>LongMethod:EditMenuScreen.kt$@OptIn(ExperimentalMaterialApi::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class) @Composable fun EditMenuScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, onImageMenuAddClick: (() -&gt; Unit)?, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:EditStoreInfoScreen.kt$@OptIn(ExperimentalMaterialApi::class, ExperimentalLayoutApi::class) @Composable fun EditStoreInfoScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, modifier: Modifier = Modifier )</ID>
     <ID>LongMethod:EditStoreScreen.kt$@Composable fun EditStoreScreen( state: EditStoreContract.State, onIntent: (EditStoreContract.Intent) -&gt; Unit, modifier: Modifier = Modifier )</ID>
-    <ID>LongMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
+    <ID>LongMethod:HomeBottomSheetContent.kt$@Composable internal fun HomeBottomSheetContent( homeListSection: HomeListSectionModel, storeScreen: StoreScreenModel?, onLoadNextPage: () -&gt; Unit, onStorePreviewClick: () -&gt; Unit = {}, fullListTopPx: Int, collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp, onFullListBackgroundVisibleChange: (Boolean) -&gt; Unit = {}, onVisibleHeightChange: (Int) -&gt; Unit = {}, onMapViewClick: () -&gt; Unit = {}, storeDetailExpanded: Boolean = false, onStoreDetailExpandedChange: (Boolean) -&gt; Unit = {}, storePreviewCollapsed: Boolean = false, onStorePreviewCollapsedChange: (Boolean) -&gt; Unit = {}, storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -&gt; Unit) -&gt; Unit)? = null, storeDetailNavigationBar: (@Composable (Modifier) -&gt; Unit)? = null, storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -&gt; Unit)? = null, nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(), nearbyActions: HomeSectionItemActions = HomeSectionItemActions(), curationState: HomeCurationUiState = HomeCurationUiState(), curationActions: HomeSectionItemActions = HomeSectionItemActions(), onCurationTabClick: (SDHomeBottomSheetTabModel) -&gt; Unit = {}, onRetryCuration: () -&gt; Unit = {}, feedState: FeedListUiState = FeedListUiState(), newsActions: HomeSectionItemActions = HomeSectionItemActions(), onFeedIntent: (FeedListUiIntent) -&gt; Unit = {}, nearbyListResetRevision: Long = 0L, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:HomeBottomSheetScreenMapperTest.kt$HomeBottomSheetScreenMapperTest$@Test fun storeScreenMapper_mapsPreviewSectionAdditionalInfosCustomActionsAndViewLogExtras()</ID>
     <ID>LongMethod:HomeFragment.kt$HomeFragment$private fun initFlow()</ID>
     <ID>LongMethod:HomeFragment.kt$HomeFragment$private fun initHomeBottomSheetComposeView()</ID>
     <ID>LongMethod:HomeStorePreviewDesignActivity.kt$private fun Context.designStoreScreen(): StoreScreenModel</ID>
     <ID>LongMethod:MarketingDialog.kt$MarketingDialog$override fun initViews()</ID>
     <ID>LongMethod:MyPageScreen.kt$@Composable fun MyPageScreen(viewModel: MyPageViewModel)</ID>
-    <ID>LongMethod:NearExistBottomSheetDialogFragment.kt$@Composable fun NearExistBottomSheetContent( nearStores: List&lt;NearStoreInfo&gt;, address: String, onDismiss: () -&gt; Unit, onConfirm: () -&gt; Unit )</ID>
     <ID>LongMethod:SignUpScreen.kt$@OptIn(ExperimentalLayoutApi::class) @Composable private fun Input( state: SignUpNameState.Success, textStyle: TextStyle = LocalTextStyle.current.copy( color = if (state.isDuplicated) { Red } else { Pink }, fontSize = 30.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center ), onChanged: (TextFieldValue) -&gt; Unit, onModeToManual: () -&gt; Unit )</ID>
     <ID>LongMethod:StoreDetailSduiContent.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun StoreDetailSduiContent( state: StoreDetailSduiUiState, listState: LazyListState, onBack: () -&gt; Unit, onClose: () -&gt; Unit, onFavoriteClick: () -&gt; Unit, onAction: (SDActionEvent) -&gt; Unit, onImageClick: (List&lt;SDImageModel&gt;, Int) -&gt; Unit, onImpression: (key: String, log: SDLogModel?) -&gt; Unit, modifier: Modifier = Modifier, slots: SDStoreSectionSlots = SDStoreSectionSlots(), placeholderHeader: (@Composable () -&gt; Unit)? = null, inSheet: Boolean = false, isDisplayed: Boolean = true, )</ID>
     <ID>LongParameterList:AppButton.kt$AppButtonSize$( val height: Dp, val cornerRadius: Dp, val horizontalPadding: Dp, val iconSize: Dp, val fontSize: Int, val lineHeight: Int, val fontWeight: FontWeight, )</ID>
@@ -106,7 +104,7 @@
     <ID>LongParameterList:HomeCurationScreenMapper.kt$( cardId: String?, title: SDTextResponse?, subTitle: SDTextResponse?, labels: List&lt;SDChipResponse&gt;?, image: SDImageResponse?, trailingIcon: SDImageResponse?, link: SDLinkResponse?, clickLog: SDClickLogResponse?, impressionLog: SDImpressionLogResponse?, )</ID>
     <ID>LongParameterList:HomeRemoteDataSource.kt$HomeRemoteDataSource$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), )</ID>
     <ID>LongParameterList:HomeRemoteDataSource.kt$HomeRemoteDataSource$( storeId: Int, deviceLatitude: Double, deviceLongitude: Double, storeImagesCount: Int?, reviewsCount: Int?, visitHistoriesCount: Int?, filterVisitStartDate: String, )</ID>
-    <ID>LongParameterList:HomeRepository.kt$HomeRepository$( distanceM:Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), )</ID>
+    <ID>LongParameterList:HomeRepository.kt$HomeRepository$( distanceM: Double, categoryIds: Array&lt;String&gt;?, targetStores: Array&lt;String&gt;?, mapLatitude: Double, mapLongitude: Double, deviceLatitude: Double, deviceLongitude: Double, dynamicParams: Map&lt;String, String&gt; = emptyMap(), )</ID>
     <ID>LongParameterList:HomeRepository.kt$HomeRepository$( storeId: Int, deviceLatitude: Double, deviceLongitude: Double, storeImagesCount: Int?, reviewsCount: Int?, visitHistoriesCount: Int?, filterVisitStartDate: String, )</ID>
     <ID>LongParameterList:SDPreviewFixtures.kt$( id: String, date: String, medalUrl: String, medalName: String, body: String, likeCount: Int, images: List&lt;String&gt; = emptyList(), reply: SDStoreReviewSectionModel.Reply? = null, )</ID>
     <ID>LongParameterList:SDPreviewFixtures.kt$(id: String, name: String, rating: String, reviewCount: String, distance: String, menuIcon: String)</ID>
@@ -151,7 +149,6 @@
     <ID>MatchingDeclarationName:StoreDetailSduiContent.kt$StoreDetailSduiDefaults</ID>
     <ID>MatchingDeclarationName:TapRecorder.kt$TapRecordingWindowCallback : Callback</ID>
     <ID>MayBeConst:NaverMapUtils.kt$NaverMapUtils$val DEFAULT_DISTANCE_M = 100000.0</ID>
-    <ID>MayBeConst:SharedPrefUtils.kt$SharedPrefUtils.Companion$val BOSS_FEED_BACK_LIST = "boss_feed_back_list"</ID>
     <ID>MayBeConst:StoreContributorAnalytics.kt$internal val storeContributorPageViewClassName: String = "StoreContributorActivity"</ID>
     <ID>NestedBlockDepth:SDHtmlText.kt$SDHtmlText$fun parse(html: String?): List&lt;SDTextRun&gt;</ID>
     <ID>NestedBlockDepth:SystemUtils.kt$fun Activity.navigateToMainActivityOnCloseIfNeeded()</ID>
@@ -211,7 +208,6 @@
     <ID>ReturnCount:ViewExt.kt$fun View.isVisibleInWindow( @FloatRange(from = 0.0, to = 1.0) threshold: Float = 0f ): Boolean</ID>
     <ID>ReturnCount:WebTabUrl.kt$WebTabUrl$fun resolve(link: String, baseUrl: String): String?</ID>
     <ID>SerialVersionUIDInSerializableClass:AddressModel.kt$AddressModel : Serializable</ID>
-    <ID>SerialVersionUIDInSerializableClass:BossStoreFeedbackTypeResponse.kt$BossStoreFeedbackTypeResponse$BossStoreFeedbackTypeModel : Serializable</ID>
     <ID>SerialVersionUIDInSerializableClass:CategoriesResponse.kt$CategoriesModel : Serializable</ID>
     <ID>SerialVersionUIDInSerializableClass:CategoryModel.kt$CategoryModel : AdAndStoreItemSerializable</ID>
     <ID>SerialVersionUIDInSerializableClass:ClassificationModel.kt$ClassificationModel : Serializable</ID>
@@ -229,8 +225,6 @@
     <ID>SwallowedException:MenuExtractionScreens.kt$e: ActivityNotFoundException</ID>
     <ID>SwallowedException:MyVoteHistory.kt$e: Exception</ID>
     <ID>SwallowedException:PollDetailViewModel.kt$PollDetailViewModel$e: Exception</ID>
-    <ID>SwallowedException:PopupFragment.kt$PopupFragment.WebViewClient$e: PackageManager.NameNotFoundException</ID>
-    <ID>SwallowedException:PopupFragment.kt$PopupFragment.WebViewClient$e: URISyntaxException</ID>
     <ID>SwallowedException:ResultWrapperExt.kt$e: Exception</ID>
     <ID>SwallowedException:ResultWrapperExt.kt$throwable: Throwable</ID>
     <ID>SwallowedException:ServerUtil.kt$e: Exception</ID>
@@ -244,7 +238,6 @@
     <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:FavoriteViewerDataSourceImpl.kt$FavoriteViewerDataSourceImpl$NullPointerException()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:ImagePagingDataSource.kt$ImagePagingDataSource$NullPointerException()</ID>
-    <ID>ThrowingExceptionsWithoutMessageOrCause:MyFeedbacksDataSourceImpl.kt$MyFeedbacksDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$Exception()</ID>
     <ID>ThrowingExceptionsWithoutMessageOrCause:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$Exception()</ID>
@@ -262,7 +255,6 @@
     <ID>TooGenericExceptionCaught:LoadingDialog.kt$LoadingDialog$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginActivity.kt$LoginActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LoginRequestDialog.kt$LoginRequestDialog$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MyFeedbacksDataSourceImpl.kt$MyFeedbacksDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyReviewDataSourceImpl.kt$MyReviewDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyStoreDataSourceImpl.kt$MyStoreDataSourceImpl$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MyVisitHistoryDataSourceImpl.kt$MyVisitHistoryDataSourceImpl$e: Exception</ID>
@@ -280,7 +272,6 @@
     <ID>TooGenericExceptionCaught:StringExt.kt$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SystemUtils.kt$e: Exception</ID>
     <ID>UnusedParameter:AroundStoreMapViewRecyclerAdapter.kt$NearStoreAdMapViewViewHolder$item: AdvertisementModelV2Empty</ID>
-    <ID>UnusedParameter:BossReviewRecyclerAdapter.kt$BossReviewViewHolder$item: FoodTruckReviewModel</ID>
     <ID>UnusedParameter:CompletionScreen.kt$onIntent: (AddStoreContract.Intent) -&gt; Unit</ID>
     <ID>UnusedParameter:DebugTools.kt$DebugTools$application: Application</ID>
     <ID>UnusedParameter:ListenerExt.kt$clickDelayMilliSeconds: Long = MIN_CLICK_DELAY_MS</ID>
@@ -299,7 +290,6 @@
     <ID>UnusedPrivateProperty:NewAddressFragment.kt$NewAddressFragment$val bundle = Bundle().apply { putString("screen", "write_address") putString("address", address) }</ID>
     <ID>UnusedPrivateProperty:ServerDrivenRenderer.kt$private val Gray30 = Color(0xFFE4E4E4)</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val CATEGORY_LIST = "category_list"</ID>
-    <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val FEED_BACK_LIST = "feed_back_list"</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val FOOD_TRUCK_TOOL_TIP = "food_truck_tool_tip"</ID>
     <ID>UnusedPrivateProperty:SharedPrefUtils.kt$SharedPrefUtils.Companion$private const val TRUCK_CATEGORY_LIST = "truck_category_list"</ID>
     <ID>UnusedPrivateProperty:SplashViewModel.kt$SplashViewModel$private val currentVersion by lazy { GlobalApplication.instance.packageManager .getPackageInfo(GlobalApplication.instance.packageName, 0) .versionName .orEmpty() }</ID>

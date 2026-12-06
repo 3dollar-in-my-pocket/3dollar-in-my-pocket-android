@@ -51,24 +51,6 @@ internal fun HomeListCardModel.BasicCard.toFallbackStorePreviewScreen(
     )
 }
 
-internal fun StoreScreenModel.withStorePreviewFavoriteOverride(
-    isSubscriber: Boolean?,
-): StoreScreenModel {
-    if (isSubscriber == null) return this
-
-    return copy(
-        sections = sections.map { section ->
-            if (section is StoreSectionModel.Preview) {
-                section.copy(
-                    additionalInfos = section.additionalInfos.copy(isSubscriber = isSubscriber),
-                )
-            } else {
-                section
-            }
-        },
-    )
-}
-
 private fun visitAction(storeId: Long): StoreActionBarModel {
     return StoreActionBarModel(
         type = ACTION_BAR_TYPE,

@@ -1,9 +1,6 @@
 package com.zion830.threedollars.ui.dialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,70 +42,9 @@ import base.compose.Gray80
 import base.compose.Pink
 import base.compose.Pink100
 import base.compose.PretendardFontFamily
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.naver.maps.geometry.LatLng
 import com.threedollar.common.utils.Constants.CLICK_ADDRESS_OK
-import com.zion830.threedollars.utils.getCurrentLocationName
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
-
-class NearExistBottomSheetDialogFragment : BottomSheetDialogFragment() {
-
-    interface DialogListener {
-        fun accept()
-    }
-
-    private var listener: DialogListener? = null
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return ComposeView(requireContext()).apply {
-            setContent {
-                val latitude = arguments?.getDouble(LATITUDE) ?: 0.0
-                val longitude = arguments?.getDouble(LONGITUDE) ?: 0.0
-
-                @Suppress("UNCHECKED_CAST")
-                val nearStores = (arguments?.getSerializable(NEAR_STORES) as? ArrayList<NearStoreInfo>) ?: arrayListOf()
-                val address = getCurrentLocationName(LatLng(latitude, longitude)) ?: ""
-
-                NearExistBottomSheetContent(
-                    nearStores = nearStores,
-                    address = address,
-                    onDismiss = { dismiss() },
-                    onConfirm = {
-                        listener?.accept()
-                        dismiss()
-                    }
-                )
-            }
-        }
-    }
-
-    fun setDialogListener(listener: DialogListener) {
-        this.listener = listener
-    }
-
-    companion object {
-        private const val LATITUDE = "latitude"
-        private const val LONGITUDE = "longitude"
-        private const val NEAR_STORES = "near_stores"
-
-        fun getInstance(
-            latitude: Double,
-            longitude: Double,
-            nearStores: List<NearStoreInfo> = emptyList()
-        ) = NearExistBottomSheetDialogFragment().apply {
-            arguments = Bundle().apply {
-                putDouble(LATITUDE, latitude)
-                putDouble(LONGITUDE, longitude)
-                putSerializable(NEAR_STORES, ArrayList(nearStores))
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -119,6 +54,7 @@ fun NearExistBottomSheetLayout(
     address: String,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
+    onStoreClick: (NearStoreInfo) -> Unit,
     content: @Composable () -> Unit
 ) {
     ModalBottomSheetLayout(
@@ -129,7 +65,8 @@ fun NearExistBottomSheetLayout(
                 nearStores = nearStores,
                 address = address,
                 onDismiss = onDismiss,
-                onConfirm = onConfirm
+                onConfirm = onConfirm,
+                onStoreClick = onStoreClick
             )
         },
         content = content
@@ -141,7 +78,8 @@ fun NearExistBottomSheetContent(
     nearStores: List<NearStoreInfo>,
     address: String,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
+    onStoreClick: (NearStoreInfo) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -176,39 +114,7 @@ fun NearExistBottomSheetContent(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Column(modifier = Modifier
-            .border(1.dp, Gray20, RoundedCornerShape(16.dp))
-            .padding(12.dp)) {
-            Text(
-                text = stringResource(CommonR.string.near_store_header),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
-                color = Gray80
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            val maxDisplayCount = 3
-            val displayStores = nearStores.take(maxDisplayCount)
-            val remainingCount = nearStores.size - maxDisplayCount
-
-            displayStores.forEach { store ->
-                NearStoreItem(store = store)
-                Spacer(modifier = Modifier.height(3.dp))
-            }
-
-            if (remainingCount > 0) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(CommonR.string.more_stores_format, remainingCount),
-                    fontFamily = PretendardFontFamily,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
-                    color = Gray50
-                )
-            }
-        }
+        NearStoreList(nearStores = nearStores, onStoreClick = onStoreClick)
         Spacer(modifier = Modifier.height(24.dp))
 
         Box(
@@ -253,12 +159,54 @@ fun NearExistBottomSheetContent(
 }
 
 @Composable
+private fun NearStoreList(
+    nearStores: List<NearStoreInfo>,
+    onStoreClick: (NearStoreInfo) -> Unit
+) {
+    Column(modifier = Modifier
+        .border(1.dp, Gray20, RoundedCornerShape(16.dp))
+        .padding(12.dp)) {
+        Text(
+            text = stringResource(CommonR.string.near_store_header),
+            fontFamily = PretendardFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 12.sp,
+            color = Gray80
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        val maxDisplayCount = 3
+        val displayStores = nearStores.take(maxDisplayCount)
+        val remainingCount = nearStores.size - maxDisplayCount
+
+        displayStores.forEach { store ->
+            NearStoreItem(store = store, onClick = { onStoreClick(store) })
+            Spacer(modifier = Modifier.height(3.dp))
+        }
+
+        if (remainingCount > 0) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = stringResource(CommonR.string.more_stores_format, remainingCount),
+                fontFamily = PretendardFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                color = Gray50
+            )
+        }
+    }
+}
+
+@Composable
 private fun NearStoreItem(
-    store: NearStoreInfo
+    store: NearStoreInfo,
+    onClick: () -> Unit = {}
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .clickable(enabled = store.canOpenDetail, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

@@ -5,7 +5,6 @@ import com.threedollar.common.base.BaseResponse
 import com.threedollar.common.utils.AdvertisementsPosition
 import com.threedollar.network.data.ReportReasonsResponse
 import com.threedollar.network.data.advertisement.AdvertisementResponse
-import com.threedollar.network.data.feedback.FeedbackCountResponse
 import com.threedollar.network.data.store.AroundStoreResponse
 import com.threedollar.network.data.store.BossStoreResponse
 import com.threedollar.network.data.store.DeleteResultResponse
@@ -15,7 +14,6 @@ import com.threedollar.network.data.store.StoreReviewDetailResponse
 import com.threedollar.network.data.store.SaveImagesResponse
 import com.threedollar.network.data.store.UploadFileResponse
 import com.threedollar.network.data.store.UserStoreResponse
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.request.MarketingConsentRequest
 import com.threedollar.network.request.PlaceRequest
 import com.threedollar.network.request.PlaceType
@@ -46,8 +44,6 @@ interface HomeRemoteDataSource {
         deviceLongitude: Double,
     ): Flow<BaseResponse<BossStoreResponse>>
 
-    fun getMyInfo(): Flow<BaseResponse<UserResponse>>
-
     fun putMarketingConsent(marketingConsentRequest: MarketingConsentRequest): Flow<BaseResponse<String>>
 
     fun putPushInformation(informationRequest: PushInformationRequest): Flow<BaseResponse<String>>
@@ -61,8 +57,6 @@ interface HomeRemoteDataSource {
     fun putFavorite(storeId: String): Flow<BaseResponse<String>>
 
     fun deleteFavorite(storeId: String): Flow<BaseResponse<String>>
-
-    fun getFeedbackFull(targetType: String, targetId: String): Flow<BaseResponse<List<FeedbackCountResponse>>>
 
     fun getUserStoreDetail(
         storeId: Int,
@@ -109,5 +103,5 @@ interface HomeRemoteDataSource {
 
     fun deletePlace(placeType: PlaceType, placeId: String): Flow<BaseResponse<String>>
 
-    fun putStickers(storeId: String, reviewId: String, stickers:List<String>): Flow<BaseResponse<String>>
+    fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
 }

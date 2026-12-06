@@ -6,8 +6,6 @@ import com.zion830.threedollars.datasource.model.v2.request.NewReviewRequest
 import com.zion830.threedollars.datasource.model.v2.response.NewReviewResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossNearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreDetailResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackFullResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackTypeResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.CategoriesResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.NearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.StoreDetailResponse
@@ -77,7 +75,4 @@ interface StoreDataSource {
         latitude: Double,
         longitude: Double,
     ): Response<BossStoreDetailResponse>
-
-    suspend fun getBossStoreFeedbackFull(bossStoreId: String): Response<BossStoreFeedbackFullResponse>
-    suspend fun getBossStoreFeedbackType(): Response<BossStoreFeedbackTypeResponse>
 }

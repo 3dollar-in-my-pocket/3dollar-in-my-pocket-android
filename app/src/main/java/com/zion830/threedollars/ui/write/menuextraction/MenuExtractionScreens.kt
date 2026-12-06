@@ -81,6 +81,7 @@ import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.core.ui.component.compose.LottieFishLoading
 import com.zion830.threedollars.ui.write.ui.compose.MenuCategoryStickyHeader
 import com.zion830.threedollars.ui.write.ui.compose.menuCategoryEditorItems
+import com.zion830.threedollars.ui.write.ui.compose.rememberMenuReorderState
 import com.zion830.threedollars.ui.write.ui.compose.rememberScrollToAddedMenu
 import java.io.File
 
@@ -146,6 +147,7 @@ fun MenuExtractionHost(
                     onSelectCategory = viewModel::selectCategory,
                     onAddMenu = viewModel::addMenu,
                     onRemoveMenu = viewModel::removeMenu,
+                    onMoveMenu = viewModel::moveMenu,
                     onUpdateMenu = viewModel::updateMenu,
                     onRegister = {
                         if (state.categories.findMenuInputError() == null) {
@@ -356,6 +358,7 @@ private fun MenuExtractionResultScreen(
     onSelectCategory: (String) -> Unit,
     onAddMenu: (String) -> Unit,
     onRemoveMenu: (String, Int) -> Unit,
+    onMoveMenu: (String, Int, Int) -> Unit,
     onUpdateMenu: (String, Int, String, String, Int?) -> Unit,
     onRegister: () -> Unit,
 ) {
@@ -372,6 +375,7 @@ private fun MenuExtractionResultScreen(
         MenuExtractionTopBar(title = title, onBack = onClose, onClose = onClose)
         val listState = rememberLazyListState()
         val markMenuAdding = rememberScrollToAddedMenu(listState = listState, selectCategory = selectedCategory)
+        val reorderState = rememberMenuReorderState(listState)
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             item {
                 AppHeader(
@@ -393,7 +397,9 @@ private fun MenuExtractionResultScreen(
                 val categoryId = category.menuType.categoryId
                 menuCategoryEditorItems(
                     selectCategory = category,
+                    reorderState = reorderState,
                     onRemoveMenu = { index -> onRemoveMenu(categoryId, index) },
+                    onMoveMenu = { fromIndex, toIndex -> onMoveMenu(categoryId, fromIndex, toIndex) },
                     onUpdateMenu = { index, name, price, count -> onUpdateMenu(categoryId, index, name, price, count) },
                 )
             }

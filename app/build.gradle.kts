@@ -43,32 +43,36 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
+            val appLinkHost = "app.threedollars.co.kr"
 
             val properties = Properties()
             properties.load(project.rootProject.file("local.properties").inputStream())
 
             manifestPlaceholders["kakao_key"] = properties.getProperty("kakao_key_release", "")
             manifestPlaceholders["appName3dollar"] = "@string/app_name_3dollar"
+            manifestPlaceholders["appLinkHost"] = appLinkHost
 
             buildConfigField("String", "KAKAO_KEY", "\"${properties.getProperty("kakao_key_release")}\"")
             buildConfigField("String", "BASE_URL", "\"${properties.getProperty("release_url")}\"")
-            buildConfigField("String", "MAP_KEY", "\"${properties.getProperty("kakao_map_key_release")}\"")
             buildConfigField("String", "DEEP_LINK", "\"${properties.getProperty("deep_link_release")}\"")
+            buildConfigField("String", "APP_LINK_HOST", "\"$appLinkHost\"")
         }
         getByName("debug") {
             applicationIdSuffix = ".dev"
             isDebuggable = true
+            val appLinkHost = "app.dev.threedollars.co.kr"
 
             val properties = Properties()
             properties.load(project.rootProject.file("local.properties").inputStream())
 
             manifestPlaceholders["kakao_key"] = properties.getProperty("kakao_key_dev", "")
             manifestPlaceholders["appName3dollar"] = "@string/app_name_3dollar_debug"
+            manifestPlaceholders["appLinkHost"] = appLinkHost
 
             buildConfigField("String", "KAKAO_KEY", "\"${properties.getProperty("kakao_key_dev")}\"")
             buildConfigField("String", "BASE_URL", "\"${properties.getProperty("develop_url")}\"")
-            buildConfigField("String", "MAP_KEY", "\"${properties.getProperty("kakao_map_key")}\"")
             buildConfigField("String", "DEEP_LINK", "\"${properties.getProperty("deep_link")}\"")
+            buildConfigField("String", "APP_LINK_HOST", "\"$appLinkHost\"")
         }
     }
 
@@ -113,6 +117,7 @@ dependencies {
     implementation(libs.androidx.vectordrawable)
     implementation(libs.flexbox)
     implementation(libs.androidx.webkit)
+    implementation(libs.androidx.swiperefreshlayout)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)
