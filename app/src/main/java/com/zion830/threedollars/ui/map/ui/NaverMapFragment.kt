@@ -183,8 +183,9 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     }
 
     private fun applyLocationAdvertisement(map: NaverMap, storeMarker: AdvertisementModelV2) {
+        val viewOwner = viewLifecycleOwnerLiveData.value ?: return
         val context = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+        viewOwner.lifecycleScope.launch(Dispatchers.Main) {
             try {
                 val icon = LocationAdOverlay.createIcon(
                     context = context,
