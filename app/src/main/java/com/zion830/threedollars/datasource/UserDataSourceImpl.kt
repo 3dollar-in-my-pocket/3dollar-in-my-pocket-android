@@ -13,16 +13,11 @@ import com.zion830.threedollars.datasource.model.v2.response.my.MyInfoResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyReviewResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.User
-import com.zion830.threedollars.datasource.model.v2.response.my.UserActivityResponse
 import com.zion830.threedollars.network.NewServiceApi
 import retrofit2.Response
 import javax.inject.Inject
 
 class UserDataSourceImpl @Inject constructor(private val service: NewServiceApi) : UserDataSource {
-
-    override suspend fun getMyInfo(): Response<MyInfoResponse> {
-        return service.getMyInfo()
-    }
 
     override suspend fun updateName(nickname: String): Response<MyInfoResponse> {
         return service.editNickname(EditNameRequest(nickname))
@@ -47,14 +42,8 @@ class UserDataSourceImpl @Inject constructor(private val service: NewServiceApi)
 
     override suspend fun getMedals(): Response<BaseResponse<List<Medal>>> = service.getMedals()
 
-    override suspend fun getUserActivity(): Response<UserActivityResponse> =
-        service.getUserActivity()
-
-    override suspend fun getMyMedals(): Response<BaseResponse<List<Medal>>> = service.getMyMedals()
-
     override suspend fun updateMyMedals(updateMedalRequest: UpdateMedalRequest): Response<BaseResponse<User>> =
         service.updateMyMedals(updateMedalRequest)
-
 
     override suspend fun patchPushInformation(patchPushInformationRequest: PatchPushInformationRequest): Response<BaseResponse<String>> =
         service.patchPushInformation(patchPushInformationRequest)

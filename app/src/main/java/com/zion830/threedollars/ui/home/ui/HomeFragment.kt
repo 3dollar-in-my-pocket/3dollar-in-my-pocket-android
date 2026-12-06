@@ -582,7 +582,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     viewModel.userInfo.collect {
-                        if (it.marketingConsent == "UNVERIFIED") {
+                        if (it.settings.marketingConsent == "UNVERIFIED") {
                             showMarketingDialog()
                         }
                     }
