@@ -14,9 +14,6 @@
     <file name="src/main/java/com/threedollar/network/api/KakaoLoginApi.kt">
         <error line="22" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/network/api/KakaoMapApi.kt">
-        <error line="18" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/network/api/LoginApi.kt">
         <error line="47" column="1" source="standard:final-newline" />
     </file>
@@ -53,30 +50,8 @@
     <file name="src/main/java/com/threedollar/network/data/auth/SignUpRequest.kt">
         <error line="12" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/network/data/feedback/FeedbackCountResponse.kt">
-        <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="13" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/feedback/FeedbackTypeResponse.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="13" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/kakao/Document.kt">
-        <error line="30" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/network/data/kakao/KakaoTokenResponse.kt">
         <error line="18" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/kakao/Meta.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="15" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/kakao/SameName.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="13" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/kakao/SearchAddressResponse.kt">
-        <error line="10" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/data/neighborhood/GetNeighborhoodsResponse.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -212,9 +187,6 @@
     </file>
     <file name="src/main/java/com/threedollar/network/data/store/Favorite.kt">
         <error line="10" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/network/data/store/Feedback.kt">
-        <error line="20" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/network/data/store/Histories.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
@@ -379,9 +351,6 @@
     </file>
     <file name="src/main/java/com/threedollar/network/di/NetworkModule.kt">
         <error line="35" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="67" column="11" source="standard:keyword-spacing" />
-        <error line="67" column="33" source="standard:curly-spacing" />
-        <error line="67" column="33" source="standard:then-spacing" />
     </file>
     <file name="src/main/java/com/threedollar/network/interceptor/ABTestInterceptor.kt">
         <error line="12" column="2" source="standard:colon-spacing" />

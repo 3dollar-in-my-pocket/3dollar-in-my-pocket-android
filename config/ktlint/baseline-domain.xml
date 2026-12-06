@@ -125,21 +125,6 @@
     <file name="src/main/java/com/threedollar/domain/home/data/store/FavoriteModel.kt">
         <error line="6" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FeedbackModel.kt">
-        <error line="9" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FeedbackType.kt">
-        <error line="5" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/home/data/store/FoodTruckReviewModel.kt">
-        <error line="4" column="1" source="standard:indent" />
-        <error line="5" column="1" source="standard:indent" />
-        <error line="6" column="1" source="standard:indent" />
-        <error line="7" column="1" source="standard:indent" />
-        <error line="8" column="1" source="standard:indent" />
-        <error line="9" column="1" source="standard:indent" />
-        <error line="9" column="5" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/threedollar/domain/home/data/store/HistoriesContentModel.kt">
         <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="7" column="1" source="standard:final-newline" />
@@ -302,9 +287,6 @@
         <error line="7" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/login/data/AccessCheckModel.kt">
-        <error line="7" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/threedollar/domain/login/model/FeedbackTypeModel.kt">
         <error line="7" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/threedollar/domain/login/model/UnavailableNameException.kt">
