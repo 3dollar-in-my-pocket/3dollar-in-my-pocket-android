@@ -156,6 +156,41 @@ class HomeFilterScreenMapperTest {
         assertEquals(longStoreId, categoryBar.categoriesFilterClickLog?.extraParameters?.get("STORE_ID")?.anyValue)
     }
 
+    private fun currentCategoryFilterOf(currentCategoryFilterJson: String) = Gson().fromJson(
+        """
+        {"sections": [{"type": "HOME_FILTER", "bars": [{
+          "type": "CATEGORY_BAR",
+          "categoriesFilter": {"text": {"text": "간식 종류"}},
+          "currentCategoryFilter": $currentCategoryFilterJson
+        }]}]}
+        """.trimIndent(),
+        HomeFilterScreenResponse::class.java,
+    ).asModel().sections
+        .filterIsInstance<HomeScreenSection.HomeFilterSectionModel>().single()
+        .bars.filterIsInstance<HomeFilterBar.CategoryBar>().single()
+        .currentCategoryFilter
+
+    @Test
+    fun `TH1668_TC1_선택카테고리필터에_fontSize와fontWeight가오면_그대로옮긴다`() {
+        val current = currentCategoryFilterOf(
+            """{"fontColor": "#FF8181", "fontSize": 12, "fontWeight": 500, "style": {"backgroundColor": "#FFEFEF"}}""",
+        )
+
+        assertEquals("#FF8181", current?.fontColor)
+        assertEquals(12.0, current?.fontSize)
+        assertEquals(500, current?.fontWeight)
+        assertEquals("#FFEFEF", current?.style?.backgroundColor)
+    }
+
+    @Test
+    fun `TH1668_TC2_선택카테고리필터에_fontSize와fontWeight가없으면_null로둔다`() {
+        val current = currentCategoryFilterOf("""{"fontColor": "#FF8181"}""")
+
+        assertEquals("#FF8181", current?.fontColor)
+        assertNull(current?.fontSize)
+        assertNull(current?.fontWeight)
+    }
+
     @Test
     fun homeFilterMapper_mapsInitialMapZoomLevel() {
         val response = HomeFilterScreenResponse(

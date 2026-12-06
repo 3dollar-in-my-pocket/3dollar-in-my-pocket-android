@@ -3,6 +3,7 @@ package com.zion830.threedollars.ui.storeDetail.user.viewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.threedollar.common.analytics.ClickEvent
 import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.LogObjectId
@@ -25,9 +26,11 @@ import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailErrorMessag
 import com.zion830.threedollars.utils.StringUtils
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,6 +47,9 @@ class StoreReviewListViewModel @Inject constructor(
     private val _reviewPagingData = MutableStateFlow<PagingData<ReviewContentModel>?>(null)
     val reviewPagingData: StateFlow<PagingData<ReviewContentModel>?> = _reviewPagingData.asStateFlow()
 
+    private val deletedReviewIds = MutableStateFlow<Set<Long>>(emptySet())
+    private var reviewJob: Job? = null
+
     private val _reviewLikeOverrides = MutableStateFlow<Map<Long, List<StickerModel>>>(emptyMap())
     val reviewLikeOverrides: StateFlow<Map<Long, List<StickerModel>>> = _reviewLikeOverrides.asStateFlow()
 
@@ -58,9 +64,25 @@ class StoreReviewListViewModel @Inject constructor(
 
     fun getReview(storeId: Int, sortType: ReviewSortType) {
         _reviewLikeOverrides.value = emptyMap()
-        viewModelScope.launch {
-            homeRepository.getStoreReview(storeId, sortType).cachedIn(viewModelScope).collect {
+        reviewJob?.cancel()
+        deletedReviewIds.value = emptySet()
+        reviewJob = viewModelScope.launch {
+            val serverReviews = homeRepository.getStoreReview(storeId, sortType).cachedIn(this)
+            combine(serverReviews, deletedReviewIds) { pagingData, deletedIds ->
+                pagingData.filter { it.review.reviewId !in deletedIds }
+            }.collect {
                 _reviewPagingData.value = it
+            }
+        }
+    }
+
+    fun deleteReview(reviewId: Long) {
+        if (reviewId in deletedReviewIds.value) return
+        deletedReviewIds.update { it + reviewId }
+        viewModelScope.launch(coroutineExceptionHandler) {
+            storeRepository.deleteStoreReview(reviewId.toString()).onFailure {
+                deletedReviewIds.update { ids -> ids - reviewId }
+                _serverError.emit(StoreDetailErrorMessage.from(it) ?: StringUtils.getString(CommonR.string.connection_failed))
             }
         }
     }

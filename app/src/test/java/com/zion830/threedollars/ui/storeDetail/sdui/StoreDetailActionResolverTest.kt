@@ -105,12 +105,12 @@ class StoreDetailActionResolverTest {
     }
 
     @Test
-    fun `TH1226_TC14_가게신고는_신고다이얼로그를_연다`() {
+    fun `TH1684_TC17_가게신고는_다이얼로그를_바로_열지_않고_서버_신고사유를_불러올_가게로_해석한다`() {
         val event = customEvent(SDCustomActionType.STORE_EDIT_SECTION_REPORT, SDCustomActionModel.STORE_ID to STORE_ID)
 
         val resolution = resolve(event)
 
-        assertEquals(Resolution.Navigate(StoreDetailDestination.ReportStore(STORE_ID)), resolution)
+        assertEquals(Resolution.ReportStore(STORE_ID), resolution)
     }
 
     @Test
@@ -268,4 +268,13 @@ class StoreDetailActionResolverTest {
     }
 
     private val adClickLog = SDLogModel(eventType = "CLICK", screenName = "store_detail", objectType = "card", objectId = "advertisement")
+
+    @Test
+    fun `TH1664_TC8_앱이_만든_외부_링크는_인앱_브라우저가_아니라_외부로_연다`() {
+        val event = SDActionEvent(externalUrl = "https://www.threads.com/@store/post/1")
+
+        val resolution = resolve(event)
+
+        assertEquals(Resolution.Navigate(StoreDetailDestination.OpenExternal("https://www.threads.com/@store/post/1")), resolution)
+    }
 }

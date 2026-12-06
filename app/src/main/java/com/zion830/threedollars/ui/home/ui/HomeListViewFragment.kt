@@ -1,7 +1,6 @@
 package com.zion830.threedollars.ui.home.ui
 
 import android.content.Intent
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,7 +25,7 @@ import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.utils.Constants
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.domain.home.data.store.ContentModel
-import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.databinding.FragmentHomeListViewBinding
 import com.zion830.threedollars.ui.dialog.category.SelectCategoryDialogFragment
@@ -136,17 +135,7 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
     }
 
     private fun handleFilterDeepLink(link: SDLinkModel) {
-        val url = link.link
-        if (url.isBlank()) return
-        if (link.type == "APP_SCHEME") {
-            startActivity(
-                Intent(requireContext(), DynamicLinkActivity::class.java).apply {
-                    putExtra("link", url)
-                }
-            )
-        } else {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        }
+        requireContext().openAppLink(link.type, link.link)
     }
 
     private suspend fun collectAroundStoreModelsFlow() {
@@ -186,12 +175,7 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
     private fun getAdvertisementClickListener() = object : OnItemClickListener<AdvertisementModelV2> {
         override fun onClick(item: AdvertisementModelV2) {
             viewModel.sendClickAdvertisementInList(item.advertisementId.toString())
-            val intent = if (item.link.type == "APP_SCHEME") {
-                Intent(requireContext(), DynamicLinkActivity::class.java).apply { putExtra("link", item.link.url) }
-            } else {
-                Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url))
-            }
-            startActivity(intent)
+            requireContext().openAppLink(item.link.type, item.link.url)
         }
     }
 

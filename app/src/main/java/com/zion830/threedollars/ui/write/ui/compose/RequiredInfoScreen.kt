@@ -20,7 +20,6 @@ import base.compose.AppHeader
 import base.compose.AppTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,8 +37,9 @@ import base.compose.Gray40
 import base.compose.Pink
 import base.compose.PretendardFontFamily
 import com.threedollar.domain.home.data.store.SalesType
+import com.zion830.threedollars.ui.address.AddressLabel
+import com.zion830.threedollars.ui.address.displayText
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
-import com.zion830.threedollars.utils.getCurrentLocationName
 
 @Composable
 fun RequiredInfoScreen(
@@ -47,18 +47,12 @@ fun RequiredInfoScreen(
     onIntent: (AddStoreContract.Intent) -> Unit,
     onLocationChangeClick: () -> Unit = {}
 ) {
-    val displayAddress = remember(state.selectedLocation, state.address) {
-        state.address.ifBlank {
-            state.selectedLocation?.let { getCurrentLocationName(it) } ?: ""
-        }
-    }
+    val displayAddress = state.address.ifBlank { state.locationAddress.displayText() }
 
-    LaunchedEffect(state.selectedLocation) {
-        state.selectedLocation?.let {
-            val computedAddress = getCurrentLocationName(it) ?: ""
-            if (computedAddress.isNotBlank() && state.address.isBlank()) {
-                onIntent(AddStoreContract.Intent.SetAddress(computedAddress))
-            }
+    LaunchedEffect(state.locationAddress) {
+        val locationAddress = state.locationAddress
+        if (locationAddress is AddressLabel.Found && state.address.isBlank()) {
+            onIntent(AddStoreContract.Intent.SetAddress(locationAddress.address))
         }
     }
 

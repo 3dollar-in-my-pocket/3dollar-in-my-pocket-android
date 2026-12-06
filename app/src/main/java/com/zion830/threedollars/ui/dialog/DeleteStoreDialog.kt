@@ -1,29 +1,33 @@
 package com.zion830.threedollars.ui.dialog
 
-import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioButton
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.threedollar.domain.home.data.store.DeleteType
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseBottomSheetDialogFragment
-import com.threedollar.common.ext.textPartColor
+import com.threedollar.domain.home.data.store.ReasonModel
 import com.zion830.threedollars.R
-import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.databinding.DialogDeleteBinding
 import zion830.com.common.base.onSingleClick
 
 class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
     override val screenName: ScreenName = ScreenName.REPORT_STORE
 
-    private lateinit var deleteType: DeleteType
-    private var onSubmit: ((DeleteType) -> Unit)? = null
+    private var reasons: List<ReasonModel> = emptyList()
+    private var selectedReason: ReasonModel? = null
+    private var onSubmit: ((ReasonModel) -> Unit)? = null
 
-    fun setOnSubmitListener(listener: (DeleteType) -> Unit) {
+    fun setReportReasons(reasons: List<ReasonModel>) {
+        this.reasons = reasons
+    }
+
+    fun setOnSubmitListener(listener: (ReasonModel) -> Unit) {
         onSubmit = listener
     }
+
     override fun getFragmentBinding(inflater: LayoutInflater, container: ViewGroup?): DialogDeleteBinding =
         DialogDeleteBinding.inflate(inflater, container, false)
 
@@ -36,9 +40,29 @@ class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
     }
 
     override fun initView() {
-        binding.tvTitle2.textPartColor("3건 이상", requireContext().getColor(DesignSystemR.color.gray80))
-
+        if (reasons.isEmpty() || onSubmit == null) {
+            dismissAllowingStateLoss()
+            return
+        }
+        initReasons()
         initButton()
+    }
+
+    private fun initReasons() {
+        reasons.forEach { reason ->
+            val button = layoutInflater.inflate(R.layout.item_delete_store_reason, binding.rgReason, false) as RadioButton
+            button.id = View.generateViewId()
+            button.text = reason.description
+            button.setOnCheckedChangeListener { _, isChecked ->
+                if (isChecked) selectReason(reason)
+            }
+            binding.rgReason.addView(button)
+        }
+    }
+
+    private fun selectReason(reason: ReasonModel) {
+        selectedReason = reason
+        binding.btnFinish.isEnabled = true
     }
 
     private fun initButton() {
@@ -46,26 +70,9 @@ class DeleteStoreDialog : BaseBottomSheetDialogFragment<DialogDeleteBinding>() {
             dismiss()
         }
         binding.btnFinish.onSingleClick {
-            onSubmit?.invoke(deleteType)
+            val reason = selectedReason ?: return@onSingleClick
+            onSubmit?.invoke(reason)
             dismiss()
-        }
-        binding.rgReason.setOnCheckedChangeListener { _, checkedId ->
-            when (checkedId) {
-                R.id.btn_reason1 -> {
-                    binding.btnFinish.isEnabled = true
-                    deleteType = DeleteType.NOSTORE
-                }
-
-                R.id.btn_reason2 -> {
-                    binding.btnFinish.isEnabled = true
-                    deleteType = DeleteType.WRONGNOPOSITION
-                }
-
-                R.id.btn_reason3 -> {
-                    binding.btnFinish.isEnabled = true
-                    deleteType = DeleteType.OVERLAPSTORE
-                }
-            }
         }
     }
 

@@ -85,6 +85,13 @@ fun List<SelectCategoryModel>.removeMenu(categoryId: String, menuIndex: Int): Li
     category.copy(menuDetail = category.menuDetail.orEmpty().filterIndexed { index, _ -> index != menuIndex })
 }
 
+fun List<SelectCategoryModel>.moveMenu(categoryId: String, fromIndex: Int, toIndex: Int): List<SelectCategoryModel> = map { category ->
+    val menus = category.menuDetail.orEmpty()
+    val isMovable = category.menuType.categoryId == categoryId && fromIndex in menus.indices && toIndex in menus.indices
+    if (!isMovable || fromIndex == toIndex) return@map category
+    category.copy(menuDetail = menus.toMutableList().apply { add(toIndex, removeAt(fromIndex)) })
+}
+
 fun List<SelectCategoryModel>.updateMenu(
     categoryId: String,
     menuIndex: Int,

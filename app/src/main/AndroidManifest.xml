@@ -134,18 +134,29 @@
             android:launchMode="singleTask"
             android:screenOrientation="portrait"
             android:theme="@style/SplashTheme">
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <!-- TH-413: 한 intent-filter 안의 data 는 scheme x host 조합으로 합쳐진다.
-                     커스텀 스킴의 host="*" 가 https 와 섞이면 모든 웹 링크를 가로채므로 필터를 나눈다. -->
                 <data android:scheme="https" />
-                <data android:scheme="http" />
-                <data android:host="link.threedollars.co.kr" />
-                <data android:pathPattern=".*" />
+                <data android:host="${appLinkHost}" />
+                <data android:path="/store" />
+                <data android:path="/storePreview" />
+                <data android:path="/store-contributors" />
+                <data android:path="/bookmark" />
+                <data android:path="/home" />
+                <data android:path="/medal" />
+                <data android:path="/visit" />
+                <data android:path="/pollDetail" />
+                <data android:path="/community" />
+                <data android:path="/reviewList" />
+                <data android:path="/postList" />
+                <data android:path="/myCoupons" />
+                <data android:path="/tab" />
+                <data android:pathPrefix="/store/" />
+                <data android:pathPrefix="/stores/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

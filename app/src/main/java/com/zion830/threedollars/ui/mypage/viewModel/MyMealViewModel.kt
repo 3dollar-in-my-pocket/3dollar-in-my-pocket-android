@@ -2,8 +2,8 @@ package com.zion830.threedollars.ui.mypage.viewModel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import com.threedollar.domain.my.model.MedalModel
 import com.threedollar.domain.my.model.UserInfoUpdateModel
 import com.threedollar.domain.my.repository.MyRepository
 import com.threedollar.common.analytics.ClickEvent
@@ -15,8 +15,8 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.zion830.threedollars.datasource.UserDataSource
 import com.zion830.threedollars.datasource.model.v2.response.my.Medal
-import com.zion830.threedollars.datasource.model.v2.response.my.UserActivityData
 import com.zion830.threedollars.ui.mypage.adapter.MyMedal
+import com.zion830.threedollars.ui.mypage.adapter.buildMyMedals
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -28,56 +28,39 @@ class MyMealViewModel @Inject constructor(private val userDataSource: UserDataSo
 
     override val screenName: ScreenName = ScreenName.MY_MEDAL
 
-    private val _userActivity: MutableLiveData<UserActivityData?> = MutableLiveData()
-    val userActivity: LiveData<UserActivityData?> = _userActivity
+    private val _selectedMedal: MutableLiveData<MedalModel?> = MutableLiveData()
+    val selectedMedal: LiveData<MedalModel?> = _selectedMedal
 
     private val _myMedals: MutableLiveData<List<MyMedal>> = MutableLiveData()
-    val myMedals: MutableLiveData<List<MyMedal>> = _myMedals
-
-    val selectedMedal = userActivity.map { it?.medal }
+    val myMedals: LiveData<List<MyMedal>> = _myMedals
 
     private val _allMedals: MutableLiveData<List<Medal>> = MutableLiveData()
     val allMedals: LiveData<List<Medal>> = _allMedals
 
     init {
-        requestUserActivity()
         requestMyMedals()
     }
 
-    private fun initAllMedals() {
-        viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
-            val response = userDataSource.getMedals()
-            if (response.isSuccessful) {
-                _allMedals.postValue(response.body()?.data ?: emptyList())
-            }
-        }
-    }
-
-    fun requestUserActivity() {
-        viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
-            val response = userDataSource.getUserActivity()
-            if (response.isSuccessful) {
-                val userActivity = response.body()?.data
-                _userActivity.postValue(userActivity)
-            } else {
-                _msgTextId.postValue(CommonR.string.connection_failed)
-            }
-        }
+    private suspend fun loadAllMedals(): List<Medal> {
+        _allMedals.value?.takeIf { it.isNotEmpty() }?.let { return it }
+        val response = userDataSource.getMedals()
+        val medals = if (response.isSuccessful) response.body()?.data.orEmpty() else emptyList()
+        _allMedals.postValue(medals)
+        return medals
     }
 
     fun requestMyMedals() {
-        if (_allMedals.value.isNullOrEmpty()) {
-            initAllMedals()
-        }
-
         viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
-            val response = userDataSource.getMyMedals()
-            _myMedals.postValue(_allMedals.value?.map { medal ->
-                val hasMedal = (response.body()?.data
-                    ?: emptyList()).find { it.medalId == medal.medalId } != null
-                val isSelected = medal.medalId == _userActivity.value?.medal?.medalId
-                MyMedal(medal, isSelected, hasMedal)
-            } ?: emptyList())
+            val allMedals = loadAllMedals()
+            myRepository.getUserInfo(includeActivities = false).collect { response ->
+                val userInfo = response.data
+                if (response.ok && userInfo != null) {
+                    _selectedMedal.postValue(userInfo.medal)
+                    _myMedals.postValue(buildMyMedals(allMedals, userInfo))
+                } else {
+                    _msgTextId.postValue(CommonR.string.connection_failed)
+                }
+            }
         }
     }
 
@@ -85,7 +68,7 @@ class MyMealViewModel @Inject constructor(private val userDataSource: UserDataSo
         viewModelScope.launch(Dispatchers.IO + coroutineExceptionHandler) {
             myRepository.patchUserInfo(UserInfoUpdateModel(representativeMedalId = medalId)).collect {
                 if (it.ok) {
-                    requestUserActivity()
+                    requestMyMedals()
                 } else {
                     _msgTextId.postValue(CommonR.string.error_change_medal)
                     _msgTextId.postValue(-1)

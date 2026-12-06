@@ -96,6 +96,10 @@ class MenuExtractionViewModel @Inject constructor(
         _state.update { it.copy(categories = it.categories.removeMenu(categoryId, menuIndex)) }
     }
 
+    fun moveMenu(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(categories = it.categories.moveMenu(categoryId, fromIndex, toIndex)) }
+    }
+
     fun updateMenu(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
         _state.update { it.copy(categories = it.categories.updateMenu(categoryId, menuIndex, name, price, count)) }
     }
