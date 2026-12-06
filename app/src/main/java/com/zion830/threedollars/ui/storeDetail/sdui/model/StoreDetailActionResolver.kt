@@ -48,6 +48,12 @@ object StoreDetailActionResolver {
     private const val STORE_ID_QUERY = "storeId"
 
     fun resolve(event: SDActionEvent, context: Context): Resolution {
+        val externalUrl = event.externalUrl?.takeIf { it.isNotBlank() }
+        if (externalUrl != null) return navigate(StoreDetailDestination.OpenExternal(externalUrl))
+        return resolveAction(event, context)
+    }
+
+    private fun resolveAction(event: SDActionEvent, context: Context): Resolution {
         event.customAction?.let { action ->
             val resolution = resolveCustomAction(action, context)
             if (resolution != Resolution.Ignore) return resolution

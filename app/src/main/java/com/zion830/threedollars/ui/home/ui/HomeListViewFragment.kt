@@ -20,13 +20,12 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseFragment
 import com.threedollar.common.data.AdAndStoreItem
 import com.threedollar.common.data.AdMobItem
-import com.threedollar.common.ext.openUrl
 import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.utils.Constants
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.domain.home.data.store.ContentModel
-import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.databinding.FragmentHomeListViewBinding
 import com.zion830.threedollars.ui.dialog.category.SelectCategoryDialogFragment
@@ -136,17 +135,7 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
     }
 
     private fun handleFilterDeepLink(link: SDLinkModel) {
-        val url = link.link
-        if (url.isBlank()) return
-        if (link.type == "APP_SCHEME") {
-            startActivity(
-                Intent(requireContext(), DynamicLinkActivity::class.java).apply {
-                    putExtra("link", url)
-                }
-            )
-        } else {
-            requireContext().openUrl(url)
-        }
+        requireContext().openAppLink(link.type, link.link)
     }
 
     private suspend fun collectAroundStoreModelsFlow() {
@@ -186,13 +175,7 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
     private fun getAdvertisementClickListener() = object : OnItemClickListener<AdvertisementModelV2> {
         override fun onClick(item: AdvertisementModelV2) {
             viewModel.sendClickAdvertisementInList(item.advertisementId.toString())
-            if (item.link.type == "APP_SCHEME") {
-                startActivity(
-                    Intent(requireContext(), DynamicLinkActivity::class.java).apply { putExtra("link", item.link.url) },
-                )
-            } else {
-                requireContext().openUrl(item.link.url)
-            }
+            requireContext().openAppLink(item.link.type, item.link.url)
         }
     }
 
