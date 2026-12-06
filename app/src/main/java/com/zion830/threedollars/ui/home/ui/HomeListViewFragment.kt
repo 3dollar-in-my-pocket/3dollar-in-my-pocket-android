@@ -1,7 +1,6 @@
 package com.zion830.threedollars.ui.home.ui
 
 import android.content.Intent
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +20,7 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseFragment
 import com.threedollar.common.data.AdAndStoreItem
 import com.threedollar.common.data.AdMobItem
+import com.threedollar.common.ext.openUrl
 import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.utils.Constants
@@ -145,7 +145,7 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
                 }
             )
         } else {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            requireContext().openUrl(url)
         }
     }
 
@@ -186,12 +186,13 @@ class HomeListViewFragment : BaseFragment<FragmentHomeListViewBinding, HomeViewM
     private fun getAdvertisementClickListener() = object : OnItemClickListener<AdvertisementModelV2> {
         override fun onClick(item: AdvertisementModelV2) {
             viewModel.sendClickAdvertisementInList(item.advertisementId.toString())
-            val intent = if (item.link.type == "APP_SCHEME") {
-                Intent(requireContext(), DynamicLinkActivity::class.java).apply { putExtra("link", item.link.url) }
+            if (item.link.type == "APP_SCHEME") {
+                startActivity(
+                    Intent(requireContext(), DynamicLinkActivity::class.java).apply { putExtra("link", item.link.url) },
+                )
             } else {
-                Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url))
+                requireContext().openUrl(item.link.url)
             }
-            startActivity(intent)
         }
     }
 

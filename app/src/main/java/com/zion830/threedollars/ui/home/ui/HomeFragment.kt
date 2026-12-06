@@ -44,6 +44,7 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseFragment
 import com.threedollar.common.data.AdAndStoreItem
 import com.threedollar.common.ext.addNewFragment
+import com.threedollar.common.ext.openUrl
 import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.listener.OnSnapPositionChangeListener
 import com.threedollar.common.listener.SnapOnScrollListener
@@ -279,7 +280,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 viewModel.sendClickStore(item.storeModel)
                 val intent = StoreDetailSduiActivity.getIntent(requireContext(), item.storeModel.storeId)
                 startActivityForResult(intent, Constants.SHOW_STORE_BY_CATEGORY)
-
             }
         }, object : OnItemClickListener<AdvertisementModelV2> {
             override fun onClick(item: AdvertisementModelV2) {
@@ -291,7 +291,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                         },
                     )
                 } else {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url)))
+                    requireContext().openUrl(item.link.url)
                 }
             }
         }) { item ->
@@ -795,7 +795,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
             )
         } else {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            requireContext().openUrl(url)
         }
     }
 
