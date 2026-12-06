@@ -268,4 +268,13 @@ class StoreDetailActionResolverTest {
     }
 
     private val adClickLog = SDLogModel(eventType = "CLICK", screenName = "store_detail", objectType = "card", objectId = "advertisement")
+
+    @Test
+    fun `TH1664_TC8_앱이_만든_외부_링크는_인앱_브라우저가_아니라_외부로_연다`() {
+        val event = SDActionEvent(externalUrl = "https://www.threads.com/@store/post/1")
+
+        val resolution = resolve(event)
+
+        assertEquals(Resolution.Navigate(StoreDetailDestination.OpenExternal("https://www.threads.com/@store/post/1")), resolution)
+    }
 }

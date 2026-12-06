@@ -87,7 +87,7 @@ class DynamicLinkActivity : AppCompatActivity() {
         val pushLink = intent.getStringExtra(LINK)
         val (deeplink, isExternal) = when {
             pushLink.isNotNullOrEmpty() ->
-                pushLink?.toUri().orEmpty() to intent.getBooleanExtra(EXTRA_EXTERNAL, false)
+                pushLink?.let(AppSchemeLink::toAbsolute)?.toUri().orEmpty() to intent.getBooleanExtra(EXTRA_EXTERNAL, false)
 
             intent.data?.scheme.toStringDefault().contains(SCHEME_DOLLARS) -> intent.data.orEmpty() to true
 
@@ -227,7 +227,7 @@ class DynamicLinkActivity : AppCompatActivity() {
             TAB -> {
                 val tabId = deeplink.getQueryParameter(ID)
                 startActivity(MainActivity.getIntent(this).apply {
-                    if (!tabId.isNullOrBlank()) putExtra(TAB, tabId)
+                    putExtra(TAB, tabId.orEmpty())
                     flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
                 })
             }
