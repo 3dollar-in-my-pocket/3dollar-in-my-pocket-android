@@ -1,16 +1,16 @@
 package com.zion830.threedollars.ui.dialog
 
 import android.app.Dialog
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.fragment.app.FragmentManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseDialogFragment
 import com.zion830.threedollars.GlobalApplication.Companion.eventTracker
 import com.zion830.threedollars.databinding.DialogMarketingBinding
+import com.zion830.threedollars.ui.webview.WebActivity
 import dagger.hilt.android.AndroidEntryPoint
 import zion830.com.common.base.onSingleClick
 import com.threedollar.common.R as CommonR
@@ -38,13 +38,12 @@ class MarketingDialog : BaseDialogFragment<DialogMarketingBinding>() {
         return Dialog(requireContext(), DesignSystemR.style.TransparentDialog)
     }
 
-    override fun getFragmentBinding(inflater: LayoutInflater, container: ViewGroup?): DialogMarketingBinding = DialogMarketingBinding.inflate(inflater,container,false)
+    override fun getFragmentBinding(inflater: LayoutInflater, container: ViewGroup?): DialogMarketingBinding = DialogMarketingBinding.inflate(inflater, container, false)
 
     override fun initViews() {
         dialog?.window?.setGravity(Gravity.BOTTOM)
 
         binding.run {
-
             allAgreeTextView.onSingleClick {
                 if (check1 && check2) {
                     check1 = false
@@ -158,10 +157,10 @@ class MarketingDialog : BaseDialogFragment<DialogMarketingBinding>() {
                 }
             }
             term1ImageView.onSingleClick {
-                goWebView(CommonR.string.terms_of_service_url)
+                goWebView(CommonR.string.terms_of_service_url, CommonR.string.web_title_terms_of_service)
             }
             term2ImageView.onSingleClick {
-                goWebView(CommonR.string.terms_of_marketing_url)
+                goWebView(CommonR.string.terms_of_marketing_url, CommonR.string.web_title_terms_of_marketing)
             }
             agreeContinueTextView.onSingleClick {
                 eventTracker.setUserProperty("isPushEnable", "true")
@@ -171,10 +170,12 @@ class MarketingDialog : BaseDialogFragment<DialogMarketingBinding>() {
         }
     }
 
-    private fun goWebView(urlRes: Int) {
-        val browserIntent =
-            Intent(Intent.ACTION_VIEW, Uri.parse(getString(urlRes)))
-        startActivity(browserIntent)
+    private fun goWebView(urlRes: Int, titleRes: Int) {
+        startActivity(WebActivity.getIntent(requireContext(), getString(urlRes), getString(titleRes)))
+    }
+
+    fun showIfNotShown(fragmentManager: FragmentManager) {
+        if (fragmentManager.findFragmentByTag(TAG) == null) show(fragmentManager, TAG)
     }
 
     companion object {

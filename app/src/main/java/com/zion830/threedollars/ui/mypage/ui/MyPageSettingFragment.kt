@@ -28,6 +28,7 @@ import com.zion830.threedollars.databinding.FragmentMypageSettingBinding
 import com.zion830.threedollars.ui.login.social.SocialSessionCleaner
 import com.zion830.threedollars.ui.mypage.model.SocialAccountLabel
 import com.zion830.threedollars.ui.splash.ui.SplashActivity
+import com.zion830.threedollars.ui.webview.WebActivity
 import com.zion830.threedollars.utils.getMarketingDate
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
@@ -117,9 +118,13 @@ class MyPageSettingFragment :
             activity?.supportFragmentManager?.popBackStack()
         }
         binding.layoutTerms.setOnClickListener {
-            val browserIntent =
-                Intent(Intent.ACTION_VIEW, Uri.parse(getString(CommonR.string.terms_of_service_url)))
-            startActivity(browserIntent)
+            startActivity(
+                WebActivity.getIntent(
+                    context = requireContext(),
+                    url = getString(CommonR.string.terms_of_service_url),
+                    title = getString(CommonR.string.web_title_terms_of_service),
+                ),
+            )
         }
         binding.layoutTeamIntroduce.setOnClickListener {
             val browserIntent = Intent(requireContext(), MyPageTeamActivity::class.java)

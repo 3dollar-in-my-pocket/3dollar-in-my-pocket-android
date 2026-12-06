@@ -42,11 +42,8 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="66" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="81" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="67" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="82" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="485" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/MyFragmentsStarterImpl.kt">
         <error line="17" column="13" source="standard:keyword-spacing" />
@@ -436,19 +433,6 @@
         <error line="76" column="62" source="standard:string-template" />
         <error line="115" column="1" source="standard:final-newline" />
     </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/dialog/LoginRequestDialog.kt">
-        <error line="37" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="100" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="100" column="1" source="standard:no-empty-first-line-in-method-block" />
-        <error line="201" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="202" column="1" source="standard:final-newline" />
-    </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/dialog/MarketingDialog.kt">
-        <error line="41" column="152" source="standard:comma-spacing" />
-        <error line="41" column="162" source="standard:comma-spacing" />
-        <error line="47" column="1" source="standard:no-empty-first-line-in-method-block" />
-        <error line="183" column="1" source="standard:final-newline" />
-    </file>
     <file name="src/main/java/com/zion830/threedollars/ui/dialog/MedalInfoDialog.kt">
         <error line="52" column="1" source="standard:final-newline" />
     </file>
@@ -597,29 +581,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/home/ui/HomeFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="282" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="314" column="1" source="standard:no-trailing-spaces" />
-        <error line="319" column="1" source="standard:no-trailing-spaces" />
-        <error line="917" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1012" column="1" source="standard:no-trailing-spaces" />
-        <error line="1033" column="1" source="standard:no-trailing-spaces" />
-        <error line="1046" column="1" source="standard:no-trailing-spaces" />
-        <error line="1065" column="1" source="standard:no-trailing-spaces" />
-        <error line="1090" column="1" source="standard:no-trailing-spaces" />
-        <error line="1093" column="1" source="standard:no-trailing-spaces" />
-        <error line="1147" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1165" column="1" source="standard:no-trailing-spaces" />
-        <error line="1188" column="1" source="standard:no-trailing-spaces" />
-        <error line="928" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1023" column="1" source="standard:no-trailing-spaces" />
-        <error line="1044" column="1" source="standard:no-trailing-spaces" />
-        <error line="1057" column="1" source="standard:no-trailing-spaces" />
-        <error line="1076" column="1" source="standard:no-trailing-spaces" />
-        <error line="1101" column="1" source="standard:no-trailing-spaces" />
-        <error line="1104" column="1" source="standard:no-trailing-spaces" />
-        <error line="1158" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1176" column="1" source="standard:no-trailing-spaces" />
-        <error line="1199" column="1" source="standard:no-trailing-spaces" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/home/ui/HomeListViewFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -646,15 +607,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/login/model/SignUpUiModel.kt">
         <error line="17" column="67" source="standard:no-multi-spaces" />
-    </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/login/ui/LoginActivity.kt">
-        <error line="103" column="1" source="standard:indent" />
-        <error line="104" column="1" source="standard:indent" />
-        <error line="117" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="142" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/login/ui/SignUpActivity.kt">
-        <error line="250" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/login/ui/composable/SignUpScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -800,7 +752,6 @@
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyPageSettingFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="193" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/mypage/ui/MyReviewFragment.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -937,9 +888,6 @@
     <file name="src/main/java/com/zion830/threedollars/ui/write/ui/BossDownloadDialog.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="218" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/java/com/zion830/threedollars/ui/write/ui/NewAddressFragment.kt">
-        <error line="422" column="1" source="standard:final-newline" />
     </file>
     <file name="src/main/java/com/zion830/threedollars/ui/write/ui/compose/AddStoreFlowScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
