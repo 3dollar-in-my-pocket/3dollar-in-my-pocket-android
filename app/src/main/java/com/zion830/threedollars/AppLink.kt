@@ -1,7 +1,6 @@
 package com.zion830.threedollars
 
 import android.content.Context
-import com.threedollar.common.ext.openUrl
 import com.zion830.threedollars.ui.webview.WebActivity
 
 sealed interface AppLinkDestination {
@@ -42,7 +41,9 @@ fun Context.openAppLink(destination: AppLinkDestination) {
     when (destination) {
         is AppLinkDestination.DeepLink -> DynamicLinkActivity.launch(this, destination.link)
         is AppLinkDestination.InAppBrowser -> startActivity(WebActivity.getIntent(this, destination.url))
-        is AppLinkDestination.ExternalApp -> openUrl(destination.url)
+        is AppLinkDestination.ExternalApp -> ExternalAppLink.open(this, destination.url) { fallbackUrl ->
+            startActivity(WebActivity.getIntent(this, fallbackUrl))
+        }
         AppLinkDestination.Ignore -> Unit
     }
 }

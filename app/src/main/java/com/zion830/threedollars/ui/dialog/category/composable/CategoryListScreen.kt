@@ -1,7 +1,6 @@
 package com.zion830.threedollars.ui.dialog.category.composable
 
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.IntRange
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

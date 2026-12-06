@@ -1,6 +1,5 @@
 package com.zion830.threedollars
 
-import com.zion830.threedollars.ui.webview.WebViewSchemePolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -49,7 +48,7 @@ class AppLinkTest {
             "market://details?id=com.kakao.talk",
             "kakaotalk://open",
             "tel:01012345678",
-        ).forEach { assertTrue(it, WebViewSchemePolicy.opensOutsideWebView(it)) }
+        ).forEach { assertTrue(it, ExternalAppLink.opensOutsideWebView(it)) }
 
         listOf(
             "https://threedollars.co.kr",
@@ -57,6 +56,14 @@ class AppLinkTest {
             "about:blank",
             "javascript:void(0)",
             "relative/path",
-        ).forEach { assertFalse(it, WebViewSchemePolicy.opensOutsideWebView(it)) }
+        ).forEach { assertFalse(it, ExternalAppLink.opensOutsideWebView(it)) }
+    }
+
+    @Test
+    fun `TH1664_TC7_인앱_브라우저의_앱_스킴_링크는_앱_안에서_딥링크로_연다`() {
+        assertTrue(ExternalAppLink.isAppScheme("dollars://store?storeId=1"))
+        assertTrue(ExternalAppLink.isAppScheme("dollars-dev://myCoupons"))
+        assertFalse(ExternalAppLink.isAppScheme("https://threedollars.co.kr"))
+        assertFalse(ExternalAppLink.isAppScheme("market://details?id=com.kakao.talk"))
     }
 }
