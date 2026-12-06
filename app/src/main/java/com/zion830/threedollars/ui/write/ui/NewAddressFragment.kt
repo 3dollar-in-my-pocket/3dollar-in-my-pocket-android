@@ -79,6 +79,7 @@ import com.zion830.threedollars.utils.getCurrentLocationName
 import com.zion830.threedollars.utils.navigateSafe
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -290,6 +291,8 @@ fun TopTitleBar(
     }
 }
 
+private const val WRITE_ADDRESS_MAP_ZOOM = 17.0
+
 @OptIn(ExperimentalNaverMapApi::class)
 @Composable
 fun NaverMapSection(
@@ -302,19 +305,19 @@ fun NaverMapSection(
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition(
             selectedLocation ?: defaultLocation,
-            15.0
+            WRITE_ADDRESS_MAP_ZOOM
         )
     }
 
     LaunchedEffect(selectedLocation) {
-        selectedLocation?.let { location ->
-            cameraPositionState.position = CameraPosition(location, 15.0)
+        selectedLocation?.takeIf { it != cameraPositionState.position.target }?.let { location ->
+            cameraPositionState.position = CameraPosition(location, WRITE_ADDRESS_MAP_ZOOM)
         }
     }
 
     LaunchedEffect(cameraPositionState) {
         snapshotFlow { cameraPositionState.isMoving }
-            .collect { isMoving ->
+            .collectLatest { isMoving ->
                 if (!isMoving) {
                     delay(300)
                     val target = cameraPositionState.position.target
