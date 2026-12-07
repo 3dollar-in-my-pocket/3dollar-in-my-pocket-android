@@ -5,9 +5,6 @@ import com.naver.maps.geometry.LatLng
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.common.utils.AdvertisementsPosition
-import com.threedollar.common.utils.Constants.BOSS_STORE
-import com.threedollar.common.utils.SharedPrefUtils
-import com.threedollar.common.utils.SharedPrefUtils.Companion.BOSS_FEED_BACK_LIST
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.domain.home.repository.HomeRepository
 import com.threedollar.domain.login.data.AccessCheckModel
@@ -15,20 +12,21 @@ import com.threedollar.domain.login.repository.LoginRepository
 import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.datasource.AppStatusRepository
 import com.zion830.threedollars.datasource.model.AppUpdateDialog
+import com.zion830.threedollars.ui.main.MainTabStore
+import com.zion830.threedollars.ui.main.joinWithin
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
 class SplashViewModel @Inject constructor(
-    private val sharedPrefUtils: SharedPrefUtils,
     private val loginRepository: LoginRepository,
     private val homeRepository: HomeRepository,
-    private val appStatusRepository: AppStatusRepository
+    private val appStatusRepository: AppStatusRepository,
+    private val mainTabStore: MainTabStore,
 ) : BaseViewModel() {
 
     override val screenName: ScreenName = ScreenName.SPLASH
@@ -49,18 +47,8 @@ class SplashViewModel @Inject constructor(
             .orEmpty()
     }
 
-    init {
-        viewModelScope.launch(coroutineExceptionHandler) {
-            loginRepository.getFeedbackTypes(targetType = BOSS_STORE).collect {
-                if (it.ok) {
-                    withContext(Dispatchers.Main) {
-                        sharedPrefUtils.saveList(it.data, BOSS_FEED_BACK_LIST)
-                    }
-                } else {
-                    _serverError.emit(it.message)
-                }
-            }
-        }
+    private val bottomNavigationJob: Job = viewModelScope.launch(coroutineExceptionHandler) {
+        mainTabStore.load()
     }
 
     fun getStoreMarkerAdvertisements(latLng: LatLng) {
@@ -125,5 +113,9 @@ class SplashViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    suspend fun awaitBottomNavigation() {
+        bottomNavigationJob.joinWithin(MainTabStore.SPLASH_WAIT_MILLIS)
     }
 }

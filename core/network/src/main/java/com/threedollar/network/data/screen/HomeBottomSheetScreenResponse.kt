@@ -6,11 +6,13 @@ import com.google.gson.annotations.SerializedName
 
 data class HomeListSectionResponse(
     @SerializedName("cards")
-    val cards: List<HomeListCardResponse>? = emptyList(),
+    val cards: List<HomeSectionItemResponse>? = emptyList(),
     @SerializedName("cursor")
     val cursor: SDCursorResponse? = null,
     @SerializedName("focusBounds")
     val focusBounds: SDLocationBoundsResponse? = null,
+    @SerializedName("impressionLog")
+    val impressionLog: SDImpressionLogResponse? = null,
 )
 
 data class SDLocationBoundsResponse(
@@ -18,33 +20,6 @@ data class SDLocationBoundsResponse(
     val southWest: SDLocationResponse? = null,
     @SerializedName("northEast")
     val northEast: SDLocationResponse? = null,
-)
-
-data class HomeListCardResponse(
-    @SerializedName("type")
-    val type: String? = null,
-    @SerializedName("cardId")
-    val cardId: String? = null,
-    @SerializedName("header")
-    val header: HomeListCardHeaderResponse? = null,
-    @SerializedName("metadata")
-    val metadata: HomeListCardMetadataResponse? = null,
-    @SerializedName("images")
-    val images: List<SDImageResponse>? = emptyList(),
-    @SerializedName("bodies")
-    val bodies: List<SDTextResponse>? = emptyList(),
-    @SerializedName("marker")
-    val marker: HomeListMarkerResponse? = null,
-    @SerializedName("link")
-    val link: SDLinkResponse? = null,
-    @SerializedName("style")
-    val style: SDSurfaceStyleResponse? = null,
-    @SerializedName("clickLog")
-    val clickLog: SDClickLogResponse? = null,
-    @SerializedName("impressionLog")
-    val impressionLog: SDImpressionLogResponse? = null,
-    @SerializedName("height")
-    val height: Int? = null,
 )
 
 data class HomeListCardHeaderResponse(
@@ -109,6 +84,10 @@ data class StoreSectionAdditionalInfosResponse(
     val type: String? = null,
     @SerializedName("isSubscriber")
     val isSubscriber: Boolean? = false,
+    @SerializedName("storeId")
+    val storeId: String? = null,
+    @SerializedName("storeType")
+    val storeType: String? = null,
 )
 
 data class StoreActionBarResponse(
@@ -190,6 +169,10 @@ data class SDImageStyleResponse(
     val width: Double? = null,
     @SerializedName("height")
     val height: Double? = null,
+    @SerializedName("dimmed")
+    val dimmed: Boolean? = null,
+    @SerializedName("alpha")
+    val alpha: Double? = null,
 )
 
 data class SDChipResponse(
@@ -201,6 +184,10 @@ data class SDChipResponse(
     val additionalText: SDTextResponse? = null,
     @SerializedName("style")
     val style: SDSurfaceStyleResponse? = null,
+    @SerializedName("imageAlignment")
+    val imageAlignment: String? = null,
+    @SerializedName("contentSpacing")
+    val contentSpacing: Double? = null,
 )
 
 data class SDButtonResponse(

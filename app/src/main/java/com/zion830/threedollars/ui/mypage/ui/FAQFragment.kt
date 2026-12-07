@@ -12,9 +12,9 @@ import com.threedollar.common.listener.OnBackPressedListener
 import com.zion830.threedollars.UserInfoViewModel
 import com.zion830.threedollars.databinding.FragmentFaqBinding
 import com.zion830.threedollars.datasource.model.v2.response.FAQCategory
+import com.zion830.threedollars.ui.login.social.SocialSessionCleaner
 import com.zion830.threedollars.ui.mypage.adapter.FaqRecyclerAdapter
 import com.zion830.threedollars.ui.mypage.viewModel.FAQViewModel
-import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import dagger.hilt.android.AndroidEntryPoint
 import com.threedollar.common.R as CommonR
 
@@ -78,7 +78,7 @@ class FAQFragment : BaseFragment<FragmentFaqBinding, FAQViewModel>(), OnBackPres
 
     private fun tryDeleteAccount() {
         userViewModel.deleteUser {
-            LegacySharedPrefUtils.clearUserInfo()
+            SocialSessionCleaner.clearAfterAccountDeleted(userViewModel.userInfo.value?.socialType)
             requireActivity().finish()
         }
     }

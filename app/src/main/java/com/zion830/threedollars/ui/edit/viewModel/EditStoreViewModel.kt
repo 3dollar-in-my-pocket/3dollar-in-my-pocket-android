@@ -2,6 +2,9 @@ package com.zion830.threedollars.ui.edit.viewModel
 
 import androidx.lifecycle.viewModelScope
 import com.naver.maps.geometry.LatLng
+import com.threedollar.domain.address.repository.AddressRepository
+import com.zion830.threedollars.ui.address.AddressLookup
+import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.common.base.BaseResponse
@@ -19,6 +22,7 @@ import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
@@ -32,19 +36,27 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import javax.inject.Inject
+import com.zion830.threedollars.ui.write.menuextraction.MenuBoardImage
+import com.zion830.threedollars.ui.write.menuextraction.MenuBoardImageUploader
+import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionFlow
+import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionLog
 import com.zion830.threedollars.ui.write.menuextraction.firstExtractedCategoryId
 import com.zion830.threedollars.ui.write.menuextraction.mergeExtracted
 
 @HiltViewModel
 class EditStoreViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
-    private val storeDataSource: StoreDataSource
+    private val storeDataSource: StoreDataSource,
+    private val menuBoardImageUploader: MenuBoardImageUploader,
+    addressRepository: AddressRepository,
 ) : BaseViewModel() {
 
     private val _state = MutableStateFlow(EditStoreContract.State())
@@ -56,8 +68,12 @@ class EditStoreViewModel @Inject constructor(
     private var pendingStoreUpdateRetry = false
     private var pendingPhotoUploadRetry = false
     private var lastSubmitRequest: UserStoreModelRequest? = null
+    private var isMenuEditConfirmed = false
+    private val menuBoardImage = MenuBoardImage()
+    private val tempAddressLookup = AddressLookup(addressRepository, viewModelScope)
 
     init {
+        tempAddressLookup.label.onEach { label -> _state.update { it.copy(tempLocationAddress = label) } }.launchIn(viewModelScope)
         loadAvailableCategories()
     }
 
@@ -83,7 +99,8 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.ConfirmLocation -> confirmLocation()
             is EditStoreContract.Intent.CancelLocationEdit -> cancelLocationEdit()
             is EditStoreContract.Intent.SetSelectCategoryList -> setSelectCategoryList(intent.list)
-            is EditStoreContract.Intent.ApplyExtractedMenus -> applyExtractedMenus(intent.list)
+            is EditStoreContract.Intent.ApplyExtractedMenus -> applyExtractedMenus(intent.list, intent.menuBoardImage)
+            is EditStoreContract.Intent.MarkMenuExtractionUsed -> markMenuExtractionUsed()
             is EditStoreContract.Intent.ChangeSelectCategory -> changeSelectCategory(intent.category)
             is EditStoreContract.Intent.UpdateSelectedCategories -> updateSelectedCategories(intent.categoryIds)
             is EditStoreContract.Intent.RemoveCategory -> removeCategory(intent.category)
@@ -105,6 +122,7 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is EditStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is EditStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is EditStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is EditStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is EditStoreContract.Intent.ShowExitConfirmDialog -> showExitConfirmDialog()
             is EditStoreContract.Intent.HideExitConfirmDialog -> hideExitConfirmDialog()
@@ -119,7 +137,6 @@ class EditStoreViewModel @Inject constructor(
             is EditStoreContract.Intent.CancelMenuEdit -> cancelMenuEdit()
         }
     }
-
 
     private fun loadStoreDetail(storeId: Int) {
         if (_state.value.isInitialized) return
@@ -161,8 +178,8 @@ class EditStoreViewModel @Inject constructor(
         }
 
         val openingHours = com.threedollar.domain.home.request.OpeningHourRequest(
-            startTime = store.openingHoursModel.startTime,
-            endTime = store.openingHoursModel.endTime
+            startTime = TimeUtils.toDisplayOpeningHour(store.openingHoursModel.startTime),
+            endTime = TimeUtils.toDisplayOpeningHour(store.openingHoursModel.endTime)
         )
 
         _state.update {
@@ -198,6 +215,10 @@ class EditStoreViewModel @Inject constructor(
     }
 
     private fun initWithStoreData(intent: EditStoreContract.Intent.InitWithStoreData) {
+        val openingHours = intent.openingHours.copy(
+            startTime = TimeUtils.toDisplayOpeningHour(intent.openingHours.startTime),
+            endTime = TimeUtils.toDisplayOpeningHour(intent.openingHours.endTime)
+        )
         _state.update {
             it.copy(
                 storeId = intent.storeId,
@@ -209,7 +230,7 @@ class EditStoreViewModel @Inject constructor(
                 selectCategoryList = intent.categories,
                 selectedPaymentMethods = intent.paymentMethods,
                 selectedDays = intent.appearanceDays.sortedBy { it.ordinal }.toCollection(linkedSetOf()),
-                openingHours = intent.openingHours,
+                openingHours = openingHours,
                 isInitialized = true,
                 pendingPhotos = emptyList(),
                 isPhotoUploading = false,
@@ -222,7 +243,7 @@ class EditStoreViewModel @Inject constructor(
                     address = intent.address,
                     paymentMethods = intent.paymentMethods,
                     appearanceDays = intent.appearanceDays.sortedBy { it.ordinal }.toCollection(linkedSetOf()),
-                    openingHours = intent.openingHours,
+                    openingHours = openingHours,
                     categories = intent.categories
                 )
             )
@@ -238,9 +259,11 @@ class EditStoreViewModel @Inject constructor(
 
     private fun updateTempLocation(location: LatLng?) {
         _state.update { it.copy(tempLocation = location) }
+        if (location != null) tempAddressLookup.lookup(location) else tempAddressLookup.clear()
     }
 
     private fun confirmLocation() {
+        tempAddressLookup.clear()
         _state.update { currentState ->
             val newState = currentState.copy(selectedLocation = currentState.tempLocation, tempLocation = null)
             newState.copy(hasLocationChanges = checkLocationChanges(newState))
@@ -248,10 +271,12 @@ class EditStoreViewModel @Inject constructor(
     }
 
     private fun cancelLocationEdit() {
+        tempAddressLookup.clear()
         _state.update { it.copy(tempLocation = null) }
     }
 
-    private fun applyExtractedMenus(list: List<SelectCategoryModel>) {
+    private fun applyExtractedMenus(list: List<SelectCategoryModel>, image: File?) {
+        menuBoardImage.register(image)
         _state.update {
             val merged = (it.tempSelectCategoryList ?: it.selectCategoryList).mergeExtracted(list)
             it.copy(
@@ -259,6 +284,10 @@ class EditStoreViewModel @Inject constructor(
                 selectedCategoryId = merged.firstExtractedCategoryId(list),
             )
         }
+    }
+
+    private fun markMenuExtractionUsed() {
+        _state.update { it.copy(isMenuExtractionUsed = true) }
     }
 
     private fun setSelectCategoryList(list: List<SelectCategoryModel>) {
@@ -296,7 +325,6 @@ class EditStoreViewModel @Inject constructor(
             currentState.copy(tempSelectCategoryList = newList)
         }
     }
-
 
     private fun updateSelectedCategories(categoryIds: List<String>) {
         _state.update { currentState ->
@@ -363,7 +391,6 @@ class EditStoreViewModel @Inject constructor(
         }
     }
 
-
     private fun validateAndNormalizeMenu(menu: UserStoreMenuModel): UserStoreMenuModel {
         val hasName = !menu.name.isNullOrBlank()
         val hasPrice = !menu.price.isNullOrBlank()
@@ -420,7 +447,7 @@ class EditStoreViewModel @Inject constructor(
         val original = state.originalStoreData
 
         val hasLocationChange = original?.location?.latitude != state.selectedLocation?.latitude ||
-                               original?.location?.longitude != state.selectedLocation?.longitude
+            original?.location?.longitude != state.selectedLocation?.longitude
         val hasNameChange = original?.storeName != state.storeName
         val hasTypeChange = original?.storeType != state.storeType
         val hasDaysChange = original?.appearanceDays != state.selectedDays
@@ -584,6 +611,9 @@ class EditStoreViewModel @Inject constructor(
         }
 
         if (storeSuccess && photoSuccess) {
+            if (isMenuEditConfirmed) {
+                menuBoardImageUploader.upload(_state.value.storeId, menuBoardImage)
+            }
             lastSubmitRequest = null
             _state.update {
                 nextState.copy(
@@ -591,6 +621,14 @@ class EditStoreViewModel @Inject constructor(
                     submitErrorMessage = null,
                 )
             }
+            LogManager.sendEvent(
+                MenuExtractionLog.editStoreCompleteEvent(
+                    menuExtractionUsed = nextState.isMenuExtractionUsed,
+                    editedMenu = isMenuEditConfirmed,
+                    flow = MenuExtractionFlow.EDIT,
+                )
+            )
+            isMenuEditConfirmed = false
             _effect.emit(EditStoreContract.Effect.StoreUpdated)
             return
         }
@@ -816,6 +854,13 @@ class EditStoreViewModel @Inject constructor(
         }
     }
 
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { currentState ->
+            val list = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
+            currentState.copy(tempSelectCategoryList = list.moveMenu(categoryId, fromIndex, toIndex))
+        }
+    }
+
     private fun updateMenuInCategory(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
         _state.update { currentState ->
             val list = currentState.tempSelectCategoryList ?: currentState.selectCategoryList
@@ -922,6 +967,7 @@ class EditStoreViewModel @Inject constructor(
     }
 
     private fun confirmMenuChanges() {
+        isMenuEditConfirmed = true
         _state.update { currentState ->
             val newState = currentState.copy(
                 selectCategoryList = currentState.tempSelectCategoryList ?: currentState.selectCategoryList,
@@ -933,6 +979,7 @@ class EditStoreViewModel @Inject constructor(
     }
 
     private fun cancelMenuEdit() {
+        menuBoardImage.consume()?.delete()
         _state.update { currentState ->
             currentState.copy(
                 tempSelectCategoryList = null,
@@ -944,16 +991,16 @@ class EditStoreViewModel @Inject constructor(
     private fun checkInfoChanges(state: EditStoreContract.State): Boolean {
         val original = state.originalStoreData ?: return false
         return state.storeName != original.storeName ||
-                state.storeType != original.storeType ||
-                state.selectedPaymentMethods != original.paymentMethods ||
-                state.selectedDays != original.appearanceDays ||
-                state.openingHours != original.openingHours
+            state.storeType != original.storeType ||
+            state.selectedPaymentMethods != original.paymentMethods ||
+            state.selectedDays != original.appearanceDays ||
+            state.openingHours != original.openingHours
     }
 
     private fun checkLocationChanges(state: EditStoreContract.State): Boolean {
         val original = state.originalStoreData ?: return false
         return state.selectedLocation != original.location ||
-                state.address != original.address
+            state.address != original.address
     }
 
     private fun checkMenuChanges(state: EditStoreContract.State): Boolean {

@@ -9,8 +9,6 @@ import com.threedollar.domain.home.data.store.AroundStoreModel
 import com.threedollar.domain.home.data.store.BossStoreDetailModel
 import com.threedollar.domain.home.data.store.DeleteResultModel
 import com.threedollar.domain.home.data.store.EditStoreReviewModel
-import com.threedollar.domain.home.data.store.FeedbackExistsModel
-import com.threedollar.domain.home.data.store.FoodTruckReviewModel
 import com.threedollar.domain.home.data.store.ImageContentModel
 import com.threedollar.domain.home.data.store.PostUserStoreModel
 import com.threedollar.domain.home.data.store.ReportReasonsModel
@@ -19,7 +17,6 @@ import com.threedollar.domain.home.data.store.ReviewSortType
 import com.threedollar.domain.home.data.store.SaveImagesModel
 import com.threedollar.domain.home.data.store.UploadFileModel
 import com.threedollar.domain.home.data.store.UserStoreDetailModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.request.PlaceRequest
 import com.threedollar.domain.home.request.PlaceType
 import com.threedollar.domain.home.request.ReportReasonsGroupType
@@ -31,7 +28,7 @@ import okhttp3.MultipartBody
 interface HomeRepository {
 
     fun getAroundStores(
-        distanceM:Double,
+        distanceM: Double,
         categoryIds: Array<String>?,
         targetStores: Array<String>?,
         mapLatitude: Double,
@@ -52,8 +49,6 @@ interface HomeRepository {
         filterVisitStartDate: String,
     ): Flow<BaseResponse<UserStoreDetailModel>>
 
-    fun getMyInfo(): Flow<BaseResponse<UserModel>>
-
     fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>>
 
     fun putPushInformation(pushToken: String): Flow<BaseResponse<String>>
@@ -68,13 +63,11 @@ interface HomeRepository {
 
     fun deleteFavorite(storeId: String): Flow<BaseResponse<String>>
 
-    fun getFeedbackFull(targetType: String, targetId: String): Flow<BaseResponse<List<FoodTruckReviewModel>>>
-
-    fun postFeedback(targetType: String, targetId: String, postFeedbackRequest: List<String>): Flow<BaseResponse<String>>
-
     fun deleteStore(storeId: Int, deleteReasonType: String): Flow<BaseResponse<DeleteResultModel>>
 
     fun postStoreVisit(storeId: Int, visitType: String): Flow<BaseResponse<String>>
+
+    fun deleteStoreVisit(visitId: String): Flow<BaseResponse<String>>
 
     fun deleteImage(imageId: Int): Flow<BaseResponse<String>>
 
@@ -86,9 +79,9 @@ interface HomeRepository {
 
     fun getStoreImages(storeId: Int): Flow<PagingData<ImageContentModel>>
 
-    fun postStoreReview(contents: String, rating: Int?, storeId: Int): Flow<BaseResponse<ReviewContentModel>>
+    fun postStoreReview(contents: String, rating: Int?, storeId: Int, images: List<UploadFileModel> = emptyList()): Flow<BaseResponse<ReviewContentModel>>
 
-    fun putStoreReview(reviewId: Long, contents: String, rating: Int): Flow<BaseResponse<EditStoreReviewModel>>
+    fun putStoreReview(reviewId: Long, contents: String, rating: Int, images: List<UploadFileModel> = emptyList()): Flow<BaseResponse<EditStoreReviewModel>>
 
     fun getStoreReview(storeId: Int, reviewSortType: ReviewSortType): Flow<PagingData<ReviewContentModel>>
 
@@ -97,7 +90,6 @@ interface HomeRepository {
     fun postUserStore(userStoreModelRequest: UserStoreModelRequest): Flow<BaseResponse<PostUserStoreModel>>
 
     fun putUserStore(userStoreModelRequest: UserStoreModelRequest, storeId: Int): Flow<BaseResponse<PostUserStoreModel>>
-
 
     fun reportStoreReview(storeId: Int, reviewId: Long, reportReviewModelRequest: ReportReviewModelRequest): Flow<BaseResponse<String>>
 
@@ -109,9 +101,5 @@ interface HomeRepository {
 
     fun getPlace(placeType: PlaceType): Flow<PagingData<PlaceModel>>
 
-    fun putStickers(storeId: String, reviewId: String, stickers:List<String>): Flow<BaseResponse<String>>
-
-    fun postBossStoreReview(storeId: String, contents: String, rating: Int, images: List<UploadFileModel>, feedbacks: List<String>): Flow<BaseResponse<ReviewContentModel>>
-
-    fun checkFeedbackExists(targetType: String, targetId: String): Flow<BaseResponse<FeedbackExistsModel>>
+    fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
 }

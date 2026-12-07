@@ -15,6 +15,10 @@ verification-change:
           - "CLAUDE.md"
           - "docs/process/**"
           - "docs/context/**"
+          - ".editorconfig"
+          - "config/detekt/**"
+          - "config/ktlint/**"
+          - "detekt-rules/**"
 
 build-config:
   - changed-files:

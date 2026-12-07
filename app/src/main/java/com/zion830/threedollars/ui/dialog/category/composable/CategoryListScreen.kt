@@ -1,7 +1,6 @@
 package com.zion830.threedollars.ui.dialog.category.composable
 
 import android.content.Context
-import android.content.Intent
 import androidx.annotation.IntRange
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -45,7 +44,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import base.compose.ColorBlack
 import base.compose.ColorWhite
@@ -57,10 +55,10 @@ import base.compose.dpToSp
 import coil3.compose.AsyncImage
 import com.threedollar.common.compose.utils.toColor
 import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
-import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.core.ui.component.compose.components.FlowWithLifecycleEffect
 import com.zion830.threedollars.core.ui.component.compose.components.VerticalSpacer
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.dialog.category.SelectCategoryEffect
 import com.zion830.threedollars.ui.dialog.category.SelectCategoryIntent
 import com.zion830.threedollars.ui.dialog.category.SelectCategoryState
@@ -139,7 +137,6 @@ fun CategoryListScreen(
                     color = Gray90,
                     fontSize = 16.sp
                 )
-
             },
             text = {
                 Text(
@@ -312,7 +309,6 @@ private fun CategoryListItem(
                         )
                     }
                 }
-
             }
         }
     }
@@ -447,9 +443,6 @@ private fun CategoryGridAdItem(
     }
 }
 
-/**
- * LazyGrid는 wrap_contnet를 미지원 하므로 커스텀 레이아웃 필요함
- */
 @Composable
 private fun CategoryGridLayout(
     @IntRange(from = 1) size: Int,
@@ -469,11 +462,9 @@ private fun CategoryGridLayout(
         val hSpacingPx = horizontalSpacing.roundToPx()
         val vSpacingPx = verticalSpacing.roundToPx()
 
-        // Horizontal spacing affects width!
         val totalHorizontalSpacing = hSpacingPx * (size - 1)
         val itemWidth = (constraints.maxWidth - totalHorizontalSpacing) / size
 
-        // Measure children
         val placeables = measurables.map { measurable ->
             measurable.measure(
                 constraints.copy(
@@ -483,7 +474,6 @@ private fun CategoryGridLayout(
             )
         }
 
-        // Row heights + spacing 반영
         val rowHeights = IntArray(rowCount) { row ->
             val from = row * size
             val to = minOf(from + size, totalItems)
@@ -516,17 +506,5 @@ private fun CategoryGridLayout(
 }
 
 private fun Context.routeAd(data: AdvertisementModelV2) {
-    when (data.link.type) {
-        "APP_SCHEME" -> {
-            startActivity(
-                Intent(this, DynamicLinkActivity::class.java).apply {
-                    putExtra("link", data.link.url)
-                },
-            )
-        }
-
-        else -> {
-            startActivity(Intent(Intent.ACTION_VIEW, data.link.url.toUri()))
-        }
-    }
+    openAppLink(data.link.type, data.link.url)
 }

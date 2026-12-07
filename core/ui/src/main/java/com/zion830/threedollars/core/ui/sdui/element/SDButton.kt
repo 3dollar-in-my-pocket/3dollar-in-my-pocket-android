@@ -37,13 +37,6 @@ object SDButtonDefaults {
     )
 }
 
-/**
- * 서버 버튼. 모양·여백은 쓰는 자리마다 다르므로 호출부가 정하고, 색·글자·아이콘은 서버 값을 쓴다.
- * 탭하면 링크·커스텀 액션·클릭 로그를 담은 [SDActionEvent]를 올린다.
- *
- * @param lineHeight 높이가 고정된 버튼이면 지정한다. 비우면 테마 기본 줄 높이(bodyLarge 24sp)를 물려받아
- * 글자가 버튼 안에서 위로 치우친다.
- */
 @Composable
 fun SDButton(
     model: SDButtonModel,
@@ -85,9 +78,6 @@ fun SDButton(
     }
 }
 
-/**
- * 좋아요처럼 선택 상태에 따라 서버가 준 두 버튼 중 하나를 그린다.
- */
 @Composable
 fun SDToggleButton(
     model: SDToggleActionModel,

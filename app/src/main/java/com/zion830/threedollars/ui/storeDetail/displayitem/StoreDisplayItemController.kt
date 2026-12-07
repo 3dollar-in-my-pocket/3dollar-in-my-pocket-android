@@ -32,10 +32,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import com.threedollar.common.R as CommonR
 
-/**
- * 가게 상세의 활동 유도 모달(방문 인증 유도·없어진 가게 문의) 상태와 동작.
- * 레거시 상세와 v2 상세가 같이 쓰도록 ViewModel 에서 분리했다. 코루틴은 호출한 ViewModel 의 [scope]에서 돈다.
- */
 class StoreDisplayItemController(
     private val scope: CoroutineScope,
     private val storeRepository: StoreRepository,
@@ -48,7 +44,6 @@ class StoreDisplayItemController(
     private val _effect = MutableSharedFlow<StoreDetailDisplayItemEffect>(extraBufferCapacity = 8)
     val effect: SharedFlow<StoreDetailDisplayItemEffect> = _effect.asSharedFlow()
 
-    /** 제출 실패처럼 사용자에게 알려야 하는 서버 메시지. */
     private val _serverError = MutableSharedFlow<String?>(extraBufferCapacity = 8)
     val serverError: SharedFlow<String?> = _serverError.asSharedFlow()
 
@@ -57,9 +52,6 @@ class StoreDisplayItemController(
     private var autoDismissJob: Job? = null
     private var storeId: Int? = null
 
-    /**
-     * 가게 상세 조회 1회에 해당하는 모달 후보를 받아 순서대로 보여준다. 세션 조회수는 호출할 때마다 1 오른다.
-     */
     fun load(storeId: Int, deviceLatitude: Double, deviceLongitude: Double) {
         scope.launch {
             val viewCount = StoreDetailViewSessionCounter.increment(storeId)

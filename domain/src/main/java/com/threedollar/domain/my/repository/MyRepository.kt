@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface MyRepository {
 
-    fun getUserInfo(): Flow<BaseResponse<UserInfoModel>>
+    fun getUserInfo(includeActivities: Boolean = true): Flow<BaseResponse<UserInfoModel>>
     fun patchUserInfo(userInfoUpdate: UserInfoUpdateModel): Flow<BaseResponse<String>>
     fun getMyFavoriteStores(size: Int = 20): Flow<BaseResponse<FavoriteStoresModel>>
     fun getMyVisitsStore(size: Int = 20): Flow<BaseResponse<VisitHistoryModel>>

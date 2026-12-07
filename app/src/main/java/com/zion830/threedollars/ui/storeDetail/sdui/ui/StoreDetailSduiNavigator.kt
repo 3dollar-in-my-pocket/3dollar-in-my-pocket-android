@@ -12,24 +12,25 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.threedollar.common.ext.addNewFragment
-import com.threedollar.common.sdui.model.element.SDLinkType
 import com.threedollar.domain.home.data.store.ImageModel
-import com.zion830.threedollars.DynamicLinkActivity
-import com.zion830.threedollars.ui.dialog.AddReviewDialog
+import com.zion830.threedollars.AppLinkDestination
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.dialog.DeleteStoreDialog
 import com.zion830.threedollars.ui.dialog.DirectionBottomDialog
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
 import com.zion830.threedollars.ui.dialog.ReviewPhotoDialog
+import com.zion830.threedollars.ui.storeDetail.StorePhotoUploadLimit
 import com.zion830.threedollars.ui.storeDetail.post.ui.StorePostListActivity
 import com.zion830.threedollars.ui.dialog.StorePhotoDialog
 import com.zion830.threedollars.ui.edit.ui.EditStoreFragment
 import com.zion830.threedollars.ui.map.ui.FullScreenMapActivity
+import com.zion830.threedollars.ui.review.ReviewWriteBottomSheet
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailDestination
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiEffect
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiIntent
 import com.zion830.threedollars.ui.storeDetail.user.ui.StoreCertificationActivity
 import com.zion830.threedollars.ui.storeDetail.user.ui.StoreReviewDetailActivity
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StorePhotoViewModel
 import com.zion830.threedollars.utils.FileUtils
 import com.zion830.threedollars.utils.showToast
 import kotlinx.coroutines.Dispatchers
@@ -37,15 +38,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.threedollar.common.R as CommonR
 
-/**
- * 가게 상세 v2 가 요청한 화면 밖 동작(다이얼로그·다른 화면·공유 등)을 실행한다.
- * 홈 시트와 전체 화면 상세가 같은 규칙으로 동작하도록 한 곳에 모은다.
- *
- * @param fragmentContainerId 정보 수정 화면을 올릴 컨테이너
- * @param launchForResult 결과를 받아야 하는 화면(보스 리뷰 작성·방문 인증·리뷰 리스트)을 띄운다. 돌아오면 호스트가 상세를 갱신한다.
- * @param launchImagePicker 시스템 사진 선택 도구를 띄운다. 선택 결과는 호스트가 [onImagesPicked] 로 넘긴다.
- * @param onClose 상세를 닫는다(시트는 닫기, 전체 화면은 finish).
- */
 class StoreDetailSduiNavigator(
     private val activity: FragmentActivity,
     private val fragmentContainerId: Int,
@@ -61,13 +53,14 @@ class StoreDetailSduiNavigator(
             is StoreDetailSduiUiEffect.ShowErrorAlert -> showErrorAlert(effect.message)
             is StoreDetailSduiUiEffect.Close -> close(effect)
             is StoreDetailSduiUiEffect.Navigate -> navigate(effect.destination)
-            is StoreDetailSduiUiEffect.ScrollToSection -> Unit
+            is StoreDetailSduiUiEffect.ScrollToSection, is StoreDetailSduiUiEffect.ExpandDetail -> Unit
         }
     }
 
     fun navigate(destination: StoreDetailDestination) {
         when (destination) {
             is StoreDetailDestination.OpenLink -> openLink(destination)
+            is StoreDetailDestination.OpenExternal -> activity.openAppLink(AppLinkDestination.ExternalApp(destination.url))
             is StoreDetailDestination.Share -> share(destination.url)
             is StoreDetailDestination.Directions -> DirectionBottomDialog
                 .getInstance(destination.latitude, destination.longitude, destination.storeName)
@@ -79,7 +72,7 @@ class StoreDetailSduiNavigator(
                 FullScreenMapActivity.getIntent(activity, destination.latitude, destination.longitude, destination.storeName)
             )
 
-            is StoreDetailDestination.WriteReview -> writeReview()
+            is StoreDetailDestination.WriteReview -> writeReview(destination)
             is StoreDetailDestination.AddImage -> pickImages()
             is StoreDetailDestination.ShowImages -> ReviewPhotoDialog
                 .getInstance(destination.imageUrls.map { ImageModel(imageUrl = it, width = 0, height = 0, ratio = 0) }, destination.startIndex)
@@ -88,9 +81,7 @@ class StoreDetailSduiNavigator(
             is StoreDetailDestination.StorePhotos -> showStorePhotos(destination)
 
             is StoreDetailDestination.EditStore -> editStore(destination.storeId)
-            is StoreDetailDestination.ReportStore -> DeleteStoreDialog.getInstance()
-                .apply { setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.key)) } }
-                .show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
+            is StoreDetailDestination.ReportStore -> reportStore(destination)
 
             is StoreDetailDestination.ReportReview -> reportReview(destination)
             is StoreDetailDestination.ConfirmDeleteReview -> confirm(
@@ -119,10 +110,10 @@ class StoreDetailSduiNavigator(
 
     private fun openLink(destination: StoreDetailDestination.OpenLink) {
         val link = destination.link.link?.takeIf { it.isNotBlank() } ?: return
-        when {
-            destination.link.type == SDLinkType.WEB -> activity.startActivitySafely(Intent(Intent.ACTION_VIEW, link.toUri()))
-            link.startsWith(TEL_SCHEME) -> activity.startActivitySafely(Intent(Intent.ACTION_DIAL, link.toUri()))
-            else -> DynamicLinkActivity.launch(activity, link)
+        if (link.startsWith(TEL_SCHEME)) {
+            activity.startActivitySafely(Intent(Intent.ACTION_DIAL, link.toUri()))
+        } else {
+            activity.openAppLink(destination.link.type?.name, link)
         }
     }
 
@@ -146,7 +137,7 @@ class StoreDetailSduiNavigator(
         val storeId = destination.storeId.toIntOrNull() ?: return
         if (!isObservingPhotoDeletion) {
             isObservingPhotoDeletion = true
-            val photoViewModel = ViewModelProvider(activity)[StoreDetailViewModel::class.java]
+            val photoViewModel = ViewModelProvider(activity)[StorePhotoViewModel::class.java]
             activity.lifecycleScope.launch {
                 photoViewModel.photoDeleted.collect { isDeleted ->
                     if (isDeleted) dispatch(StoreDetailSduiUiIntent.OnStoreChanged)
@@ -157,21 +148,21 @@ class StoreDetailSduiNavigator(
             .show(activity.supportFragmentManager, StorePhotoDialog::class.java.name)
     }
 
-    private fun writeReview() {
-        AddReviewDialog.newInstance { contents, rating ->
-            dispatch(StoreDetailSduiUiIntent.OnReviewSubmit(contents, rating))
-        }.show(activity.supportFragmentManager, AddReviewDialog::class.java.name)
+    private fun writeReview(destination: StoreDetailDestination.WriteReview) {
+        val storeId = destination.storeId.toIntOrNull() ?: return
+        val fragmentManager = activity.supportFragmentManager
+        ReviewWriteBottomSheet.setOnSubmittedListener(fragmentManager, activity) { dispatch(StoreDetailSduiUiIntent.OnStoreChanged) }
+        ReviewWriteBottomSheet.showForWrite(fragmentManager, storeId, destination.storeName)
     }
 
     private fun pickImages() {
         launchImagePicker()
     }
 
-    /** 사진 선택 도구에서 고른 사진을 업로드용으로 변환해 상세에 전달한다. */
     fun onImagesPicked(uris: List<Uri>) {
         if (uris.isEmpty()) return
         activity.lifecycleScope.launch {
-            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(uris) }
+            val images = withContext(Dispatchers.IO) { FileUtils.toImageParts(StorePhotoUploadLimit.limit(uris)) }
             if (images == null) {
                 showToast(CommonR.string.error_file_size)
             } else {
@@ -185,6 +176,14 @@ class StoreDetailSduiNavigator(
         val tag = EditStoreFragment::class.java.simpleName
         if (activity.supportFragmentManager.findFragmentByTag(tag) != null) return
         activity.supportFragmentManager.addNewFragment(fragmentContainerId, EditStoreFragment.newInstance(id), tag)
+    }
+
+    private fun reportStore(destination: StoreDetailDestination.ReportStore) {
+        if (activity.supportFragmentManager.findFragmentByTag(DeleteStoreDialog::class.java.name) != null) return
+        DeleteStoreDialog.getInstance().apply {
+            setReportReasons(destination.reasons)
+            setOnSubmitListener { dispatch(StoreDetailSduiUiIntent.OnStoreReportSubmit(it.type)) }
+        }.show(activity.supportFragmentManager, DeleteStoreDialog::class.java.name)
     }
 
     private fun reportReview(destination: StoreDetailDestination.ReportReview) {
@@ -234,7 +233,6 @@ class StoreDetailSduiNavigator(
             .show()
     }
 
-
     private fun Context.startActivitySafely(intent: Intent) {
         try {
             startActivity(intent)
@@ -243,7 +241,9 @@ class StoreDetailSduiNavigator(
         }
     }
 
-    private companion object {
-        const val TEL_SCHEME = "tel:"
+    companion object {
+        private const val TEL_SCHEME = "tel:"
+
+        fun imagePickerContract() = StorePhotoUploadLimit.pickerContract()
     }
 }

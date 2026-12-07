@@ -5,11 +5,11 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.threedollar.common.base.BaseResponse
 import com.threedollar.common.utils.AdvertisementsPosition
-import com.threedollar.common.utils.SharedPrefUtils
-import com.threedollar.common.utils.SharedPrefUtils.Companion.BOSS_FEED_BACK_LIST
 import com.threedollar.data.home.asModel
 import com.threedollar.data.home.asRequest
 import com.threedollar.data.home.asType
+import com.threedollar.data.home.storeReviewCreateRequest
+import com.threedollar.data.home.storeReviewUpdateRequest
 import com.threedollar.data.home.datasource.HomeRemoteDataSource
 import com.threedollar.data.home.datasource.ImagePagingDataSource
 import com.threedollar.data.home.datasource.PlacePagingDataSource
@@ -20,8 +20,6 @@ import com.threedollar.domain.home.data.store.AroundStoreModel
 import com.threedollar.domain.home.data.store.BossStoreDetailModel
 import com.threedollar.domain.home.data.store.DeleteResultModel
 import com.threedollar.domain.home.data.store.EditStoreReviewModel
-import com.threedollar.domain.home.data.store.FeedbackExistsModel
-import com.threedollar.domain.home.data.store.FoodTruckReviewModel
 import com.threedollar.domain.home.data.store.ImageContentModel
 import com.threedollar.domain.home.data.store.PostUserStoreModel
 import com.threedollar.domain.home.data.store.ReportReasonsModel
@@ -30,7 +28,6 @@ import com.threedollar.domain.home.data.store.ReviewSortType
 import com.threedollar.domain.home.data.store.SaveImagesModel
 import com.threedollar.domain.home.data.store.UploadFileModel
 import com.threedollar.domain.home.data.store.UserStoreDetailModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.repository.HomeRepository
 import com.threedollar.domain.home.request.PlaceRequest
 import com.threedollar.domain.home.request.PlaceType
@@ -38,12 +35,9 @@ import com.threedollar.domain.home.request.ReportReasonsGroupType
 import com.threedollar.domain.home.request.ReportReviewModelRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.threedollar.network.api.ServerApi
-import com.threedollar.network.data.feedback.FeedbackTypeResponse
 import com.threedollar.network.request.MarketingConsentRequest
-import com.threedollar.network.request.PostFeedbackRequest
 import com.threedollar.network.request.PostStoreVisitRequest
 import com.threedollar.network.request.PushInformationRequest
-import com.threedollar.network.request.StoreReviewRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import okhttp3.MultipartBody
@@ -52,7 +46,6 @@ import javax.inject.Inject
 class HomeRepositoryImpl @Inject constructor(
     private val serverApi: ServerApi,
     private val homeRemoteDataSource: HomeRemoteDataSource,
-    private val sharedPrefUtils: SharedPrefUtils,
 ) :
     HomeRepository {
     override fun getAroundStores(
@@ -121,16 +114,6 @@ class HomeRepositoryImpl @Inject constructor(
             )
         }
 
-    override fun getMyInfo(): Flow<BaseResponse<UserModel>> = homeRemoteDataSource.getMyInfo().map {
-        BaseResponse(
-            ok = it.ok,
-            data = it.data?.asModel(),
-            message = it.message,
-            resultCode = it.resultCode,
-            error = it.error,
-        )
-    }
-
     override fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>> =
         homeRemoteDataSource.putMarketingConsent(MarketingConsentRequest(marketingConsent))
 
@@ -161,26 +144,6 @@ class HomeRepositoryImpl @Inject constructor(
     override fun deleteFavorite(storeId: String): Flow<BaseResponse<String>> =
         homeRemoteDataSource.deleteFavorite(storeId)
 
-    override fun getFeedbackFull(targetType: String, targetId: String): Flow<BaseResponse<List<FoodTruckReviewModel>>> {
-        val feedbackTypeResponseList = sharedPrefUtils.getList<FeedbackTypeResponse>(BOSS_FEED_BACK_LIST)
-        return homeRemoteDataSource.getFeedbackFull(targetType, targetId).map {
-            BaseResponse(
-                ok = it.ok,
-                data = it.data?.map { feedbackCountResponse -> feedbackCountResponse.asModel(feedbackTypeResponseList) },
-                message = it.message,
-                resultCode = it.resultCode,
-                error = it.error,
-            )
-        }
-    }
-
-    override fun postFeedback(targetType: String, targetId: String, postFeedbackRequest: List<String>): Flow<BaseResponse<String>> =
-        homeRemoteDataSource.postFeedback(
-            targetType = targetType,
-            targetId = targetId,
-            postFeedbackRequest = PostFeedbackRequest(postFeedbackRequest),
-        )
-
     override fun deleteStore(storeId: Int, deleteReasonType: String): Flow<BaseResponse<DeleteResultModel>> =
         homeRemoteDataSource.deleteStore(storeId, deleteReasonType).map {
             BaseResponse(
@@ -194,6 +157,9 @@ class HomeRepositoryImpl @Inject constructor(
 
     override fun postStoreVisit(storeId: Int, visitType: String): Flow<BaseResponse<String>> =
         homeRemoteDataSource.postStoreVisit(PostStoreVisitRequest(storeId = storeId, type = visitType))
+
+    override fun deleteStoreVisit(visitId: String): Flow<BaseResponse<String>> =
+        homeRemoteDataSource.deleteStoreVisit(visitId)
 
     override fun deleteImage(imageId: Int): Flow<BaseResponse<String>> = homeRemoteDataSource.deleteImage(imageId)
 
@@ -252,8 +218,8 @@ class HomeRepositoryImpl @Inject constructor(
         ImagePagingDataSource(storeId, serverApi)
     }.flow
 
-    override fun postStoreReview(contents: String, rating: Int?, storeId: Int) =
-        homeRemoteDataSource.postStoreReview(StoreReviewRequest(contents, rating, storeId)).map {
+    override fun postStoreReview(contents: String, rating: Int?, storeId: Int, images: List<UploadFileModel>) =
+        homeRemoteDataSource.postStoreReview(storeReviewCreateRequest(contents, rating, storeId, images)).map {
             BaseResponse(
                 ok = it.ok,
                 data = it.data?.asModel(),
@@ -263,8 +229,8 @@ class HomeRepositoryImpl @Inject constructor(
             )
         }
 
-    override fun putStoreReview(reviewId: Long, contents: String, rating: Int): Flow<BaseResponse<EditStoreReviewModel>> =
-        homeRemoteDataSource.putStoreReview(reviewId, StoreReviewRequest(contents = contents, rating = rating)).map {
+    override fun putStoreReview(reviewId: Long, contents: String, rating: Int, images: List<UploadFileModel>): Flow<BaseResponse<EditStoreReviewModel>> =
+        homeRemoteDataSource.putStoreReview(reviewId, storeReviewUpdateRequest(contents, rating, images)).map {
             BaseResponse(
                 ok = it.ok,
                 data = it.data?.asModel(),
@@ -335,27 +301,6 @@ class HomeRepositoryImpl @Inject constructor(
         PlacePagingDataSource(placeType = placeType.asType(), serverApi = serverApi)
     }.flow
 
-    override fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>>
-        = homeRemoteDataSource.putStickers(storeId, reviewId, stickers)
-
-    override fun postBossStoreReview(storeId: String, contents: String, rating: Int, images: List<UploadFileModel>, feedbacks: List<String>): Flow<BaseResponse<ReviewContentModel>> =
-        homeRemoteDataSource.postBossStoreReview(storeId, contents, rating, images, feedbacks).map {
-            BaseResponse(
-                ok = it.ok,
-                data = it.data?.asModel(),
-                message = it.message,
-                resultCode = it.resultCode,
-                error = it.error,
-            )
-        }
-
-    override fun checkFeedbackExists(targetType: String, targetId: String): Flow<BaseResponse<FeedbackExistsModel>> =
-        homeRemoteDataSource.checkFeedbackExists(targetType, targetId).map { response ->
-            BaseResponse(
-                ok = response.ok,
-                error = response.error,
-                message = response.message,
-                data = response.data?.asModel()
-            )
-        }
+    override fun putStickers(storeId: String, reviewId: String, stickers: List<String>): Flow<BaseResponse<String>> =
+        homeRemoteDataSource.putStickers(storeId, reviewId, stickers)
 }

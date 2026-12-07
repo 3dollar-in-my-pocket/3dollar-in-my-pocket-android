@@ -1,0 +1,67 @@
+package com.zion830.threedollars.ui.home.data
+
+import com.google.gson.Gson
+import com.google.gson.JsonParser
+import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
+import com.threedollar.common.sdui.model.section.home.SDHomeCurationCardsModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeCurationSectionModel
+import com.threedollar.common.serverdriven.model.HomeScreenSection
+import com.threedollar.data.screen.asCurationCardsModel
+import com.threedollar.data.screen.asCurationModel
+import com.threedollar.data.screen.asModel
+import com.threedollar.network.data.screen.HomeCurationCardsResponse
+import com.threedollar.network.data.screen.HomeCurationSectionResponse
+import com.threedollar.network.data.screen.HomeFilterScreenResponse
+
+object HomeCurationTestFixtures {
+    private val gson = Gson()
+
+    fun tabs(fileName: String = "HomeFilterScreen.json"): SDHomeBottomSheetTabsModel = gson.fromJson(
+        read(fileName),
+        HomeFilterScreenResponse::class.java,
+    ).asModel().sections.filterIsInstance<HomeScreenSection.HomeBottomSheetTabSectionModel>().single().tabs
+
+    fun rawTabs(fileName: String): SDHomeBottomSheetTabsModel {
+        val section = JsonParser.parseString(read(fileName)).asJsonObject.getAsJsonArray("sections")
+            .single { it.asJsonObject.get("type").asString == "HOME_BOTTOM_SHEET_TAB" }
+        return gson.fromJson(section, SDHomeBottomSheetTabsModel::class.java)
+    }
+
+    fun section(): SDHomeCurationSectionModel = gson.fromJson(
+        read("HomeCurationSection.json"),
+        HomeCurationSectionResponse::class.java,
+    ).asCurationModel()
+
+    fun cards(): SDHomeCurationCardsModel = gson.fromJson(
+        read("HomeCurationCards.json"),
+        HomeCurationCardsResponse::class.java,
+    ).asCurationCardsModel()
+
+    fun carousel(section: SDHomeCurationSectionModel, carouselId: String): SDHomeSectionItemModel.Carousel =
+        section.items.filterIsInstance<SDHomeSectionItemModel.Carousel>().single { it.carouselId == carouselId }
+
+    fun loadedState(): HomeCurationUiState {
+        val section = section()
+        return HomeCurationUiState(
+            tabs = tabs().tabs,
+            selectedTabId = "CURATION",
+            section = section,
+            carouselState = HomeCarouselsReducer.replace(
+                HomeCarouselsUiState(tabId = "CURATION", location = location, sectionRequestId = 1L),
+                section.items,
+            ),
+        )
+    }
+
+    val location = HomeCurationRequestLocation(
+        mapLatitude = 37.5665,
+        mapLongitude = 126.9780,
+        deviceLatitude = 37.5665,
+        deviceLongitude = 126.9780,
+    )
+
+    private fun read(fileName: String): String = requireNotNull(
+        HomeCurationTestFixtures::class.java.classLoader?.getResourceAsStream("curation/$fileName"),
+    ) { "실서버 fixture를 찾을 수 없습니다: $fileName" }.bufferedReader().use { it.readText() }
+}

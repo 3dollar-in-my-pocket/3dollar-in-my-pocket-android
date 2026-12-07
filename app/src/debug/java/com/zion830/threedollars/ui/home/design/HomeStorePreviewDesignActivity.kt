@@ -58,10 +58,9 @@ class HomeStorePreviewDesignActivity : ComponentActivity() {
                 HomeBottomSheetContent(
                     homeListSection = HomeListSectionModel(),
                     storeScreen = storeScreen,
-                    onCardClick = {},
                     onLoadNextPage = {},
                     fullListTopPx = 0,
-                    storePreview = { showHeaderButtons ->
+                    storePreview = { showHeaderButtons, collapsedContentModifier ->
                         StorePreviewSduiContent(
                             preview = storePreview,
                             isFavorite = false,
@@ -71,6 +70,7 @@ class HomeStorePreviewDesignActivity : ComponentActivity() {
                             onImageClick = { _, _ -> },
                             onAddPhotoClick = {},
                             showHeaderButtons = showHeaderButtons,
+                            collapsedContentModifier = collapsedContentModifier,
                         )
                     },
                 )
@@ -227,7 +227,6 @@ private fun Context.designStoreScreen(): StoreScreenModel {
     )
 }
 
-/** 미리보기 시트는 미리보기 API(SDUI PREVIEW) 로 그리므로 같은 디자인 값을 SDUI 모델로도 만든다. */
 private fun Context.designStorePreview(): SDStorePreviewSectionModel {
     val star = SDUIImage(url = drawableUri(R.drawable.design_store_preview_star), style = SDUIImage.Style(width = 16f, height = 16f))
     val image1 = SDUIImage(url = drawableUri(R.drawable.design_store_preview_image_1), style = SDUIImage.Style(width = 158f, height = 158f))

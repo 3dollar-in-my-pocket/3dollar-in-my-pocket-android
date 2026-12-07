@@ -1,6 +1,6 @@
 package com.threedollar.common.serverdriven.model
 
-import com.threedollar.common.sdui.model.section.SDAdMobSlotHeight
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 
 data class SDScreenModel(
     val sections: List<SDSectionModel> = emptyList(),
@@ -93,7 +93,12 @@ data class SDImageStyleModel(
     val width: Double? = null,
     val height: Double? = null,
     val dimmed: Boolean = false,
-)
+    val alpha: Double = DEFAULT_ALPHA,
+) {
+    companion object {
+        const val DEFAULT_ALPHA = 1.0
+    }
+}
 
 data class SDButtonModel(
     val text: SDTextModel,
@@ -171,9 +176,10 @@ data class SDLocationBoundsModel(
 )
 
 data class HomeListSectionModel(
-    val cards: List<HomeListCardModel> = emptyList(),
+    val cards: List<SDHomeSectionItemModel> = emptyList(),
     val cursor: SDCursorModel? = null,
     val focusBounds: SDLocationBoundsModel? = null,
+    val impressionLog: SDImpressionLogModel? = null,
 )
 
 sealed interface HomeListCardModel {
@@ -192,6 +198,7 @@ sealed interface HomeListCardModel {
         val style: SDSurfaceStyleModel? = null,
         val clickLog: SDClickLogModel? = null,
         val impressionLog: SDImpressionLogModel? = null,
+        val storeInfo: HomeListCardStoreInfoModel? = null,
     ) : HomeListCardModel
 
     data class EmptyCard(
@@ -201,14 +208,6 @@ sealed interface HomeListCardModel {
         val bodies: List<SDTextModel> = emptyList(),
         val style: SDSurfaceStyleModel? = null,
         val impressionLog: SDImpressionLogModel? = null,
-    ) : HomeListCardModel
-
-    data class AdMobCard(
-        override val type: String,
-        override val cardId: String,
-        val clickLog: SDClickLogModel? = null,
-        val impressionLog: SDImpressionLogModel? = null,
-        val heightDp: Int = SDAdMobSlotHeight.MIN_DP,
     ) : HomeListCardModel
 }
 
@@ -251,6 +250,12 @@ sealed interface StoreSectionModel {
         val style: SDSurfaceStyleModel? = null,
     ) : StoreSectionModel
 }
+
+data class HomeListCardStoreInfoModel(
+    val storeId: String,
+    val storeType: String?,
+    val isSubscriber: Boolean,
+)
 
 data class StoreSectionAdditionalInfosModel(
     val type: String = "EMPTY",

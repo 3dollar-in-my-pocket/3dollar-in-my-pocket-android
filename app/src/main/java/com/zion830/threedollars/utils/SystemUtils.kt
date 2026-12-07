@@ -1,5 +1,6 @@
 package com.zion830.threedollars.utils
 
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
 import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.app.Activity
@@ -9,14 +10,11 @@ import android.content.Context.LOCATION_SERVICE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
-import android.location.Address
-import android.location.Geocoder
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.widget.Toast
@@ -36,14 +34,11 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.FutureTarget
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.google.firebase.Firebase
-import com.google.firebase.messaging.messaging
 import com.kakao.sdk.share.ShareClient
 import com.kakao.sdk.template.model.Button
 import com.kakao.sdk.template.model.Content
 import com.kakao.sdk.template.model.FeedTemplate
 import com.kakao.sdk.template.model.Link
-import com.naver.maps.geometry.LatLng
 import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.MainActivity
 import com.zion830.threedollars.R
@@ -52,9 +47,7 @@ import com.zion830.threedollars.ui.login.ui.LoginActivity
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import com.threedollar.common.R as CommonR
-
 
 fun showToast(@StringRes resId: Int) {
     Toast.makeText(
@@ -82,26 +75,28 @@ fun showCustomBlackToast(text: String) {
     }.show()
 }
 
-fun Activity.requestPermissionFirst(permission: String = ACCESS_FINE_LOCATION) {
+val LOCATION_PERMISSIONS: Array<String> = arrayOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
+
+fun Activity.requestPermissionFirst() {
     if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ActivityCompat.requestPermissions(this, arrayOf(permission, POST_NOTIFICATIONS), 0)
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS + POST_NOTIFICATIONS, 0)
         } else {
-            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
         }
     }
 }
 
-fun Activity.requestPermissionIfNeeds(permission: String = ACCESS_FINE_LOCATION) {
+fun Activity.requestPermissionIfNeeds() {
     when {
         isLocationAvailable() -> return
-        ActivityCompat.shouldShowRequestPermissionRationale(this, permission) -> {
-            ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+        ActivityCompat.shouldShowRequestPermissionRationale(this, ACCESS_FINE_LOCATION) -> {
+            ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
         }
 
         else -> {
             if (LegacySharedPrefUtils.isFirstPermissionCheck()) {
-                ActivityCompat.requestPermissions(this, arrayOf(permission), 0)
+                ActivityCompat.requestPermissions(this, LOCATION_PERMISSIONS, 0)
             } else {
                 openPermissionSettingPage()
             }
@@ -109,47 +104,17 @@ fun Activity.requestPermissionIfNeeds(permission: String = ACCESS_FINE_LOCATION)
     }
 }
 
-fun isLocationAvailable(): Boolean =
-    ContextCompat.checkSelfPermission(
-        GlobalApplication.getContext(),
-        ACCESS_FINE_LOCATION
-    ) == PackageManager.PERMISSION_GRANTED
+fun isLocationAvailable(): Boolean = isPreciseLocationAvailable() || isPermissionGranted(ACCESS_COARSE_LOCATION)
 
-/**
- * 기기의 위치 서비스가 켜져 있는지 확인한다.
- *
- * GPS 프로바이더만 확인하면 실내이거나 위치 정확도가 "배터리 절약"으로 설정된 경우
- * 네트워크 측위로는 위치를 받을 수 있는데도 실패로 처리된다.
- */
+fun isPreciseLocationAvailable(): Boolean = isPermissionGranted(ACCESS_FINE_LOCATION)
+
+private fun isPermissionGranted(permission: String): Boolean =
+    ContextCompat.checkSelfPermission(GlobalApplication.getContext(), permission) == PackageManager.PERMISSION_GRANTED
+
 fun isLocationServiceEnabled(): Boolean {
     val locationManager =
         GlobalApplication.getContext().getSystemService(LOCATION_SERVICE) as LocationManager
     return LocationManagerCompat.isLocationEnabled(locationManager)
-}
-
-fun getCurrentLocationName(location: LatLng?): String? {
-    val notFindMsg = GlobalApplication.getContext().getString(CommonR.string.location_no_address)
-    if (location == null) {
-        return notFindMsg
-    }
-
-    val geoCoder = Geocoder(GlobalApplication.getContext(), Locale.KOREA)
-    return try {
-        val addresses: List<Address> =
-            geoCoder.getFromLocation(location.latitude, location.longitude, 1) as List<Address>
-        if (addresses.isEmpty()) {
-            notFindMsg
-        } else {
-            with(addresses[0]) {
-                (0..maxAddressLineIndex).map {
-                    getAddressLine(it)
-                }
-            }.joinToString().substringAfter(" ")
-        }
-    } catch (e: Exception) {
-        Log.e("getCurrentLocationName", e.message ?: "")
-        notFindMsg
-    }
 }
 
 private fun Activity.openPermissionSettingPage() {
@@ -279,21 +244,8 @@ fun NavController.navigateSafe(
     navExtras: Navigator.Extras? = null,
 ) {
     val action = currentDestination?.getAction(resId) ?: graph.getAction(resId)
-    // 현재 fragment의 id와 이동할 fragment의 id가 다르면 화면이동 실행 (같다는 건, 이미 이동이 된 후이기 때문)
     if (action != null && currentDestination?.id != action.destinationId) {
         navigate(resId, args, navOptions, navExtras)
-    }
-}
-
-fun subscribeToTopicFirebase(isSubscribe: Boolean) {
-    if (isSubscribe) {
-        Firebase.messaging.subscribeToTopic("marketing_aos").addOnCompleteListener {
-            if (it.isSuccessful) {
-                if (!LegacySharedPrefUtils.getFirstMarketing()) LegacySharedPrefUtils.setFirstMarketing()
-            }
-        }
-    } else {
-        Firebase.messaging.unsubscribeFromTopic("marketing_aos")
     }
 }
 

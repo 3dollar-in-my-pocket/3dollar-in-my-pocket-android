@@ -1,0 +1,1194 @@
+{
+  "items": [
+    {
+      "type": "BASIC_CARD",
+      "cardId": "S:12806244",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">TH1485 test store</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "metadata": {
+        "primary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">기타, 꼬치, 붕어빵 외 2개</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">도보 1분</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "separator": {
+          "url": "https://storage.threedollars.co.kr/app/rectangle_465.png",
+          "style": {
+            "width": 2.0,
+            "height": 2.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        }
+      },
+      "images": [],
+      "bodies": [],
+      "marker": {
+        "focused": {
+          "image": {
+            "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_focused_27.png",
+            "style": {
+              "width": 38.0,
+              "height": 48.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "style": {
+            "backgroundColor": "#FF5C43"
+          }
+        },
+        "unfocused": {
+          "image": {
+            "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_unfocused_27.png",
+            "style": {
+              "width": 38.0,
+              "height": 48.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "style": {
+            "backgroundColor": "#FF5C43"
+          }
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "link": {
+          "type": "APP_SCHEME",
+          "link": "/store?storeId=12806244&storeType=USER_STORE&view=collapsed"
+        },
+        "clickLog": {
+          "screenName": "home",
+          "objectType": "marker",
+          "objectId": "store",
+          "extraParameters": {
+            "tabId": "DEFAULT",
+            "store_id": "12806244",
+            "store_type": "USER_STORE"
+          },
+          "eventType": "CLICK"
+        }
+      },
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/store?storeId=12806244&storeType=USER_STORE&view=collapsed"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      },
+      "refs": [
+        {
+          "type": "STORE",
+          "storeId": "12806244",
+          "storeType": "USER_STORE"
+        }
+      ],
+      "additionalInfos": {
+        "type": "STORE",
+        "isSubscriber": false,
+        "storeId": "12806244",
+        "storeType": "USER_STORE"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "store",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "store_id": "12806244",
+          "store_type": "USER_STORE",
+          "position": "2"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "store",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "store_id": "12806244",
+          "store_type": "USER_STORE",
+          "position": "2"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "CAROUSEL",
+      "carouselId": "NEW_STORES",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:20px; font-weight:700; color:#0F0F0F\">새롭게 발견한 주변 가게</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "defaultCategoryId": "ALL",
+      "categoryFilters": [],
+      "cards": [
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806286",
+          "image": {
+            "url": "https://storage.dev.threedollars.co.kr/store/v2/v1-462948fc-f7f1-4a61-9ed6-d36d970be1fe.png?width=360&height=360&fit=outside",
+            "style": {
+              "width": 100.0,
+              "height": 100.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">만쥬킹 고속터미널역점</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">2.1km</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0,
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "contextLabel": [
+            {
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">지난달 등록</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806286&storeType=USER_STORE&view=collapsed"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806286",
+              "store_type": "USER_STORE",
+              "position": "1"
+            },
+            "eventType": "CLICK"
+          },
+          "impressionLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806286",
+              "store_type": "USER_STORE",
+              "position": "1"
+            },
+            "eventType": "IMPRESSION"
+          },
+          "refs": []
+        },
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806274",
+          "image": {
+            "url": "https://storage.dev.threedollars.co.kr/store/v2/v1-6529be05-b0fd-477f-84e2-36065e1ffca9.png?width=360&height=360&fit=outside",
+            "style": {
+              "width": 100.0,
+              "height": 100.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">새들러하우스</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">2.4km</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0,
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "contextLabel": [
+            {
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">지난달 등록</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806274&storeType=USER_STORE&view=collapsed"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806274",
+              "store_type": "USER_STORE",
+              "position": "2"
+            },
+            "eventType": "CLICK"
+          },
+          "impressionLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806274",
+              "store_type": "USER_STORE",
+              "position": "2"
+            },
+            "eventType": "IMPRESSION"
+          },
+          "refs": []
+        }
+      ],
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "carousel",
+        "objectId": "curation_carousel",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "carouselId": "NEW_STORES"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "CONTENT_CARD",
+      "cardId": "NEWS:6b03d032fdb9ab52247e1939",
+      "header": {
+        "badge": {
+          "text": {
+            "text": "<span style=\"font-size:12px; font-weight:700; color:#FFFFFF\">🙌 지금 뜨는 가게!</span>",
+            "isHtml": true,
+            "fontColor": "#FFFFFF"
+          },
+          "style": {
+            "backgroundColor": "#0047AB"
+          }
+        },
+        "trailingText": {
+          "text": "<span style=\"font-size:12px; font-weight:400; color:#B7B7B7\">4일 전</span>",
+          "isHtml": true,
+          "fontColor": "#B7B7B7"
+        },
+        "summary": {
+          "leadingImage": {
+            "url": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+            "style": {
+              "width": 60.0,
+              "height": 60.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "overline": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">#카페/디저트 #와플 #문어빵 #땅콩빵 #계란빵 #붕어빵 #분식 #군고구마 #호떡 #국화빵 #꼬치 #전기통닭 #달고나</span>",
+            "isHtml": true,
+            "fontColor": "#B7B7B7"
+          },
+          "title": {
+            "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">ㅗㅎㅎㅎ</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metadata": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/review.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">1개</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            },
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/star_solid.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">5.0</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            },
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">1.0km</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            }
+          ]
+        }
+      },
+      "bodyBlocks": [
+        {
+          "images": [],
+          "text": {
+            "text": "<span style=\"font-size:14px; font-weight:400; color:#2E2E2E\">💬 지금 가장 핫한 이곳, 최근 </span><span style=\"font-size:14px; font-weight:700; color:#2E2E2E\">3명</span><span style=\"font-size:14px; font-weight:400; color:#2E2E2E\">이 다녀갔어요!</span>",
+            "isHtml": true,
+            "fontColor": "#2E2E2E"
+          },
+          "style": {
+            "backgroundColor": "#F4F4F4"
+          }
+        }
+      ],
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/store?storeId=530045&storeType=USER_STORE&view=collapsed"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "home_news_card",
+        "extraParameters": {
+          "tabId": "NEWS",
+          "position": "2",
+          "feed_id": "6b03d032fdb9ab52247e1939",
+          "feed_category": "STORE_VISIT_COUNT_REACHED",
+          "store_id": "530045"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "home_news_card",
+        "extraParameters": {
+          "tabId": "NEWS",
+          "position": "2",
+          "feed_id": "6b03d032fdb9ab52247e1939",
+          "feed_category": "STORE_VISIT_COUNT_REACHED",
+          "store_id": "530045"
+        },
+        "eventType": "CLICK"
+      }
+    },
+    {
+      "type": "ADMOB_CARD",
+      "cardId": "ADMOB:6e68aeb1-6147-4b9f-8a03-c21282c22c06",
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "admob",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "1"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "admob",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "1"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "height": 50,
+      "adUnitId": "ca-app-pub-5385646520024289/3147975229"
+    },
+    {
+      "type": "AD_CARD",
+      "cardId": "AD:111",
+      "title": {
+        "text": "가슴속 3천원 붕어빌리지 오픈",
+        "isHtml": false,
+        "fontColor": "#000000"
+      },
+      "subTitle": {
+        "text": "이세계에선 내가 붕어빵 사장님? 지금 시작하기!",
+        "isHtml": false,
+        "fontColor": "#969696"
+      },
+      "labels": [
+        {
+          "text": {
+            "text": "광고",
+            "isHtml": false,
+            "fontColor": "#FF8181"
+          },
+          "style": {
+            "backgroundColor": "#FFEFEF"
+          }
+        }
+      ],
+      "image": {
+        "url": "https://storage.dev.threedollars.co.kr/popup/v1-7dbc41c5-49ed-4d30-8325-bb96c52e1f05.png?width=240&height=240&fit=outside",
+        "style": {
+          "width": 64.0,
+          "height": 64.0,
+          "dimmed": false,
+          "alpha": 1.0
+        }
+      },
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/browser?url=https://boong-village-dev.3dollarinmypocket.workers.dev"
+      },
+      "adRef": {
+        "type": "AD",
+        "adId": 111,
+        "adGroupId": "boong_vilage"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "advertisement",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "7",
+          "advertisement_id": "111",
+          "advertisement_group_id": "boong_vilage"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "advertisement",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "7",
+          "advertisement_id": "111",
+          "advertisement_group_id": "boong_vilage"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "EMPTY_CARD",
+      "cardId": "EMPTY",
+      "impressionLog": {
+        "eventType": "IMPRESSION",
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "empty",
+        "extraParameters": {}
+      }
+    },
+    {
+      "type": "FUTURE_MODULE",
+      "cardId": "FUTURE:1"
+    }
+  ],
+  "cards": [
+    {
+      "type": "BASIC_CARD",
+      "cardId": "S:12806244",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">TH1485 test store</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "metadata": {
+        "primary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">기타, 꼬치, 붕어빵 외 2개</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "text": {
+              "text": "<span style=\"font-size:14px; font-weight:400; color:#787878\">도보 1분</span>",
+              "isHtml": true,
+              "fontColor": "#787878"
+            },
+            "style": {
+              "backgroundColor": "#FFFFFF"
+            }
+          }
+        ],
+        "separator": {
+          "url": "https://storage.threedollars.co.kr/app/rectangle_465.png",
+          "style": {
+            "width": 2.0,
+            "height": 2.0,
+            "dimmed": false,
+            "alpha": 1.0
+          }
+        }
+      },
+      "images": [],
+      "bodies": [],
+      "marker": {
+        "focused": {
+          "image": {
+            "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_focused_27.png",
+            "style": {
+              "width": 38.0,
+              "height": 48.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "style": {
+            "backgroundColor": "#FF5C43"
+          }
+        },
+        "unfocused": {
+          "image": {
+            "url": "https://storage.threedollars.co.kr/app/marker/boss_mappin_fire_unfocused_27.png",
+            "style": {
+              "width": 38.0,
+              "height": 48.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "style": {
+            "backgroundColor": "#FF5C43"
+          }
+        },
+        "location": {
+          "latitude": 37.4979,
+          "longitude": 127.0276
+        },
+        "link": {
+          "type": "APP_SCHEME",
+          "link": "/store?storeId=12806244&storeType=USER_STORE&view=collapsed"
+        },
+        "clickLog": {
+          "screenName": "home",
+          "objectType": "marker",
+          "objectId": "store",
+          "extraParameters": {
+            "tabId": "DEFAULT",
+            "store_id": "12806244",
+            "store_type": "USER_STORE"
+          },
+          "eventType": "CLICK"
+        }
+      },
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/store?storeId=12806244&storeType=USER_STORE&view=collapsed"
+      },
+      "style": {
+        "backgroundColor": "#FFFFFF"
+      },
+      "refs": [
+        {
+          "type": "STORE",
+          "storeId": "12806244",
+          "storeType": "USER_STORE"
+        }
+      ],
+      "additionalInfos": {
+        "type": "STORE",
+        "isSubscriber": false,
+        "storeId": "12806244",
+        "storeType": "USER_STORE"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "store",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "store_id": "12806244",
+          "store_type": "USER_STORE",
+          "position": "2"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "store",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "store_id": "12806244",
+          "store_type": "USER_STORE",
+          "position": "2"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "CAROUSEL",
+      "carouselId": "NEW_STORES",
+      "header": {
+        "title": {
+          "text": "<span style=\"font-size:20px; font-weight:700; color:#0F0F0F\">새롭게 발견한 주변 가게</span>",
+          "isHtml": true,
+          "fontColor": "#0F0F0F"
+        }
+      },
+      "defaultCategoryId": "ALL",
+      "categoryFilters": [],
+      "cards": [
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806286",
+          "image": {
+            "url": "https://storage.dev.threedollars.co.kr/store/v2/v1-462948fc-f7f1-4a61-9ed6-d36d970be1fe.png?width=360&height=360&fit=outside",
+            "style": {
+              "width": 100.0,
+              "height": 100.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">만쥬킹 고속터미널역점</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">2.1km</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0,
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "contextLabel": [
+            {
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">지난달 등록</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806286&storeType=USER_STORE&view=collapsed"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806286",
+              "store_type": "USER_STORE",
+              "position": "1"
+            },
+            "eventType": "CLICK"
+          },
+          "impressionLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806286",
+              "store_type": "USER_STORE",
+              "position": "1"
+            },
+            "eventType": "IMPRESSION"
+          },
+          "refs": []
+        },
+        {
+          "type": "IMAGE_PREVIEW_CARD",
+          "cardId": "S:12806274",
+          "image": {
+            "url": "https://storage.dev.threedollars.co.kr/store/v2/v1-6529be05-b0fd-477f-84e2-36065e1ffca9.png?width=360&height=360&fit=outside",
+            "style": {
+              "width": 100.0,
+              "height": 100.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "title": {
+            "text": "<span style=\"font-size:14px; font-weight:600; color:#0F0F0F\">새들러하우스</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metricLabel": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#969696\">2.4km</span>",
+                "isHtml": true,
+                "fontColor": "#969696"
+              },
+              "contentSpacing": 2.0,
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "contextLabel": [
+            {
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#FF8181\">지난달 등록</span>",
+                "isHtml": true,
+                "fontColor": "#FF8181"
+              },
+              "style": {
+                "backgroundColor": "#FFFFFF"
+              }
+            }
+          ],
+          "link": {
+            "type": "APP_SCHEME",
+            "link": "/store?storeId=12806274&storeType=USER_STORE&view=collapsed"
+          },
+          "style": {
+            "backgroundColor": "#FFFFFF"
+          },
+          "clickLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806274",
+              "store_type": "USER_STORE",
+              "position": "2"
+            },
+            "eventType": "CLICK"
+          },
+          "impressionLog": {
+            "screenName": "home",
+            "objectType": "card",
+            "objectId": "store",
+            "extraParameters": {
+              "tabId": "DEFAULT",
+              "carouselId": "NEW_STORES",
+              "categoryId": "ALL",
+              "store_id": "12806274",
+              "store_type": "USER_STORE",
+              "position": "2"
+            },
+            "eventType": "IMPRESSION"
+          },
+          "refs": []
+        }
+      ],
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "carousel",
+        "objectId": "curation_carousel",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "carouselId": "NEW_STORES"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "CONTENT_CARD",
+      "cardId": "NEWS:6b03d032fdb9ab52247e1939",
+      "header": {
+        "badge": {
+          "text": {
+            "text": "<span style=\"font-size:12px; font-weight:700; color:#FFFFFF\">🙌 지금 뜨는 가게!</span>",
+            "isHtml": true,
+            "fontColor": "#FFFFFF"
+          },
+          "style": {
+            "backgroundColor": "#0047AB"
+          }
+        },
+        "trailingText": {
+          "text": "<span style=\"font-size:12px; font-weight:400; color:#B7B7B7\">4일 전</span>",
+          "isHtml": true,
+          "fontColor": "#B7B7B7"
+        },
+        "summary": {
+          "leadingImage": {
+            "url": "https://storage.threedollars.co.kr/menu/icon_menu_3x_cake.png?version=1",
+            "style": {
+              "width": 60.0,
+              "height": 60.0,
+              "dimmed": false,
+              "alpha": 1.0
+            }
+          },
+          "overline": {
+            "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">#카페/디저트 #와플 #문어빵 #땅콩빵 #계란빵 #붕어빵 #분식 #군고구마 #호떡 #국화빵 #꼬치 #전기통닭 #달고나</span>",
+            "isHtml": true,
+            "fontColor": "#B7B7B7"
+          },
+          "title": {
+            "text": "<span style=\"font-size:16px; font-weight:700; color:#0F0F0F\">ㅗㅎㅎㅎ</span>",
+            "isHtml": true,
+            "fontColor": "#0F0F0F"
+          },
+          "metadata": [
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/review.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">1개</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            },
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/star_solid.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">5.0</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            },
+            {
+              "image": {
+                "url": "https://storage.threedollars.co.kr/app/location_soild.png",
+                "style": {
+                  "width": 12.0,
+                  "height": 12.0,
+                  "dimmed": false,
+                  "alpha": 1.0
+                }
+              },
+              "imageAlignment": "START",
+              "text": {
+                "text": "<span style=\"font-size:12px; font-weight:500; color:#B7B7B7\">1.0km</span>",
+                "isHtml": true,
+                "fontColor": "#B7B7B7"
+              },
+              "contentSpacing": 2.0
+            }
+          ]
+        }
+      },
+      "bodyBlocks": [
+        {
+          "images": [],
+          "text": {
+            "text": "<span style=\"font-size:14px; font-weight:400; color:#2E2E2E\">💬 지금 가장 핫한 이곳, 최근 </span><span style=\"font-size:14px; font-weight:700; color:#2E2E2E\">3명</span><span style=\"font-size:14px; font-weight:400; color:#2E2E2E\">이 다녀갔어요!</span>",
+            "isHtml": true,
+            "fontColor": "#2E2E2E"
+          },
+          "style": {
+            "backgroundColor": "#F4F4F4"
+          }
+        }
+      ],
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/store?storeId=530045&storeType=USER_STORE&view=collapsed"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "home_news_card",
+        "extraParameters": {
+          "tabId": "NEWS",
+          "position": "2",
+          "feed_id": "6b03d032fdb9ab52247e1939",
+          "feed_category": "STORE_VISIT_COUNT_REACHED",
+          "store_id": "530045"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "home_news_card",
+        "extraParameters": {
+          "tabId": "NEWS",
+          "position": "2",
+          "feed_id": "6b03d032fdb9ab52247e1939",
+          "feed_category": "STORE_VISIT_COUNT_REACHED",
+          "store_id": "530045"
+        },
+        "eventType": "CLICK"
+      }
+    },
+    {
+      "type": "ADMOB_CARD",
+      "cardId": "ADMOB:6e68aeb1-6147-4b9f-8a03-c21282c22c06",
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "admob",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "1"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "admob",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "1"
+        },
+        "eventType": "IMPRESSION"
+      },
+      "height": 50,
+      "adUnitId": "ca-app-pub-5385646520024289/3147975229"
+    },
+    {
+      "type": "AD_CARD",
+      "cardId": "AD:111",
+      "title": {
+        "text": "가슴속 3천원 붕어빌리지 오픈",
+        "isHtml": false,
+        "fontColor": "#000000"
+      },
+      "subTitle": {
+        "text": "이세계에선 내가 붕어빵 사장님? 지금 시작하기!",
+        "isHtml": false,
+        "fontColor": "#969696"
+      },
+      "labels": [
+        {
+          "text": {
+            "text": "광고",
+            "isHtml": false,
+            "fontColor": "#FF8181"
+          },
+          "style": {
+            "backgroundColor": "#FFEFEF"
+          }
+        }
+      ],
+      "image": {
+        "url": "https://storage.dev.threedollars.co.kr/popup/v1-7dbc41c5-49ed-4d30-8325-bb96c52e1f05.png?width=240&height=240&fit=outside",
+        "style": {
+          "width": 64.0,
+          "height": 64.0,
+          "dimmed": false,
+          "alpha": 1.0
+        }
+      },
+      "link": {
+        "type": "APP_SCHEME",
+        "link": "/browser?url=https://boong-village-dev.3dollarinmypocket.workers.dev"
+      },
+      "adRef": {
+        "type": "AD",
+        "adId": 111,
+        "adGroupId": "boong_vilage"
+      },
+      "clickLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "advertisement",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "7",
+          "advertisement_id": "111",
+          "advertisement_group_id": "boong_vilage"
+        },
+        "eventType": "CLICK"
+      },
+      "impressionLog": {
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "advertisement",
+        "extraParameters": {
+          "tabId": "DEFAULT",
+          "position": "7",
+          "advertisement_id": "111",
+          "advertisement_group_id": "boong_vilage"
+        },
+        "eventType": "IMPRESSION"
+      }
+    },
+    {
+      "type": "EMPTY_CARD",
+      "cardId": "EMPTY",
+      "impressionLog": {
+        "eventType": "IMPRESSION",
+        "screenName": "home",
+        "objectType": "card",
+        "objectId": "empty",
+        "extraParameters": {}
+      }
+    },
+    {
+      "type": "FUTURE_MODULE",
+      "cardId": "FUTURE:1"
+    }
+  ]
+}

@@ -2,12 +2,11 @@ package com.threedollar.data.screen
 
 import com.google.gson.Gson
 import com.google.gson.JsonPrimitive
-import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.serverdriven.model.SDClickLogValue
 import com.threedollar.common.serverdriven.model.StoreSectionModel
 import com.threedollar.network.data.screen.HomeListCardHeaderResponse
 import com.threedollar.network.data.screen.HomeListCardMetadataResponse
-import com.threedollar.network.data.screen.HomeListCardResponse
+import com.threedollar.network.data.screen.HomeSectionItemResponse
 import com.threedollar.network.data.screen.HomeListMarkerResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
 import com.threedollar.network.data.screen.SDButtonResponse
@@ -75,7 +74,7 @@ class HomeBottomSheetScreenMapperTest {
         )
 
         val model = response.asModel()
-        val card = model.cards.single() as HomeListCardModel.BasicCard
+        val card = model.cards.single().basic
 
         assertEquals("강남역 붕어빵", card.header.title?.text)
         assertEquals("붕어빵", card.metadata.primary.single().text.text)
@@ -91,16 +90,16 @@ class HomeBottomSheetScreenMapperTest {
     fun homeListSectionMapper_mapsBasicCardAndIgnoresUnsupportedTypes() {
         val response = HomeListSectionResponse(
             cards = listOf(
-                HomeListCardResponse(
+                HomeSectionItemResponse(
                     type = "BASIC_CARD",
                     cardId = "S:100186",
-                    header = HomeListCardHeaderResponse(
+                    header = jsonHeader(HomeListCardHeaderResponse(
                         title = SDTextResponse.fromText(text = "강남역 0번 출구 앞 붕어빵", fontColor = "#0F0F0F"),
                         badge = SDImageResponse(
                             url = "https://example.com/new.png",
                             style = SDImageStyleResponse(width = 14.0, height = 14.0),
                         ),
-                    ),
+                    )),
                     metadata = HomeListCardMetadataResponse(
                         primary = listOf(chip("붕어빵"), chip("4.6 (23)")),
                         secondary = listOf(chip("영업 중"), chip("1km +"), chip("최근 방문 5명")),
@@ -126,13 +125,13 @@ class HomeBottomSheetScreenMapperTest {
                         extraParameters = mapOf("STORE_ID" to JsonPrimitive(100186)),
                     ),
                 ),
-                HomeListCardResponse(type = "UNKNOWN_CARD", cardId = "ignored"),
+                HomeSectionItemResponse(type = "UNKNOWN_CARD", cardId = "ignored"),
             ),
             cursor = SDCursorResponse(nextCursor = "next", hasMore = true),
         )
 
         val model = response.asModel()
-        val card = model.cards.single() as HomeListCardModel.BasicCard
+        val card = model.cards.single().basic
 
         assertEquals("next", model.cursor?.nextCursor)
         assertEquals(true, model.cursor?.hasMore)
@@ -156,10 +155,10 @@ class HomeBottomSheetScreenMapperTest {
         val longStoreId = 855453324337299456L
         val response = HomeListSectionResponse(
             cards = listOf(
-                HomeListCardResponse(
+                HomeSectionItemResponse(
                     type = "BASIC_CARD",
                     cardId = "S:$longStoreId",
-                    header = HomeListCardHeaderResponse(title = SDTextResponse.fromText("long id store")),
+                    header = jsonHeader(HomeListCardHeaderResponse(title = SDTextResponse.fromText("long id store"))),
                     marker = HomeListMarkerResponse(
                         location = SDLocationResponse(latitude = 37.1, longitude = 127.2),
                     ),
@@ -174,7 +173,7 @@ class HomeBottomSheetScreenMapperTest {
             ),
         )
 
-        val card = response.asModel().cards.single() as HomeListCardModel.BasicCard
+        val card = response.asModel().cards.single().basic
 
         assertEquals(longStoreId, card.impressionLog?.extraParameters?.get("STORE_ID")?.anyValue)
     }
@@ -183,7 +182,7 @@ class HomeBottomSheetScreenMapperTest {
     fun homeListSectionMapper_mapsAdMobTypeAlias() {
         val response = HomeListSectionResponse(
             cards = listOf(
-                HomeListCardResponse(
+                HomeSectionItemResponse(
                     type = "AD_MOB",
                     cardId = "ad-1",
                     clickLog = clickLog("card", "ad"),
@@ -197,18 +196,15 @@ class HomeBottomSheetScreenMapperTest {
             ),
         )
 
-        val card = response.asModel().cards.single() as HomeListCardModel.AdMobCard
+        val card = response.asModel().cards.single().adMob
 
-        assertEquals("AD_MOB", card.type)
         assertEquals("ad-1", card.cardId)
         assertEquals("ad", card.clickLog?.objectId)
         assertEquals("IMPRESSION", card.impressionLog?.eventType)
     }
 
-    // TH-1431 TC1
     @Test
     fun `TH1431_TC1_ADMOB_CARD의_height를_광고슬롯높이로_매핑한다`() {
-        // Given
         val response = Gson().fromJson(
             """
             {
@@ -220,44 +216,34 @@ class HomeBottomSheetScreenMapperTest {
             HomeListSectionResponse::class.java,
         )
 
-        // When
-        val card = response.asModel().cards.single() as HomeListCardModel.AdMobCard
+        val card = response.asModel().cards.single().adMob
 
-        // Then
-        assertEquals(100, card.heightDp)
+        assertEquals(100, card.height)
     }
 
-    // TH-1431 TC3
     @Test
     fun `TH1431_TC3_height가_다른_ADMOB_CARD는_카드마다_자기높이를_가진다`() {
-        // Given
         val response = HomeListSectionResponse(
             cards = listOf(
-                HomeListCardResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 50),
-                HomeListCardResponse(type = "ADMOB_CARD", cardId = "ADMOB:2", height = 250),
+                HomeSectionItemResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 50),
+                HomeSectionItemResponse(type = "ADMOB_CARD", cardId = "ADMOB:2", height = 250),
             ),
         )
 
-        // When
-        val heights = response.asModel().cards.map { (it as HomeListCardModel.AdMobCard).heightDp }
+        val heights = response.asModel().cards.map { it.adMob.height }
 
-        // Then
         assertEquals(listOf(50, 250), heights)
     }
 
-    // TH-1431 TC4
     @Test
     fun `TH1431_TC4_ADMOB_CARD의_height가_50미만이면_50으로_매핑한다`() {
-        // Given
         val response = HomeListSectionResponse(
-            cards = listOf(HomeListCardResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 20)),
+            cards = listOf(HomeSectionItemResponse(type = "ADMOB_CARD", cardId = "ADMOB:1", height = 20)),
         )
 
-        // When
-        val card = response.asModel().cards.single() as HomeListCardModel.AdMobCard
+        val card = response.asModel().cards.single().adMob
 
-        // Then
-        assertEquals(50, card.heightDp)
+        assertEquals(50, card.height)
     }
 
     @Test
@@ -291,7 +277,7 @@ class HomeBottomSheetScreenMapperTest {
             HomeListSectionResponse::class.java,
         )
 
-        val card = response.asModel().cards.single() as HomeListCardModel.BasicCard
+        val card = response.asModel().cards.single().basic
 
         assertEquals("BOLD", card.header.title?.fontWeight)
         assertEquals("NORMAL", card.metadata.secondary[0].text.fontWeight)

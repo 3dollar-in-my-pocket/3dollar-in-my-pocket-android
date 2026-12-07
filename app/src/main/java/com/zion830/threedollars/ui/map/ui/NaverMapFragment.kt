@@ -44,8 +44,7 @@ import com.naver.maps.map.overlay.OverlayImage
 import com.naver.maps.map.util.FusedLocationSource
 import com.threedollar.common.serverdriven.ext.displayText
 import com.threedollar.common.utils.SharedPrefUtils
-import com.threedollar.domain.home.data.store.ContentModel
-import com.threedollar.domain.home.data.store.MarkerModel
+import com.threedollar.domain.home.data.advertisement.AdvertisementModelV2
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
@@ -53,7 +52,9 @@ import com.zion830.threedollars.GlobalApplication
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.FragmentNaverMapBinding
 import com.zion830.threedollars.ui.dialog.MarkerClickDialog
+import com.zion830.threedollars.ui.home.ui.markerAlpha
 import com.zion830.threedollars.ui.home.ui.markerChipForSelection
+import com.zion830.threedollars.ui.map.ui.locationad.LocationAdOverlay
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.NaverMapUtils.DEFAULT_DISTANCE_M
 import com.zion830.threedollars.utils.NaverMapUtils.calculateDistance
@@ -62,11 +63,9 @@ import com.zion830.threedollars.utils.TouchableWrapper
 import com.zion830.threedollars.utils.isLocationServiceEnabled
 import com.zion830.threedollars.utils.isLocationAvailable
 import com.zion830.threedollars.utils.requestPermissionIfNeeds
-import com.zion830.threedollars.utils.urlToBitmap
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import com.threedollar.common.analytics.GALogMonitor
 
@@ -87,25 +86,18 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
     private val markers = arrayListOf<Marker>()
 
+    private val homeListMarkerImageTargets = mutableMapOf<Marker, CustomTarget<Bitmap>>()
+
+    private var landingStoreMarker: Marker? = null
+
     var listener: OnMapTouchListener? = null
+
+    private var touchableWrapper: TouchableWrapper? = null
 
     private var isShowOverlay = true
 
-    /**
-     * 지도가 최초 카메라 위치로 이동했는지 여부.
-     *
-     * 지도 SDK는 준비 직후 자체 기본 위치(서울시청)에 카메라를 두고 변경 이벤트를 발생시킨다.
-     * 이 값을 저장된 지도 위치로 남기면 다음 실행에서 현재 위치를 요청하지 않고 그 위치로 이동해버리므로,
-     * 실제 위치가 정해지기 전까지는 [mapPosition]을 갱신하지 않는다.
-     */
     private var isInitialCameraPlaced = false
 
-    /**
-     * 서버가 내려준 최초 지도 줌 레벨.
-     *
-     * 첫 카메라 배치보다 응답이 먼저 도착하면 그 배치에 함께 적용하고, 늦게 도착하면 줌만 따로 맞춘다.
-     * 어느 쪽이든 최초 1회만 적용하고, 이후 사용자가 조작한 줌은 건드리지 않는다.
-     */
     private var initialZoomLevel: Double? = null
     private var isInitialZoomLevelApplied = false
 
@@ -130,7 +122,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
             }
         mapFragment.getMapAsync(this)
 
-        val frameLayout = TouchableWrapper(requireActivity(), null, 0, listener)
+        val frameLayout = TouchableWrapper(requireActivity(), null, 0, listener).also { touchableWrapper = it }
         frameLayout.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
@@ -153,6 +145,12 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         initMapUiSetting(map)
     }
 
+    override fun onDestroyView() {
+        naverMap = null
+        touchableWrapper = null
+        super.onDestroyView()
+    }
+
     private fun initMapUiSetting(map: NaverMap) {
         binding.btnFindLocation.setOnClickListener {
             FirebaseAnalytics.getInstance(requireContext()).logEvent(CLICK_CURRENT_LOCATION_EVENT, Bundle())
@@ -172,37 +170,34 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
             if (isInitialCameraPlaced) {
                 mapPosition.value = map.cameraPosition.target
             }
-            map.contentBounds.let {
-                val northWest = it.northWest
-                val southEast = it.southEast
-                val distanceM = calculateDistance(northWest, southEast)
-
-                mapViewPortDistance.value = distanceM.toDouble()
-            }
+            currentViewportDistanceM()?.let { mapViewPortDistance.value = it }
         }
         if (isShowOverlay) {
             val storeMarker = GlobalApplication.storeMarker ?: return
             if (storeMarker.image.url.isNotEmpty()) {
-                lifecycleScope.launch(Dispatchers.Main) {
-                    try {
-                        storeMarker.image.url.let {
-                            map.locationOverlay.icon = OverlayImage.fromBitmap(
-                                withContext(Dispatchers.IO) {
-                                    it.urlToBitmap().get()
-                                })
-                        }
-                        map.locationOverlay.iconWidth = context?.convertDpToPx(44f)?.toInt() ?: 44
-                        map.locationOverlay.iconHeight = context?.convertDpToPx(48f)?.toInt() ?: 48
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-                map.locationOverlay.setOnClickListener {
+                applyLocationAdvertisement(map, storeMarker)
+            }
+        }
+    }
+
+    private fun applyLocationAdvertisement(map: NaverMap, storeMarker: AdvertisementModelV2) {
+        val viewOwner = viewLifecycleOwnerLiveData.value ?: return
+        val context = requireContext().applicationContext
+        viewOwner.lifecycleScope.launch(Dispatchers.Main) {
+            try {
+                val icon = LocationAdOverlay.createIcon(
+                    context = context,
+                    imageUrl = storeMarker.image.url,
+                    serverWidthDp = storeMarker.image.width,
+                    serverHeightDp = storeMarker.image.height,
+                )
+                LocationAdOverlay.apply(map, icon, lastTouchPoint = { touchableWrapper?.lastTouchDownPoint }) {
                     onAdMarkerClicked?.invoke(storeMarker.advertisementId)
                     val dialog = MarkerClickDialog(latLng = currentPosition.value ?: LatLng.INVALID)
                     dialog.show(parentFragmentManager, dialog.tag)
-                    return@setOnClickListener false
                 }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
@@ -220,98 +215,24 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         )
     }
 
+    fun updateLandingStoreMarker(@DrawableRes drawableRes: Int, position: LatLng?) {
+        if (position == null || naverMap == null) {
+            landingStoreMarker?.map = null
+            landingStoreMarker = null
+            return
+        }
+        val marker = landingStoreMarker ?: Marker().also { landingStoreMarker = it }
+        marker.position = position
+        marker.icon = OverlayImage.fromResource(drawableRes)
+        marker.map = naverMap
+    }
+
     fun clearMarker() {
         markers.forEach {
             it.map = null
         }
         markers.clear()
-    }
-
-    fun updateMarkerIcon(@DrawableRes drawableRes: Int, position: Int, markerModel: MarkerModel?, isSelected: Boolean) {
-        if (markers.size > position) {
-            if (markerModel == null) {
-                markers[position].icon = OverlayImage.fromResource(drawableRes)
-                markers[position].map = naverMap
-            } else {
-                Glide.with(requireContext())
-                    .asBitmap()
-                    .load(
-                        if (isSelected) {
-                            markerModel.selected.imageUrl
-                        } else {
-                            markerModel.unSelected.imageUrl
-                        }
-                    )
-                    .into(object : CustomTarget<Bitmap>() {
-                        override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                            markers[position].icon = OverlayImage.fromBitmap(resource)
-                        }
-
-                        override fun onLoadCleared(placeholder: Drawable?) {
-                            // 로드가 취소되거나 메모리가 정리될 때 호출됩니다.
-                        }
-                    })
-
-                val markerWidth = if (isSelected) {
-                    markerModel.selected.width
-                } else {
-                    markerModel.unSelected.width
-                }
-                val markerHeight = if (isSelected) {
-                    markerModel.selected.height
-                } else {
-                    markerModel.unSelected.height
-                }
-
-                markers[position].width = context?.convertDpToPx(markerWidth.toFloat())?.toInt() ?: markers[position].width
-                markers[position].height = context?.convertDpToPx(markerHeight.toFloat())?.toInt() ?: markers[position].height
-                markers[position].map = naverMap
-            }
-        }
-    }
-
-    fun addStoreMarkers(
-        @DrawableRes drawableRes: Int,
-        list: List<ContentModel>,
-        onClick: (marker: ContentModel) -> Unit = {}
-    ) {
-        if (naverMap == null) {
-            return
-        }
-
-        markers.forEach { it.map = null }
-        markers.clear()
-
-        val newMarkers = list.map { item ->
-            Marker().apply {
-                this.position = LatLng(item.storeModel.locationModel.latitude, item.storeModel.locationModel.longitude)
-                this.tag = item.storeModel.storeId
-                if (item.markerModel == null) {
-                    this.icon = OverlayImage.fromResource(drawableRes)
-                } else {
-                    Glide.with(requireContext())
-                        .asBitmap()
-                        .load(item.markerModel!!.unSelected.imageUrl)
-                        .into(object : CustomTarget<Bitmap>() {
-                            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                                this@apply.icon = OverlayImage.fromBitmap(resource)
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                                // 로드가 취소되거나 메모리가 정리될 때 호출됩니다.
-                            }
-                        })
-                    this.width = context?.convertDpToPx(item.markerModel!!.unSelected.width.toFloat())?.toInt() ?: this.width
-                    this.height = context?.convertDpToPx(item.markerModel!!.unSelected.height.toFloat())?.toInt() ?: this.height
-                }
-                this.map = naverMap
-                setOnClickListener {
-                    onClick(item)
-                    true
-                }
-            }
-        }
-        markers.addAll(newMarkers)
+        homeListMarkerImageTargets.clear()
     }
 
     fun addHomeListMarkers(
@@ -325,6 +246,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
         markers.forEach { it.map = null }
         markers.clear()
+        homeListMarkerImageTargets.clear()
 
         val newMarkers = list.map { item ->
             Marker().apply {
@@ -359,6 +281,8 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         chip: SDChipModel?,
         @DrawableRes drawableRes: Int,
     ) {
+        marker.alpha = chip.markerAlpha()
+        homeListMarkerImageTargets.remove(marker)
         val image = chip?.image
         if (image != null) {
             loadMarkerImage(marker, image)
@@ -376,16 +300,19 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     }
 
     private fun loadMarkerImage(marker: Marker, image: SDImageModel) {
+        val target = object : CustomTarget<Bitmap>() {
+            override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
+                if (homeListMarkerImageTargets[marker] !== this) return
+                marker.icon = OverlayImage.fromBitmap(resource)
+            }
+
+            override fun onLoadCleared(placeholder: Drawable?) = Unit
+        }
+        homeListMarkerImageTargets[marker] = target
         Glide.with(requireContext())
             .asBitmap()
             .load(image.url)
-            .into(object : CustomTarget<Bitmap>() {
-                override fun onResourceReady(resource: Bitmap, transition: Transition<in Bitmap>?) {
-                    marker.icon = OverlayImage.fromBitmap(resource)
-                }
-
-                override fun onLoadCleared(placeholder: Drawable?) = Unit
-            })
+            .into(target)
         image.style?.width?.let { marker.width = context?.convertDpToPx(it.toFloat())?.toInt() ?: marker.width }
         image.style?.height?.let { marker.height = context?.convertDpToPx(it.toFloat())?.toInt() ?: marker.height }
     }
@@ -445,11 +372,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         markers.addAll(newMarkers)
     }
 
-    /**
-     * 현재 위치를 받아 카메라를 옮긴다.
-     *
-     * @param zoomLevel 이동하면서 함께 적용할 줌 레벨. null 이면 현재 줌을 유지한다.
-     */
     @SuppressLint("MissingPermission")
     fun moveToCurrentLocation(
         showAnim: Boolean = false,
@@ -518,11 +440,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         sharedPrefUtils.saveUserLastLocation(latitude = position.latitude, longitude = position.longitude)
     }
 
-    /**
-     * 마지막으로 확인된 사용자 위치. 저장된 값이 없으면 null.
-     *
-     * 위치 획득에 실패했을 때 서울 중심 좌표로 떨어지기 전에 우선 사용한다.
-     */
     fun getCachedUserLocation(): LatLng? =
         sharedPrefUtils.getUserLastLocation()?.let { (latitude, longitude) -> LatLng(latitude, longitude) }
 
@@ -550,12 +467,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     private fun Location.toLatLng(): LatLng = LatLng(latitude, longitude)
 
     private companion object {
-        /**
-         * 위치 수신 대기 시간.
-         *
-         * 실내나 측위가 느린 환경에서 5초는 첫 fix를 받기에 부족해 기본 위치로 떨어지는 경우가 잦았다.
-         * iOS는 타임아웃 없이 첫 fix까지 기다린다.
-         */
         const val CURRENT_LOCATION_TIMEOUT_MILLIS = 10_000L
         const val CLICK_CURRENT_LOCATION_EVENT = "click_current_location"
     }
@@ -564,12 +475,6 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         isShowOverlay = isVisible
     }
 
-    /**
-     * 서버가 내려준 최초 지도 줌 레벨을 적용한다.
-     *
-     * 아직 첫 카메라 배치 전이면 값만 보관했다가 그 배치에 함께 적용하고,
-     * 이미 배치된 뒤라면 줌만 애니메이션으로 맞춘다.
-     */
     fun applyInitialZoomLevel(zoomLevel: Double) {
         if (isInitialZoomLevelApplied) return
 
@@ -588,6 +493,11 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
         isInitialCameraPlaced = true
         naverMap?.moveCamera(cameraUpdateForMove(position, zoomLevel))
+    }
+
+    fun currentViewportDistanceM(): Double? {
+        val bounds = naverMap?.contentBounds ?: return null
+        return NaverMapUtils.searchDistanceM(calculateDistance(bounds.northWest, bounds.southEast).toDouble())
     }
 
     fun moveCameraWithAnim(position: LatLng, zoomLevel: Double? = null) {
@@ -630,9 +540,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         return CameraUpdate.scrollAndZoomTo(position, zoomLevel)
     }
 
-    open fun onMyLocationLoaded(position: LatLng) {
-        // do nothing
-    }
+    open fun onMyLocationLoaded(position: LatLng) = Unit
 
     fun getMapCenterLatLng() = naverMap?.cameraPosition?.target ?: NaverMapUtils.DEFAULT_LOCATION
 

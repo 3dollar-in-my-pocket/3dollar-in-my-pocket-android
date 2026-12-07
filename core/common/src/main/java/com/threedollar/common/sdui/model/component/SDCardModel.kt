@@ -8,6 +8,8 @@ import com.threedollar.common.sdui.model.element.SDTextModel
 
 enum class SDCardType {
     IMAGE_PREVIEW_CARD,
+    ADMOB_CARD,
+    AD_CARD,
     UNKNOWN
 }
 
@@ -25,7 +27,8 @@ data class ImagePreviewCardModel(
     val link: SDLink?,
     val style: Style?,
     val refs: List<Ref>?,
-    val clickLog: SDLogModel? = null
+    val clickLog: SDLogModel? = null,
+    val impressionLog: SDLogModel? = null
 ) : SDCardModel {
     override val type: SDCardType get() = SDCardType.IMAGE_PREVIEW_CARD
 
@@ -38,6 +41,30 @@ data class ImagePreviewCardModel(
         val storeId: String?,
         val storeType: String?
     )
+}
+
+data class SDAdMobCardModel(
+    override val cardId: String,
+    val height: Int,
+    val adUnitId: String? = null,
+    val clickLog: SDLogModel? = null,
+    val impressionLog: SDLogModel? = null
+) : SDCardModel {
+    override val type: SDCardType get() = SDCardType.ADMOB_CARD
+}
+
+data class SDAdCardModel(
+    override val cardId: String,
+    val title: SDTextModel? = null,
+    val subTitle: SDTextModel? = null,
+    val labels: List<SDChipModel>? = null,
+    val image: SDImageModel? = null,
+    val trailingIcon: SDImageModel? = null,
+    val link: SDLink? = null,
+    val clickLog: SDLogModel? = null,
+    val impressionLog: SDLogModel? = null
+) : SDCardModel {
+    override val type: SDCardType get() = SDCardType.AD_CARD
 }
 
 data class SDUnknownCardModel(

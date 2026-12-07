@@ -12,6 +12,5 @@ fun Context.openUrl(url: String?) {
         val intent = Intent(Intent.ACTION_VIEW, url.toUri())
         startActivity(intent)
     } catch (_: Exception) {
-        // do nothing
     }
 }

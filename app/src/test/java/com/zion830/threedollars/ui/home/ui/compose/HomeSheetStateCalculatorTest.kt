@@ -169,4 +169,111 @@ class HomeSheetStateCalculatorTest {
 
         assertEquals(0f, HomeSheetStateCalculator.fullListProgress(588f, anchors), 0f)
     }
+
+    private val minimizedPeekHeightPx = HomeSheetLayout.minimizedPeekHeightDp(hasTabs = true).toInt()
+    private val threeStepAnchors = HomeSheetStateCalculator.anchors(
+        containerHeightPx = 812,
+        fullListTopPx = 188,
+        collapsedPeekHeightPx = collapsedPeekHeightPx,
+        minimizedPeekHeightPx = minimizedPeekHeightPx,
+    )
+
+    @Test
+    fun `TH1535_TC1_홈첫진입이면_시트는_기존_기본높이다`() {
+        val initialValue = HomeSheetStateCalculator.initialValue
+
+        val visibleHeight = HomeSheetStateCalculator.visibleHeight(
+            containerHeightPx = 812,
+            currentOffset = threeStepAnchors.offsetOf(initialValue),
+        )
+
+        assertEquals(HomeSheetValue.Collapsed, initialValue)
+        assertEquals(collapsedPeekHeightPx.toFloat(), visibleHeight, 0f)
+    }
+
+    @Test
+    fun `TH1535_TC2_기본높이에서_아래로_드래그하면_핸들과_탭만_보이는_접힘으로_멈춘다`() {
+        val draggedOffset = threeStepAnchors.collapsedOffset + DRAG_PX
+
+        val settled = HomeSheetStateCalculator.settleValueAfterDrag(
+            currentOffset = draggedOffset,
+            anchors = threeStepAnchors,
+            totalDragY = DRAG_PX,
+            dragThresholdPx = DRAG_THRESHOLD_PX,
+        )
+        val flung = HomeSheetStateCalculator.settleValue(
+            currentOffset = draggedOffset,
+            anchors = threeStepAnchors,
+            velocityY = FLING_VELOCITY,
+        )
+
+        assertEquals(HomeSheetValue.Minimized, settled)
+        assertEquals(HomeSheetValue.Minimized, flung)
+        assertEquals(80f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = true), 0f)
+        assertEquals(24f, HomeSheetLayout.minimizedPeekHeightDp(hasTabs = false), 0f)
+    }
+
+    @Test
+    fun `TH1535_TC3_접힘상태의_보이는높이는_접힘높이라_버튼이_시트를_따라_내려간다`() {
+        val minimizedOffset = threeStepAnchors.offsetOf(HomeSheetValue.Minimized)
+
+        val visibleHeight = HomeSheetStateCalculator.visibleHeight(
+            containerHeightPx = 812,
+            currentOffset = minimizedOffset,
+        )
+
+        assertEquals(minimizedPeekHeightPx.toFloat(), visibleHeight, 0f)
+        assertEquals(minimizedOffset, threeStepAnchors.clamp(812f), 0f)
+    }
+
+    @Test
+    fun `TH1535_TC4_접힘에서_위로_드래그하면_기본높이로_돌아온다`() {
+        val draggedOffset = threeStepAnchors.minimizedOffset - DRAG_PX
+
+        val settled = HomeSheetStateCalculator.settleValueAfterDrag(
+            currentOffset = draggedOffset,
+            anchors = threeStepAnchors,
+            totalDragY = -DRAG_PX,
+            dragThresholdPx = DRAG_THRESHOLD_PX,
+        )
+        val flung = HomeSheetStateCalculator.settleValue(
+            currentOffset = draggedOffset,
+            anchors = threeStepAnchors,
+            velocityY = -FLING_VELOCITY,
+        )
+
+        assertEquals(HomeSheetValue.Collapsed, settled)
+        assertEquals(HomeSheetValue.Collapsed, flung)
+    }
+
+    @Test
+    fun `TH1535_TC5_접힘에서_기본높이를_넘겨_크게_올리면_전체높이로_올라간다`() {
+        val largeDragY = -(threeStepAnchors.minimizedOffset - threeStepAnchors.collapsedOffset + DRAG_PX)
+        val draggedOffset = threeStepAnchors.minimizedOffset + largeDragY
+
+        val settled = HomeSheetStateCalculator.settleValueAfterDrag(
+            currentOffset = draggedOffset,
+            anchors = threeStepAnchors,
+            totalDragY = largeDragY,
+            dragThresholdPx = DRAG_THRESHOLD_PX,
+        )
+
+        assertEquals(HomeSheetValue.FullList, settled)
+    }
+
+    @Test
+    fun `TH1535_TC7_접힘에서_미리보기를_열었다_닫으면_접힘으로_복귀한다`() {
+        val previousListValue = HomeSheetValue.Minimized
+
+        val restored = HomeSheetStateCalculator.restoreAfterPreview(previousListValue)
+
+        assertEquals(HomeSheetValue.Minimized, restored)
+        assertEquals(threeStepAnchors.minimizedOffset, threeStepAnchors.offsetOf(restored), 0f)
+    }
+
+    private companion object {
+        const val DRAG_PX = 40f
+        const val DRAG_THRESHOLD_PX = 24f
+        const val FLING_VELOCITY = 1_300f
+    }
 }

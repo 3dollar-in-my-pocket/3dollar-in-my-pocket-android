@@ -7,9 +7,13 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -17,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import base.compose.Pink
 import com.zion830.threedollars.core.ui.component.compose.components.FlowWithLifecycleEffect
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreTabSectionDefaults
+import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailAdLoadPolicy
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailDestination
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiEffect
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiIntent
@@ -24,14 +29,6 @@ import com.zion830.threedollars.ui.storeDetail.sdui.viewModel.StoreDetailSduiVie
 import com.zion830.threedollars.ui.storeDetail.user.ui.compose.StoreDetailDisplayItemOverlay
 import kotlinx.coroutines.launch
 
-/**
- * [StoreDetailSduiViewModel] 과 [StoreDetailSduiContent] 를 잇는다. 효과 중 스크롤은 여기서, 나머지는 [navigator] 가 처리한다.
- *
- * @param listState 홈 시트처럼 네비를 [StoreDetailSduiNavigationBarRoute] 로 따로 그리면 같은 상태를 넘겨야 가게명 fade 가 맞는다.
- * @param inSheet [StoreDetailSduiContent] 참고.
- * @param collectEffects 홈 시트는 미리보기(tip)에서도 액션을 처리해야 해서 [StoreDetailSduiEffects] 를 시트 밖에서 항상 수집한다.
- * 이때 여기서 또 수집하면 효과를 나눠 받으므로 false 로 둔다.
- */
 @Composable
 fun StoreDetailSduiRoute(
     viewModel: StoreDetailSduiViewModel,
@@ -46,8 +43,18 @@ fun StoreDetailSduiRoute(
     placeholderHeader: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var canLoadThreadPost by remember(state.storeId) { mutableStateOf(StoreDetailAdLoadPolicy.initial(isDisplayed)) }
+    LaunchedEffect(state.storeId, isDisplayed) {
+        canLoadThreadPost = StoreDetailAdLoadPolicy.next(canLoad = canLoadThreadPost, isDisplayed = isDisplayed)
+    }
+    val currentIsDisplayed = rememberUpdatedState(isDisplayed)
+    val currentCanLoadThreadPost = rememberUpdatedState(canLoadThreadPost)
     val slots = remember(viewModel) {
-        storeDetailSduiSlots(onAdClick = { viewModel.dispatch(StoreDetailSduiUiIntent.OnAdClick(it)) })
+        storeDetailSduiSlots(
+            onAdClick = { viewModel.dispatch(StoreDetailSduiUiIntent.OnAdClick(it)) },
+            isDisplayed = { currentIsDisplayed.value },
+            canLoadThreadPost = { currentCanLoadThreadPost.value },
+        )
     }
 
     if (collectEffects) {
@@ -91,9 +98,6 @@ fun StoreDetailSduiRoute(
     }
 }
 
-/**
- * 홈 시트용 상단 네비. 시트 밖 고정 위치에 그려 시트가 올라오는 동안 fade 로 나타나게 한다.
- */
 @Composable
 fun StoreDetailSduiNavigationBarRoute(
     viewModel: StoreDetailSduiViewModel,
@@ -113,22 +117,26 @@ fun StoreDetailSduiNavigationBarRoute(
     )
 }
 
-/**
- * 상세 ViewModel 의 효과(이동·다이얼로그·토스트·섹션 스크롤)를 처리한다. 효과는 한 곳에서만 수집해야 한다.
- */
 @Composable
 fun StoreDetailSduiEffects(
     viewModel: StoreDetailSduiViewModel,
     navigator: StoreDetailSduiNavigator,
     listState: LazyListState,
+    onExpandDetail: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val tabHeightPx = with(LocalDensity.current) { SDStoreTabSectionDefaults.Height.roundToPx() }
+    val scrollTo: (Int) -> Unit = { index ->
+        scope.launch { listState.scrollToSection(index, viewModel.state.value.sections, tabHeightPx) }
+    }
     FlowWithLifecycleEffect(viewModel.effect) { effect ->
-        if (effect is StoreDetailSduiUiEffect.ScrollToSection) {
-            scope.launch { listState.scrollToSection(effect.index, viewModel.state.value.sections, tabHeightPx) }
-        } else {
-            navigator.handleEffect(effect)
+        when (effect) {
+            is StoreDetailSduiUiEffect.ScrollToSection -> scrollTo(effect.index)
+            is StoreDetailSduiUiEffect.ExpandDetail -> {
+                onExpandDetail()
+                effect.scrollIndex?.let(scrollTo)
+            }
+            else -> navigator.handleEffect(effect)
         }
     }
 }

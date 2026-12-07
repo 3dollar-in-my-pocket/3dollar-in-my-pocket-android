@@ -3,6 +3,7 @@ package com.zion830.threedollars.ui.storeDetail.user.ui
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.lifecycle.Lifecycle
@@ -17,20 +18,28 @@ import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ParameterName
 import com.threedollar.common.analytics.ScreenName
 import com.zion830.threedollars.databinding.ActivityStoreReviewDetailBinding
-import com.zion830.threedollars.ui.dialog.AddReviewDialog
+import com.zion830.threedollars.ui.review.ReviewWriteBottomSheet
 import com.zion830.threedollars.ui.dialog.ReportReviewDialog
 import com.zion830.threedollars.ui.storeDetail.user.adapter.MoreReviewAdapter
-import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreDetailViewModel
+import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreReviewListViewModel
 import com.zion830.threedollars.utils.showToast
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
+import com.threedollar.common.R as CommonR
 
 @AndroidEntryPoint
 class StoreReviewDetailActivity :
-    BaseActivity<ActivityStoreReviewDetailBinding, StoreDetailViewModel>({ ActivityStoreReviewDetailBinding.inflate(it) }) {
-    override val viewModel: StoreDetailViewModel by viewModels()
+    BaseActivity<ActivityStoreReviewDetailBinding, StoreReviewListViewModel>({ ActivityStoreReviewDetailBinding.inflate(it) }) {
+    override val viewModel: StoreReviewListViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            openReviewWriteIfNeeded()
+        }
+    }
 
     private var reviewSortType = ReviewSortType.LATEST
     private val storeId: Int by lazy { intent.getIntExtra(STORE_ID, 0) }
@@ -41,10 +50,10 @@ class StoreReviewDetailActivity :
             object : OnItemClickListener<ReviewContentModel> {
                 override fun onClick(item: ReviewContentModel) {
                     if (item.review.isOwner) {
-                        viewModel.sendClickDeleteReviewFromList()
-                        AddReviewDialog.getInstance(item, storeId).show(supportFragmentManager, AddReviewDialog::class.java.name)
+                        viewModel.sendClickDeleteReview()
+                        showDeleteReviewDialog(item.review.reviewId)
                     } else {
-                        viewModel.sendClickReportReviewFromList()
+                        viewModel.sendClickReportReview()
                         if (item.reviewReport.reportedByMe) {
                             showAlreadyReportDialog()
                         } else {
@@ -76,7 +85,6 @@ class StoreReviewDetailActivity :
         initAdapter()
         initTabLayout()
         initFlow()
-        openReviewWriteIfNeeded()
     }
 
     override fun sendPageView(screen: ScreenName, extraParameters: Map<ParameterName, Any>) {
@@ -90,9 +98,17 @@ class StoreReviewDetailActivity :
         }
 
         binding.reviewWriteTextView.onSingleClick {
-            viewModel.sendClickWriteReviewFromList()
+            viewModel.sendClickWriteReview()
             showAddReviewDialog()
         }
+    }
+
+    private fun showDeleteReviewDialog(reviewId: Long) {
+        AlertDialog.Builder(this)
+            .setMessage(CommonR.string.review_list_delete_confirm)
+            .setPositiveButton(CommonR.string.delete) { _, _ -> viewModel.deleteReview(reviewId) }
+            .setNegativeButton(CommonR.string.cancel, null)
+            .show()
     }
 
     private fun openReviewWriteIfNeeded() {
@@ -103,7 +119,7 @@ class StoreReviewDetailActivity :
     }
 
     private fun showAddReviewDialog() {
-        AddReviewDialog.getInstance(storeId = storeId).show(supportFragmentManager, AddReviewDialog::class.java.name)
+        ReviewWriteBottomSheet.showForWrite(supportFragmentManager, storeId, storeName = "")
     }
 
     private fun initAdapter() {
@@ -126,7 +142,7 @@ class StoreReviewDetailActivity :
                         ReviewSortType.LOWEST_RATING
                     }
                 }
-                viewModel.sendClickSortReviewList(reviewSortType.name)
+                viewModel.sendClickSort(reviewSortType.name)
                 viewModel.getReview(storeId, reviewSortType)
             }
 
@@ -163,21 +179,11 @@ class StoreReviewDetailActivity :
                         it?.let { showToast(it) }
                     }
                 }
-
-                launch {
-                    viewModel.reviewSuccessEvent.collect {
-                        if (it) {
-                            viewModel.getReview(storeId, reviewSortType)
-                        }
-                    }
-                }
             }
         }
 
-        viewModel.addReviewResult.observe(this) {
-            if (it) {
-                viewModel.getReview(storeId, reviewSortType)
-            }
+        ReviewWriteBottomSheet.setOnSubmittedListener(supportFragmentManager, this) {
+            viewModel.getReview(storeId, reviewSortType)
         }
     }
 

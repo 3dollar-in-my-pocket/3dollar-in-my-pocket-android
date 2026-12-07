@@ -15,9 +15,6 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 
-/**
- * 가게 상세 v2 응답만 주입할 수 있는 [StoreApi] 대역. 나머지 호출은 기록만 하고 성공을 돌려준다.
- */
 class FakeStoreApi : StoreApi {
 
     var storeScreenV2Response: Response<BaseResponse<SDStoreScreenModel>> =

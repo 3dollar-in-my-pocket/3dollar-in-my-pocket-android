@@ -27,10 +27,6 @@ import com.threedollar.domain.home.data.store.DeleteResultModel
 import com.threedollar.domain.home.data.store.EditStoreReviewModel
 import com.threedollar.domain.home.data.store.ExtraModel
 import com.threedollar.domain.home.data.store.FavoriteModel
-import com.threedollar.domain.home.data.store.FeedbackExistsModel
-import com.threedollar.domain.home.data.store.FeedbackModel
-import com.threedollar.domain.home.data.store.FeedbackType
-import com.threedollar.domain.home.data.store.FoodTruckReviewModel
 import com.threedollar.domain.home.data.store.HistoriesContentModel
 import com.threedollar.domain.home.data.store.HistoriesModel
 import com.threedollar.domain.home.data.store.ImageContentModel
@@ -72,9 +68,7 @@ import com.threedollar.domain.home.data.store.VisitorModel
 import com.threedollar.domain.home.data.store.VisitsModel
 import com.threedollar.domain.home.data.store.WriterType
 import com.threedollar.domain.home.data.user.AcquisitionModel
-import com.threedollar.domain.home.data.user.DeviceModel
 import com.threedollar.domain.home.data.user.MedalModel
-import com.threedollar.domain.home.data.user.UserModel
 import com.threedollar.domain.home.request.FilterConditionsTypeModel
 import com.threedollar.domain.home.request.MenuModelRequest
 import com.threedollar.domain.home.request.OpeningHourRequest
@@ -86,9 +80,6 @@ import com.threedollar.common.utils.toDefaultInt
 import com.threedollar.network.data.Reason
 import com.threedollar.network.data.ReportReasonsResponse
 import com.threedollar.network.data.advertisement.AdvertisementResponse
-import com.threedollar.network.data.feedback.FeedbackCountResponse
-import com.threedollar.network.data.feedback.FeedbackExistsResponse
-import com.threedollar.network.data.feedback.FeedbackTypeResponse
 import com.threedollar.network.data.store.Account
 import com.threedollar.network.data.store.AccountNumber
 import com.threedollar.network.data.store.AdditionalInfoResponse
@@ -111,7 +102,6 @@ import com.threedollar.network.data.store.DeleteResultResponse
 import com.threedollar.network.data.store.EditStoreReviewResponse
 import com.threedollar.network.data.store.Extra
 import com.threedollar.network.data.store.Favorite
-import com.threedollar.network.data.store.Feedback
 import com.threedollar.network.data.store.Histories
 import com.threedollar.network.data.store.HistoriesContent
 import com.threedollar.network.data.store.Image
@@ -148,9 +138,7 @@ import com.threedollar.network.data.store.Visitor
 import com.threedollar.network.data.store.Visits
 import com.threedollar.network.data.store.WriterResponse
 import com.threedollar.network.data.user.Acquisition
-import com.threedollar.network.data.user.Device
 import com.threedollar.network.data.user.Medal
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.request.FilterConditionsType
 import com.threedollar.network.request.MenuRequest
 import com.threedollar.network.request.ReportReviewRequest
@@ -188,21 +176,6 @@ fun AdvertisementResponse.Advertisement.asModel(): AdvertisementModelV2 {
         ),
     )
 }
-
-fun UserResponse.asModel() = UserModel(
-    createdAt = createdAt,
-    deviceModel = device.asModel(),
-    marketingConsent = marketingConsent,
-    medalModel = medal.asModel(),
-    name = name,
-    socialType = socialType,
-    updatedAt = updatedAt,
-    userId = userId,
-)
-
-fun Device.asModel() = DeviceModel(
-    isSetupNotification = isSetupNotification,
-)
 
 fun Medal.asModel() = MedalModel(
     acquisitionModel = acquisition?.asModel(),
@@ -373,7 +346,6 @@ fun Menu.asModel() = MenuModel(
 fun BossStoreResponse.asModel() = BossStoreDetailModel(
     distanceM = distanceM ?: 0,
     favoriteModel = favorite?.asModel() ?: FavoriteModel(),
-    feedbackModels = feedbacks?.map { it.asModel() } ?: listOf(),
     lastContributor = lastContributor?.asModel() ?: CreatorModel(),
     openStatusModel = openStatus?.asModel() ?: OpenStatusModel(),
     store = store.asModel(),
@@ -418,14 +390,6 @@ fun Favorite.asModel() = FavoriteModel(
     totalSubscribersCount = totalSubscribersCount ?: 0,
 )
 
-fun Feedback.asModel() = FeedbackModel(
-    count = count ?: 0,
-    feedbackType = feedbackType?.asFeedbackType() ?: FeedbackType.BOSS_IS_KIND,
-    ratio = ratio ?: 0.0f,
-    emoji = emoji ?: "",
-    description = description ?: "",
-)
-
 fun OpenStatus.asModel() = OpenStatusModel(
     openStartDateTime = openStartDateTime,
     status = status?.asStatusType() ?: StatusType.NONE,
@@ -461,40 +425,6 @@ fun String.asDayOfTheWeekType() = when (this) {
     }
 }
 
-fun String.asFeedbackType() = when (this) {
-    "HANDS_ARE_FAST" -> {
-        FeedbackType.HANDS_ARE_FAST
-    }
-
-    "FOOD_IS_DELICIOUS" -> {
-        FeedbackType.FOOD_IS_DELICIOUS
-    }
-
-    "HYGIENE_IS_CLEAN" -> {
-        FeedbackType.HYGIENE_IS_CLEAN
-    }
-
-    "BOSS_IS_KIND" -> {
-        FeedbackType.BOSS_IS_KIND
-    }
-
-    "CAN_PAY_BY_CARD" -> {
-        FeedbackType.CAN_PAY_BY_CARD
-    }
-
-    "GOOD_VALUE_FOR_MONEY" -> {
-        FeedbackType.GOOD_VALUE_FOR_MONEY
-    }
-
-    "GOOD_TO_EAT_IN_ONE_BITE" -> {
-        FeedbackType.GOOD_TO_EAT_IN_ONE_BITE
-    }
-
-    else -> {
-        FeedbackType.GOT_A_BONUS
-    }
-}
-
 fun String.asStatusType() = when (this) {
     "OPEN" -> {
         StatusType.OPEN
@@ -519,19 +449,6 @@ fun String.asReviewStatusType() = when (this) {
     }
 }
 
-fun FeedbackCountResponse.asModel(feedbackTypeResponseList: List<FeedbackTypeResponse>): FoodTruckReviewModel {
-    val feedbackType = feedbackTypeResponseList.find { type ->
-        (type as? FeedbackTypeResponse)?.feedbackType == this.feedbackType
-    }
-    return FoodTruckReviewModel(
-        count = count,
-        feedbackType = this.feedbackType,
-        ratio = ratio,
-        description = feedbackType?.description,
-        emoji = feedbackType?.emoji,
-    )
-}
-
 fun UserStoreResponse.asModel(): UserStoreDetailModel = UserStoreDetailModel(
     creator = creator?.asModel() ?: CreatorModel(),
     lastContributor = lastContributor?.asModel() ?: CreatorModel(),
@@ -543,8 +460,7 @@ fun UserStoreResponse.asModel(): UserStoreDetailModel = UserStoreDetailModel(
     tags = tags?.asModel() ?: TagsModel(),
     uniqueContributorCount = uniqueContributorCount ?: 0,
     visits = visits?.asModel() ?: VisitsModel(),
-
-    )
+)
 
 fun Creator.asModel(): CreatorModel = CreatorModel(
     medal = medal?.asModel() ?: MedalModel(),
@@ -577,7 +493,6 @@ fun StoreReviewDetailResponse.asModel() = ReviewContentModel(
     stickers = stickers?.map { it.asModel() } ?: listOf(),
     comments = comments.asModel()
 )
-
 
 fun ContentListCommentResponse.asModel(): List<CommentModel> =
     contents.map { it.asModel() }
@@ -675,8 +590,7 @@ fun UserStoreMenu.asModel() = UserStoreMenuModel(
     menuId = menuId ?: 0,
     name = name,
     price = price,
-
-    )
+)
 
 fun MenuV3.asModel() = UserStoreMenuModel(
     category = category.asModel(),
@@ -847,7 +761,3 @@ fun FilterConditionsTypeModel.asType() = when (this) {
     FilterConditionsTypeModel.RECENT_ACTIVITY -> FilterConditionsType.RECENT_ACTIVITY
     FilterConditionsTypeModel.NO_RECENT_ACTIVITY -> FilterConditionsType.NO_RECENT_ACTIVITY
 }
-
-fun FeedbackExistsResponse.asModel() = FeedbackExistsModel(
-    exists = exists
-)

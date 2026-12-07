@@ -18,12 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
-import androidx.compose.material.TopAppBar
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,21 +39,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import androidx.navigation.compose.NavHost
+import base.compose.AppProgressBar
+import base.compose.AppTop
+import base.compose.AppTopIcon
 import com.threedollar.common.R as CommonR
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import base.compose.Gray100
 import base.compose.Gray30
 import base.compose.Gray70
 import base.compose.Pink
 import base.compose.PretendardFontFamily
 import com.zion830.threedollars.core.designsystem.R
+import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionFlow
 import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionHost
 import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionViewModel
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
@@ -126,12 +126,12 @@ fun AddStoreFlowScreen(
         }
     }
 
-    val progress = when (currentRoute) {
-        AddStoreRoute.REQUIRED_INFO -> 0.25f
-        AddStoreRoute.MENU_CATEGORY -> 0.5f
-        AddStoreRoute.MENU_DETAIL -> 0.75f
-        AddStoreRoute.STORE_DETAIL -> 1f
-        else -> 0f
+    val progressStep = when (currentRoute) {
+        AddStoreRoute.REQUIRED_INFO -> 1
+        AddStoreRoute.MENU_CATEGORY -> 2
+        AddStoreRoute.MENU_DETAIL -> 3
+        AddStoreRoute.STORE_DETAIL -> 4
+        else -> 0
     }
 
     val buttonText = when (currentRoute) {
@@ -143,8 +143,9 @@ fun AddStoreFlowScreen(
     MenuExtractionHost(
         viewModel = menuExtractionViewModel,
         screenTitle = stringResource(CommonR.string.title_add_store),
-        onCompleted = { categories ->
-            viewModel.processIntent(AddStoreContract.Intent.ApplyExtractedMenus(categories))
+        flow = if (currentRoute == AddStoreRoute.COMPLETION_MENU_DETAIL) MenuExtractionFlow.AFTER_CREATE else MenuExtractionFlow.CREATE,
+        onCompleted = { categories, menuBoardImage ->
+            viewModel.processIntent(AddStoreContract.Intent.ApplyExtractedMenus(categories, menuBoardImage))
             if (currentRoute == AddStoreRoute.MENU_CATEGORY) {
                 navController.navigate(AddStoreRoute.MENU_DETAIL)
             }
@@ -175,7 +176,8 @@ fun AddStoreFlowScreen(
                                 onTimeSelected = { time ->
                                     viewModel.processIntent(AddStoreContract.Intent.SetStartTime(time))
                                     coroutineScope.launch { sheetState.hide() }
-                                }
+                                },
+                                isOpening = sheetState.targetValue != ModalBottomSheetValue.Hidden,
                             )
                         }
                         BottomSheetType.TIME_PICKER_END -> {
@@ -184,7 +186,8 @@ fun AddStoreFlowScreen(
                                 onTimeSelected = { time ->
                                     viewModel.processIntent(AddStoreContract.Intent.SetEndTime(time))
                                     coroutineScope.launch { sheetState.hide() }
-                                }
+                                },
+                                isOpening = sheetState.targetValue != ModalBottomSheetValue.Hidden,
                             )
                         }
                         BottomSheetType.NONE -> {
@@ -199,7 +202,7 @@ fun AddStoreFlowScreen(
                         if (currentRoute != AddStoreRoute.COMPLETION) {
                             AddStoreTopBar(
                                 title = stringResource(CommonR.string.title_add_store),
-                                progress = progress,
+                                progressStep = progressStep,
                                 onBackClick = {
                                     if (!navController.popBackStack()) {
                                         onNavigateBack()
@@ -254,7 +257,7 @@ fun AddStoreFlowScreen(
                                         enabled = state.selectCategoryList.isNotEmpty(),
                                         showSkipButton = false,
                                         onClick = {
-                                            viewModel.processIntent(AddStoreContract.Intent.UpdateStoreWithDetails)
+                                            viewModel.processIntent(AddStoreContract.Intent.UpdateStoreWithDetails(isMenuAddition = true))
                                         }
                                     )
                                 }
@@ -264,7 +267,7 @@ fun AddStoreFlowScreen(
                                         enabled = true,
                                         showSkipButton = false,
                                         onClick = {
-                                            viewModel.processIntent(AddStoreContract.Intent.UpdateStoreWithDetails)
+                                            viewModel.processIntent(AddStoreContract.Intent.UpdateStoreWithDetails(isMenuAddition = false))
                                         }
                                     )
                                 }
@@ -376,59 +379,24 @@ fun AddStoreFlowScreen(
 @Composable
 private fun AddStoreTopBar(
     title: String,
-    progress: Float,
+    progressStep: Int,
     onBackClick: () -> Unit,
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = title,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                    fontFamily = PretendardFontFamily,
-                    fontWeight = FontWeight.W400,
-                    fontSize = 16.sp,
-                    color = Gray100
-                )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_left),
-                        modifier = Modifier.size(24.dp),
-                        contentDescription = stringResource(CommonR.string.cd_back),
-                        tint = Gray100
-                    )
-                }
-            },
-            actions = {
-                IconButton(onClick = onCloseClick) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_close_gray100_24),
-                        contentDescription = stringResource(CommonR.string.close)
-                    )
-                }
-            },
-            backgroundColor = Color.White,
-            contentColor = Color.Black,
-            elevation = 0.dp
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(2.dp)
-                .background(Gray30)
+        AppTop(
+            title = title,
+            onBackClick = onBackClick,
+            backContentDescription = stringResource(CommonR.string.cd_back),
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(progress)
-                    .height(2.dp)
-                    .background(Pink)
+            AppTopIcon(
+                painter = painterResource(R.drawable.ic_close_gray100_24),
+                contentDescription = stringResource(CommonR.string.close),
+                onClick = onCloseClick,
             )
         }
+        AppProgressBar(step = progressStep)
     }
 }
 
@@ -437,29 +405,7 @@ private fun AddStoreTopBar(
 private fun AddStoreTopBarPreview() {
     AddStoreTopBar(
         title = "가게 제보",
-        progress = 0.5f,
-        onBackClick = {},
-        onCloseClick = {}
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun AddStoreTopBarProgress25Preview() {
-    AddStoreTopBar(
-        title = "가게 제보",
-        progress = 0.25f,
-        onBackClick = {},
-        onCloseClick = {}
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun AddStoreTopBarProgress100Preview() {
-    AddStoreTopBar(
-        title = "가게 제보",
-        progress = 1f,
+        progressStep = 2,
         onBackClick = {},
         onCloseClick = {}
     )
@@ -509,7 +455,7 @@ private fun MainButton(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .height(64.dp)
             .background(color = backgroundColor)
             .clickable(enabled = enabled, onClick = onClick),
         verticalArrangement = Arrangement.Center,

@@ -17,7 +17,8 @@ data class SDStoreReviewSectionModel(
     val summary: Summary?,
     val cards: List<Card>?,
     val more: SDActionBarModel?,
-    override val style: SDSurfaceStyleModel?
+    override val style: SDSurfaceStyleModel?,
+    override val impressionLog: SDLogModel? = null
 ) : SDSectionModel {
     override val type: SDSectionType get() = SDSectionType.REVIEW
 
@@ -28,7 +29,6 @@ data class SDStoreReviewSectionModel(
         val style: SDSurfaceStyleModel?
     )
 
-    /** [header]가 없으면 블라인드 처리된 리뷰다. */
     data class Card(
         val cardId: String?,
         val header: SDHeaderModel?,

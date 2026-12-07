@@ -1,79 +1,192 @@
 package com.zion830.threedollars.ui.feed.model
 
 import androidx.compose.runtime.Immutable
+import com.threedollar.common.sdui.model.component.SDHeaderModel
 import com.threedollar.common.sdui.model.element.SDLink
-import com.threedollar.domain.community.data.AdvertisementModelV2
-import com.threedollar.domain.feed.model.FeedModel
-import com.threedollar.domain.feed.model.FeedPageModel
+import com.threedollar.common.sdui.model.element.SDLogModel
+import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilterModel
+import com.threedollar.common.sdui.model.section.home.SDHomeNewsSectionModel
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
+import com.zion830.threedollars.ui.home.data.HomeCurationRequestLocation
 
-/**
- * 우리 동네 소식 목록 상태. 페이지 반영은 순수 함수로 두어 유닛 테스트한다.
- */
 @Immutable
 data class FeedListUiState(
-    val feeds: List<FeedModel> = emptyList(),
+    val header: SDHeaderModel? = null,
+    val items: List<SDHomeSectionItemModel> = emptyList(),
     val nextCursor: String? = null,
     val hasLoaded: Boolean = false,
     val isLoading: Boolean = false,
-    val isRefreshing: Boolean = false,
-    val advertisement: AdvertisementModelV2? = null,
+    val isFailed: Boolean = false,
+    val location: FeedLocation? = null,
+    val locationRevision: Long = 0L,
+    val listRevision: Long? = null,
+    val isTabSelected: Boolean = false,
+    val newsTabId: String? = null,
+    val listNewsTabId: String? = null,
+    val hiddenAdCardIds: Set<String> = emptySet(),
+    val latestFeedId: String? = null,
+    val lastSeenFeedId: String? = null,
+    val carouselState: HomeCarouselsUiState = HomeCarouselsUiState(),
 ) {
+    val visibleItems: List<SDHomeSectionItemModel>
+        get() = if (hiddenAdCardIds.isEmpty()) items else items.filterNot { it is SDHomeSectionItemModel.AdMob && it.card.cardId in hiddenAdCardIds }
+
     val canLoadMore: Boolean
-        get() = nextCursor != null && !isLoading && !isRefreshing
+        get() = nextCursor != null && !isLoading && !isFailed
 
-    /** 첫 조회가 끝났고 피드가 0건이면 빈 화면을 보여준다. */
     val isEmpty: Boolean
-        get() = hasLoaded && feeds.isEmpty()
+        get() = hasLoaded && items.isEmpty()
 
-    fun appendPage(page: FeedPageModel): FeedListUiState {
-        val loadedIds = feeds.mapTo(HashSet()) { it.feedId }
+    val showsSkeleton: Boolean
+        get() = isLoading && !hasLoaded
+
+    val needsReload: Boolean
+        get() = location != null && (listRevision != locationRevision || listNewsTabId != newsTabId || isFailed)
+
+    val showsNewBadge: Boolean
+        get() = FeedNewBadgePolicy.isVisible(isTabSelected, latestFeedId, lastSeenFeedId)
+
+    fun changeLocation(location: FeedLocation, revision: Long): FeedListUiState {
+        if (revision == locationRevision && location == this.location) return this
+        return copy(location = location, locationRevision = revision)
+    }
+
+    fun startReload(): FeedListUiState = copy(
+        items = emptyList(),
+        nextCursor = null,
+        hasLoaded = false,
+        isLoading = true,
+        isFailed = false,
+        listRevision = locationRevision,
+        listNewsTabId = newsTabId,
+        hiddenAdCardIds = emptySet(),
+    )
+
+    fun appendPage(page: SDHomeNewsSectionModel): FeedListUiState {
+        val loadedKeys = items.mapTo(HashSet()) { it.key }
+        val newItems = page.items.filter { loadedKeys.add(it.key) }
         return copy(
-            feeds = feeds + page.feeds.filterNot { it.feedId in loadedIds },
-            nextCursor = page.nextCursor,
+            header = page.header ?: header,
+            items = items + newItems,
+            nextCursor = page.nextPageCursor,
             hasLoaded = true,
             isLoading = false,
+            isFailed = false,
         )
     }
 
-    /** 당겨서 새로고침은 첫 페이지로 목록을 교체한다. */
-    fun replacePage(page: FeedPageModel): FeedListUiState = copy(
-        feeds = page.feeds,
-        nextCursor = page.nextCursor,
-        hasLoaded = true,
-        isLoading = false,
-        isRefreshing = false,
-    )
+    fun failPage(): FeedListUiState = if (hasLoaded) {
+        copy(isLoading = false)
+    } else {
+        copy(isLoading = false, isFailed = true)
+    }
+
+    fun hideAdCard(cardId: String): FeedListUiState = copy(hiddenAdCardIds = hiddenAdCardIds + cardId)
+
+    fun applyLatestFeedId(feedId: String?): FeedListUiState = copy(latestFeedId = feedId).markSeenIfSelected()
+
+    fun selectTab(selected: Boolean, newsTabId: String? = this.newsTabId): FeedListUiState =
+        copy(isTabSelected = selected, newsTabId = newsTabId ?: this.newsTabId).markSeenIfSelected()
+
+    private fun markSeenIfSelected(): FeedListUiState {
+        if (!isTabSelected) return this
+        val latest = latestFeedId ?: return this
+        if (!FeedNewBadgePolicy.isNewer(latest, lastSeenFeedId)) return this
+        return copy(lastSeenFeedId = latest)
+    }
+}
+
+object FeedNewBadgePolicy {
+    fun isVisible(isTabSelected: Boolean, latestFeedId: String?, lastSeenFeedId: String?): Boolean {
+        if (isTabSelected) return false
+        val latest = latestFeedId ?: return false
+        return isNewer(latest, lastSeenFeedId)
+    }
+
+    fun isNewer(feedId: String, lastSeenFeedId: String?): Boolean = lastSeenFeedId == null || feedId > lastSeenFeedId
 }
 
 @Immutable
 sealed interface FeedListUiIntent {
-    data object OnInit : FeedListUiIntent
-    data object OnRefresh : FeedListUiIntent
+    data class OnLocationChanged(val location: FeedLocation, val revision: Long) : FeedListUiIntent
+    data class OnTabSelectionChanged(val selected: Boolean, val newsTabId: String? = null) : FeedListUiIntent
     data object OnLoadNextPage : FeedListUiIntent
-    data object OnCloseClick : FeedListUiIntent
-    data class OnFeedClick(val feed: FeedModel) : FeedListUiIntent
-    data class OnAdvertisementClick(val advertisement: AdvertisementModelV2) : FeedListUiIntent
+    data object OnRetry : FeedListUiIntent
+    data class OnItemVisible(val item: SDHomeSectionItemModel) : FeedListUiIntent
+    data class OnContentCardClick(val card: SDHomeSectionItemModel.ContentCard) : FeedListUiIntent
+    data class OnImageClick(val card: SDHomeSectionItemModel.ContentCard, val blockIndex: Int, val imageIndex: Int) : FeedListUiIntent
+    data class OnAdMobLoadFailed(val cardId: String) : FeedListUiIntent
+    data class OnCarouselCategoryClick(
+        val carousel: SDHomeSectionItemModel.Carousel,
+        val category: SDHomeCurationCategoryFilterModel,
+    ) : FeedListUiIntent
+    data class OnCarouselRetry(val carousel: SDHomeSectionItemModel.Carousel) : FeedListUiIntent
+    data class OnCarouselCardVisible(val carouselId: String, val cardId: String, val impressionLog: SDLogModel?) : FeedListUiIntent
+
+    data class OnStoreFavoriteChanged(val storeId: String, val isFavorite: Boolean) : FeedListUiIntent
 }
 
 @Immutable
 sealed interface FeedListUiEffect {
-    data object Close : FeedListUiEffect
     data class OpenLink(val link: SDLink) : FeedListUiEffect
-    data class OpenAdvertisement(val advertisement: AdvertisementModelV2) : FeedListUiEffect
-    data class ShowErrorAlert(val message: String?) : FeedListUiEffect
+    data class ShowImages(val imageUrls: List<String>, val startIndex: Int) : FeedListUiEffect
 }
 
-/**
- * 피드 진입 좌표. 홈이 저장한 지도 좌표를 우선 쓰고, (0, 0) 처럼 확보 전 값이면 null 로 보고 기기 위치로 대신한다.
- */
+object FeedImageViewerRequest {
+    fun of(card: SDHomeSectionItemModel.ContentCard, blockIndex: Int, imageIndex: Int): FeedListUiEffect.ShowImages? {
+        val urls = card.bodyBlocks.getOrNull(blockIndex)?.images?.mapNotNull { it.url?.takeIf(String::isNotBlank) }
+        if (urls.isNullOrEmpty() || imageIndex !in urls.indices) return null
+        return FeedListUiEffect.ShowImages(imageUrls = urls, startIndex = imageIndex)
+    }
+}
+
+class FeedSectionImpressionGate<T : Any> {
+    private var pending: T? = null
+
+    fun reset() {
+        pending = null
+    }
+
+    fun onFirstPage(log: T?, isTabSelected: Boolean): T? {
+        if (isTabSelected) {
+            pending = null
+            return log
+        }
+        pending = log
+        return null
+    }
+
+    fun onTabSelected(willReload: Boolean): T? {
+        val log = pending
+        pending = null
+        return log.takeUnless { willReload }
+    }
+}
+
+class FeedCardImpressionDedup {
+    private val sentKeys = mutableSetOf<String>()
+
+    fun shouldSend(key: String): Boolean = sentKeys.add(key)
+
+    fun reset() {
+        sentKeys.clear()
+    }
+}
+
 data class FeedLocation(
     val mapLatitude: Double?,
     val mapLongitude: Double?,
     val deviceLatitude: Double?,
     val deviceLongitude: Double?,
+    val maxDistanceM: Double? = null,
 ) {
     companion object {
-        fun of(map: Pair<Double, Double>?, device: Pair<Double, Double>?): FeedLocation {
+        fun of(
+            map: Pair<Double, Double>?,
+            device: Pair<Double, Double>?,
+            maxDistanceM: Double? = null,
+        ): FeedLocation {
             val validMap = map?.takeIf { it.isValid() }
             val validDevice = device?.takeIf { it.isValid() }
             val mapPoint = validMap ?: validDevice
@@ -82,9 +195,22 @@ data class FeedLocation(
                 mapLongitude = mapPoint?.second,
                 deviceLatitude = (validDevice ?: validMap)?.first,
                 deviceLongitude = (validDevice ?: validMap)?.second,
+                maxDistanceM = maxDistanceM,
             )
         }
 
         private fun Pair<Double, Double>.isValid() = !(first == 0.0 && second == 0.0)
     }
+}
+
+fun FeedLocation.carouselLocation(): HomeCurationRequestLocation? {
+    val latitude = mapLatitude ?: return null
+    val longitude = mapLongitude ?: return null
+    return HomeCurationRequestLocation(
+        mapLatitude = latitude,
+        mapLongitude = longitude,
+        deviceLatitude = deviceLatitude,
+        deviceLongitude = deviceLongitude,
+        maxDistanceM = maxDistanceM,
+    )
 }

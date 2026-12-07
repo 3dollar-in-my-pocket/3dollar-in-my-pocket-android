@@ -31,7 +31,6 @@ class NearStoreNaverMapFragment(
             map.locationTrackingMode = LocationTrackingMode.None
         }
 
-        // 홈의 현재 위치 버튼은 HomeFragment 의 지도 컨트롤(HOME_MAP_CONTROL)이 그린다.
         binding.btnFindLocation.isVisible = false
 
         map.addOnCameraChangeListener { reason, _ ->
@@ -72,7 +71,7 @@ class NearStoreNaverMapFragment(
                 moveToCurrentLocation()
             }
             Constants.MODE_ROAD_FOOD -> {
-                binding.btnFindLocation.setImageResource(DesignSystemR.drawable.ic_search)
+                binding.btnFindLocation.setImageResource(DesignSystemR.drawable.ic_location_current)
             }
         }
     }

@@ -31,6 +31,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -38,14 +39,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import base.compose.AppButton
+import base.compose.AppHeader
 import base.compose.Gray10
 import com.threedollar.common.R as CommonR
 import base.compose.Gray100
@@ -59,6 +59,8 @@ import com.threedollar.domain.home.data.store.DayOfTheWeekType
 import com.threedollar.domain.home.data.store.PaymentType
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
+import com.zion830.threedollars.utils.TimeUtils
+import java.time.LocalTime
 
 @Composable
 fun StoreDetailScreen(
@@ -104,36 +106,15 @@ fun StoreDetailContent(
             modifier = Modifier
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 20.dp)
+                .padding(bottom = 20.dp)
         ) {
-            val detailTitle = stringResource(CommonR.string.add_store_detail_title)
-            val optionalText = stringResource(CommonR.string.add_store_optional)
-            Text(
-                text = buildAnnotatedString {
-                    append("$detailTitle ")
-                    withStyle(style = SpanStyle(color = Gray50, fontSize = 16.sp)) {
-                        append(optionalText)
-                    }
-                },
-                fontSize = 24.sp,
-                fontWeight = FontWeight.W600,
-                fontFamily = PretendardFontFamily,
-                color = Gray100,
-                modifier = Modifier.padding(horizontal = 20.dp)
+            AppHeader(
+                title = stringResource(CommonR.string.add_store_detail_title),
+                subtitle = stringResource(CommonR.string.add_store_optional),
+                description = stringResource(CommonR.string.add_store_detail_description),
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(CommonR.string.add_store_detail_description),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.W400,
-                fontFamily = PretendardFontFamily,
-                color = Gray70,
-                modifier = Modifier.padding(horizontal = 20.dp)
-            )
-
-            Spacer(modifier = Modifier.height(36.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
             PaymentMethodSection(
                 selectedPaymentMethods = selectedPaymentMethods,
@@ -370,7 +351,7 @@ private fun TimeSelector(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Gray10,RoundedCornerShape(8.dp))
+            .background(Gray10, RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
@@ -388,7 +369,8 @@ private fun TimeSelector(
 @Composable
 fun TimePickerBottomSheet(
     selectedTime: String?,
-    onTimeSelected: (String) -> Unit
+    onTimeSelected: (String) -> Unit,
+    isOpening: Boolean = true,
 ) {
     val amText = stringResource(CommonR.string.time_am)
     val pmText = stringResource(CommonR.string.time_pm)
@@ -396,11 +378,11 @@ fun TimePickerBottomSheet(
     val hourOptions = (1..12).toList()
     val minuteOptions = listOf(0, 10, 20, 30, 40, 50)
 
-    val parsedTime = remember(selectedTime) { parseTimeString(selectedTime) }
+    val parsedTime = remember(selectedTime, isOpening) { TimePickerSelection.initial(selectedTime, LocalTime.now()) }
 
-    var selectedPeriodIndex by remember { mutableIntStateOf(parsedTime.periodIndex) }
-    var selectedHourIndex by remember { mutableIntStateOf(parsedTime.hourIndex) }
-    var selectedMinuteIndex by remember { mutableIntStateOf(parsedTime.minuteIndex) }
+    var selectedPeriodIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.periodIndex) }
+    var selectedHourIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.hourIndex) }
+    var selectedMinuteIndex by remember(parsedTime, isOpening) { mutableIntStateOf(parsedTime.minuteIndex) }
 
     Column(
         modifier = Modifier
@@ -450,57 +432,19 @@ fun TimePickerBottomSheet(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        val confirmHourFormat = stringResource(CommonR.string.time_hour_format)
-        val confirmMinuteFormat = stringResource(CommonR.string.time_minute_format)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Pink)
-                .clickable {
-                    val period = periodOptions[selectedPeriodIndex]
-                    val hour = hourOptions[selectedHourIndex]
-                    val minute = minuteOptions[selectedMinuteIndex]
-                    val timeString = "$period ${String.format(confirmHourFormat, hour)} ${String.format(confirmMinuteFormat, minute)}"
-                    onTimeSelected(timeString)
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = stringResource(CommonR.string.add_store_confirm),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.W700,
-                fontFamily = PretendardFontFamily,
-                color = Color.White
-            )
-        }
+        AppButton(
+            text = stringResource(CommonR.string.add_store_confirm),
+            onClick = {
+                val hour12 = hourOptions[selectedHourIndex]
+                val isPm = selectedPeriodIndex == 1
+                val hourOfDay = (hour12 % 12) + if (isPm) 12 else 0
+                onTimeSelected(TimeUtils.formatOpeningHour(hourOfDay, minuteOptions[selectedMinuteIndex]))
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Spacer(modifier = Modifier.height(20.dp))
     }
-}
-
-private data class ParsedTime(
-    val periodIndex: Int = 0,
-    val hourIndex: Int = 11,
-    val minuteIndex: Int = 0
-)
-
-private fun parseTimeString(timeString: String?): ParsedTime {
-    if (timeString.isNullOrBlank()) return ParsedTime()
-
-    val regex = Regex("(오전|오후)\\s*(\\d+)시(?:\\s*(\\d+)분)?")
-    val matchResult = regex.find(timeString) ?: return ParsedTime()
-
-    val period = matchResult.groupValues[1]
-    val hour = matchResult.groupValues[2].toIntOrNull() ?: 12
-    val minute = matchResult.groupValues.getOrNull(3)?.toIntOrNull() ?: 0
-
-    val periodIndex = if (period == "오전") 0 else 1
-    val hourIndex = (hour - 1).coerceIn(0, 11)
-    val minuteIndex = (minute / 10).coerceIn(0, 5)
-
-    return ParsedTime(periodIndex, hourIndex, minuteIndex)
 }
 
 @Composable
@@ -513,6 +457,8 @@ private fun WheelPicker(
     val visibleItemCount = 5
     val itemHeight = 36.dp
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    val currentSelectedIndex by rememberUpdatedState(selectedIndex)
+    val currentOnItemSelected by rememberUpdatedState(onItemSelected)
 
     LaunchedEffect(selectedIndex) {
         listState.scrollToItem(selectedIndex)
@@ -523,8 +469,8 @@ private fun WheelPicker(
             .collect { isScrolling ->
                 if (!isScrolling) {
                     val centerIndex = listState.firstVisibleItemIndex
-                    if (centerIndex in items.indices && centerIndex != selectedIndex) {
-                        onItemSelected(centerIndex)
+                    if (centerIndex in items.indices && centerIndex != currentSelectedIndex) {
+                        currentOnItemSelected(centerIndex)
                     }
                 }
             }

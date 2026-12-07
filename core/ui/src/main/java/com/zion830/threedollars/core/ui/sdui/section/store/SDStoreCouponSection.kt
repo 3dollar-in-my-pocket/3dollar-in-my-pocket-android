@@ -71,10 +71,6 @@ object SDStoreCouponSectionDefaults {
     val DividerColor = Color(0xFFBC4BD6)
 }
 
-/**
- * COUPON 섹션: 머리(내 쿠폰함 가기)와 쿠폰 카드 목록.
- * 카드 오른쪽 영역을 탭하면 `trailingButton` 의 쿠폰 발급·사용 액션을 올린다.
- */
 @Composable
 fun SDStoreCouponSection(
     model: SDStoreCouponSectionModel,
@@ -213,9 +209,6 @@ private fun CouponBadge(badge: SDChipModel, modifier: Modifier) {
     )
 }
 
-/**
- * 오른쪽 가운데가 반원으로 파인 쿠폰 모양.
- */
 private object CouponTicketShape : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val corner = with(density) { SDStoreCouponSectionDefaults.CardCornerRadius.toPx() }

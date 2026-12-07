@@ -38,10 +38,6 @@ object SDStoreEditSectionDefaults {
     val Spacing = 12.dp
 }
 
-/**
- * EDIT 섹션: 가게 위치 지도(주소 복사·크게 보기 버튼 포함)와 정보 수정·신고 버튼 줄.
- * 지도 SDK 는 앱 모듈에만 있으므로 지도 자체는 [mapContent] 슬롯으로 받는다.
- */
 @Composable
 fun SDStoreEditSection(
     model: SDStoreEditSectionModel,

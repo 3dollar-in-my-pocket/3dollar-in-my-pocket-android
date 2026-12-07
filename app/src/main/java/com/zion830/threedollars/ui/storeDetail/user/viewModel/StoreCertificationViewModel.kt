@@ -45,12 +45,8 @@ class StoreCertificationViewModel @Inject constructor(
 
     private val _certificationStore = MutableSharedFlow<UserStoreModel?>(replay = 1)
 
-    /** [loadCertificationStore] 결과. 조회에 실패하면 null 이다. */
     val certificationStore: SharedFlow<UserStoreModel?> get() = _certificationStore
 
-    /**
-     * 인증 화면에 필요한 가게명·위치·카테고리를 v5 가게 정보로 조회한다. 제보·사장님 가게 모두 된다 (iOS `VisitViewModel` 과 동일).
-     */
     fun loadCertificationStore(storeId: Int, deviceLocation: LatLng?) {
         viewModelScope.launch {
             storeRepository.getStore(
@@ -77,7 +73,6 @@ class StoreCertificationViewModel @Inject constructor(
         }
     }
 
-    // GA Events
     fun sendClickVisitSuccess() {
         LogManager.sendEvent(
             ClickEvent(

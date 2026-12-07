@@ -46,9 +46,6 @@ object SDStoreImageSectionDefaults {
     const val DEFAULT_CARD_SIZE = 96f
 }
 
-/**
- * 가게 상세 섹션이 공유하는 빈 상태 뷰(회색 배경 + 아이콘 + 안내 문구).
- */
 object SDStoreSectionEmptyDefaults {
     val Height = 78.dp
     val IconSize = 48.dp
@@ -56,10 +53,6 @@ object SDStoreSectionEmptyDefaults {
     val Spacing = 2.dp
 }
 
-/**
- * IMAGE 섹션: 가게 사진 카드 가로 목록. 카드 크기는 서버 `image.style` 을 따르고,
- * `dimmed` 카드에는 가운데 제목·부제를 얹는다. 사진이 없으면 빈 상태 뷰를 보여준다.
- */
 @Composable
 fun SDStoreImageSection(
     model: SDStoreImageSectionModel,
@@ -124,9 +117,6 @@ private fun ImageCard(
     }
 }
 
-/**
- * 사진·리뷰가 없을 때 보여주는 빈 상태 뷰. 문구만 클라이언트가 정한다.
- */
 @Composable
 internal fun SDStoreSectionEmptyView(
     text: String,
@@ -141,7 +131,7 @@ internal fun SDStoreSectionEmptyView(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Image(
-            painter = painterResource(DesignSystemR.drawable.ic_photo_review_empty),
+            painter = painterResource(DesignSystemR.drawable.ic_bungeoppang_default),
             contentDescription = null,
             modifier = Modifier.size(SDStoreSectionEmptyDefaults.IconSize)
         )

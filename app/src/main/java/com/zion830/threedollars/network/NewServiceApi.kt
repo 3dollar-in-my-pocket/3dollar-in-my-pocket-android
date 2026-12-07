@@ -4,11 +4,8 @@ import com.threedollar.common.base.BaseResponse
 import com.threedollar.common.utils.Constants
 import com.threedollar.common.utils.Constants.FAVORITE_STORE
 import com.threedollar.network.data.favorite.MyFavoriteFolderResponse
-import com.threedollar.network.data.store.StoreReviewDetailResponse
-import com.threedollar.network.request.BossStoreReviewRequest
 import com.threedollar.network.request.PatchPushInformationRequest
 import com.threedollar.network.request.PushInformationRequest
-import com.zion830.threedollars.datasource.model.v2.request.BossStoreFeedbackRequest
 import com.zion830.threedollars.datasource.model.v2.request.EditNameRequest
 import com.zion830.threedollars.datasource.model.v2.request.EditReviewRequest
 import com.zion830.threedollars.datasource.model.v2.request.FavoriteInfoRequest
@@ -22,11 +19,8 @@ import com.zion830.threedollars.datasource.model.v2.response.my.MyInfoResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyReviewResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.MyStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.my.User
-import com.zion830.threedollars.datasource.model.v2.response.my.UserActivityResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossNearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreDetailResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackFullResponse
-import com.zion830.threedollars.datasource.model.v2.response.store.BossStoreFeedbackTypeResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.CategoriesResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.NearStoreResponse
 import com.zion830.threedollars.datasource.model.v2.response.store.StoreDetailResponse
@@ -42,16 +36,10 @@ import retrofit2.http.Query
 
 interface NewServiceApi {
 
-    // 리뷰
     @POST("/api/v2/store/review")
     suspend fun saveReview(
         @Body newReviewRequest: NewReviewRequest
     ): Response<NewReviewResponse>
-
-    @POST("/api/v3/store/review")
-    suspend fun postBossStoreReview(
-        @Body bossStoreReviewRequest: BossStoreReviewRequest
-    ): Response<BaseResponse<StoreReviewDetailResponse>>
 
     @GET("/api/v3/store/reviews/me")
     suspend fun getMyReviews(
@@ -70,7 +58,6 @@ interface NewServiceApi {
         @Path("reviewId") reviewId: Long,
     ): Response<BaseResponse<String>>
 
-    // 가게 검색
     @GET("/api/v2/store")
     suspend fun getStoreInfo(
         @Query("latitude") latitude: Double,
@@ -96,13 +83,6 @@ interface NewServiceApi {
         @Query("size") size: Int = 20,
     ): Response<MyStoreResponse>
 
-
-    @GET("/api/v2/user/me")
-    suspend fun getMyInfo(): Response<MyInfoResponse>
-
-    @GET("/api/v1/user/activity")
-    suspend fun getUserActivity(): Response<UserActivityResponse>
-
     @PUT("/api/v2/user/me")
     suspend fun editNickname(@Body editNameRequest: EditNameRequest): Response<MyInfoResponse>
 
@@ -112,13 +92,9 @@ interface NewServiceApi {
     @GET("/api/v1/medals")
     suspend fun getMedals(): Response<BaseResponse<List<Medal>>>
 
-    @GET("/api/v1/user/medals")
-    suspend fun getMyMedals(): Response<BaseResponse<List<Medal>>>
-
     @PUT("/api/v1/user/medal")
     suspend fun updateMyMedals(@Body updateMedalRequest: UpdateMedalRequest): Response<BaseResponse<User>>
 
-    // faq
     @GET("/api/v2/faq/categories")
     suspend fun getFAQCategory(): Response<FAQCategoryResponse>
 
@@ -156,20 +132,6 @@ interface NewServiceApi {
         @Query("longitude") longitude: Double
     ): Response<BossStoreDetailResponse>
 
-    @GET("/api/v1/boss/store/{bossStoreId}/feedbacks/full")
-    suspend fun getBossStoreFeedbackFull(
-        @Path("bossStoreId") bossStoreId: String
-    ): Response<BossStoreFeedbackFullResponse>
-
-    @GET("/api/v1/boss/store/feedback/types")
-    suspend fun getBossStoreFeedbackType(): Response<BossStoreFeedbackTypeResponse>
-
-    @POST("/api/v1/boss/store/{bossStoreId}/feedback")
-    suspend fun postBossStoreFeedback(
-        @Path("bossStoreId") bossStoreId: String,
-        @Body feedbackTypes: BossStoreFeedbackRequest
-    ): Response<BaseResponse<String>>
-
     @PUT("/api/v2/device")
     suspend fun putPushInformation(@Body informationRequest: PushInformationRequest): Response<BaseResponse<String>>
 
@@ -203,6 +165,4 @@ interface NewServiceApi {
         @Path("favoriteType") favoriteType: String = FAVORITE_STORE,
         @Body favoriteInfoRequest: FavoriteInfoRequest
     ): Response<BaseResponse<String>>
-
-
 }

@@ -18,7 +18,6 @@ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.snackbar.Snackbar
 
-// control visibility
 fun View.setVisibility(visibility: Boolean) {
     setVisibility(if (visibility) View.VISIBLE else View.GONE)
 }
@@ -33,7 +32,6 @@ fun View.hide() {
 
 fun View.isVisible(): Boolean = visibility == View.VISIBLE
 
-// show snackbar
 fun View.showSnack(
     @StringRes resId: Int,
     length: Int = Snackbar.LENGTH_LONG,
@@ -54,7 +52,6 @@ fun View.showSnack(
     }
 }
 
-// control bottom sheet
 fun View.expandBottomSheet() {
     try {
         val bottomSheetBehavior = BottomSheetBehavior.from(this)

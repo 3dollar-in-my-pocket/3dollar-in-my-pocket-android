@@ -4,40 +4,40 @@ data class PopularStore(
     val account: Account,
     val address: Address,
     val categories: List<Category>,
-    val createdAt: String, // 2023-10-22T13:32:51
-    val isDeleted: Boolean, // true
-    val isOwner: Boolean, // true
+    val createdAt: String,
+    val isDeleted: Boolean,
+    val isOwner: Boolean,
     val location: Location,
-    val storeId: String, // string
-    val storeName: String, // string
-    val storeType: String, // USER_STORE
-    val updatedAt: String // 2023-10-22T13:32:51
+    val storeId: String,
+    val storeName: String,
+    val storeType: String,
+    val updatedAt: String
 ) {
     data class Account(
-        val accountId: String, // string
-        val accountType: String // BOSS_ACCOUNT
+        val accountId: String,
+        val accountType: String
     )
 
     data class Address(
-        val fullAddress: String // string
+        val fullAddress: String
     )
 
     data class Category(
-        val categoryId: String, // BUNGEOPPANG
+        val categoryId: String,
         val classification: Classification,
-        val description: String, // string
-        val imageUrl: String, // string
-        val isNew: Boolean, // true
-        val name: String // string
+        val description: String,
+        val imageUrl: String,
+        val isNew: Boolean,
+        val name: String
     ) {
         data class Classification(
-            val description: String, // string
-            val type: String // MEAL
+            val description: String,
+            val type: String
         )
     }
 
     data class Location(
-        val latitude: Double, // 0
-        val longitude: Double // 0
+        val latitude: Double,
+        val longitude: Double
     )
 }

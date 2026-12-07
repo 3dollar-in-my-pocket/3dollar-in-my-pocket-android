@@ -95,9 +95,6 @@
             android:name=".ui.storeDetail.post.ui.StorePostListActivity"
             android:screenOrientation="portrait" />
         <activity
-            android:name=".ui.feed.ui.FeedListActivity"
-            android:screenOrientation="portrait" />
-        <activity
             android:name=".ui.coupon.ui.MyCouponsActivity"
             android:screenOrientation="portrait" />
         <activity
@@ -106,30 +103,7 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.map.ui.FullScreenMapActivity"
-            android:exported="true"
-            android:screenOrientation="portrait">
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="action"
-                    android:scheme="kakaomap" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="action"
-                    android:scheme="nmap" />
-            </intent-filter>
-        </activity>
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".ui.favorite.FavoriteMyFolderActivity"
@@ -158,25 +132,42 @@
             android:name=".DynamicLinkActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait">
+            android:screenOrientation="portrait"
+            android:theme="@style/SplashTheme">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="${appLinkHost}" />
+                <data android:path="/store" />
+                <data android:path="/storePreview" />
+                <data android:path="/store-contributors" />
+                <data android:path="/bookmark" />
+                <data android:path="/home" />
+                <data android:path="/medal" />
+                <data android:path="/visit" />
+                <data android:path="/pollDetail" />
+                <data android:path="/community" />
+                <data android:path="/reviewList" />
+                <data android:path="/postList" />
+                <data android:path="/myCoupons" />
+                <data android:path="/tab" />
+                <data android:pathPrefix="/store/" />
+                <data android:pathPrefix="/stores/" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="https"/>
-                <data android:host="link.threedollars.co.kr"/>
-                <data android:pathPattern=".*"/>
-                <data android:scheme="http"/>
-                <data android:host="link.threedollars.co.kr"/>
-                <data android:pathPattern=".*"/>
-                <data android:scheme="dollars-dev"/>
-                <data android:host="*"/>
-                <data android:pathPattern=".*"/>
-                <data android:scheme="dollars"/>
-                <data android:host="*"/>
-                <data android:pathPattern=".*"/>
+                <data android:scheme="dollars-dev" />
+                <data android:scheme="dollars" />
+                <data android:host="*" />
+                <data android:pathPattern=".*" />
             </intent-filter>
         </activity>
         <activity

@@ -5,10 +5,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-/**
- * 소식 카드의 상대 시간 분류 (iOS `Date.toRelativeString` 과 동일 기준).
- * 1분 미만은 "방금", 2일 이내는 기기 로케일의 상대 시간, 그 이후는 날짜 문자열.
- */
 sealed interface StorePostTime {
     data object JustNow : StorePostTime
     data class Relative(val epochMillis: Long) : StorePostTime

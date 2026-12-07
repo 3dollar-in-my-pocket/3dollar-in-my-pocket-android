@@ -16,15 +16,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
-/**
- * 메뉴판 사진 1장 → AI 메뉴 인식 → 결과 확인·수정까지를 맡는다. 가게 제보와 가게 정보 수정이 함께 쓴다.
- * 결과를 진입 화면에 반영하는 일은 [MenuExtractionEffect.Completed]를 받은 쪽이 한다.
- *
- * 무료 AI 요청 제한 때문에 한 번의 등록·수정 흐름(이 ViewModel 의 수명)에서 인식은 한 번만 쓴다.
- * 인식 결과(메뉴 1개 이상)를 받으면 [isAvailable]이 꺼지고, 실패·0건·로딩 중 닫기는 다시 쓸 수 있다.
- */
 @HiltViewModel
 class MenuExtractionViewModel @Inject constructor(
     private val storeRepository: StoreRepository,
@@ -41,6 +35,7 @@ class MenuExtractionViewModel @Inject constructor(
     val isAvailable: StateFlow<Boolean> = _isAvailable.asStateFlow()
 
     private var extractionJob: Job? = null
+    private var extractedImage: File? = null
 
     fun createCaptureUri(): Uri = photoFileReader.createCaptureUri()
 
@@ -49,12 +44,12 @@ class MenuExtractionViewModel @Inject constructor(
         extractionJob?.cancel()
         _state.value = MenuExtractionState(phase = MenuExtractionState.Phase.LOADING)
         extractionJob = viewModelScope.launch(coroutineExceptionHandler) {
-            val part = photoFileReader.readAsPart(uri)
-            if (part == null) {
+            val file = photoFileReader.readAsFile(uri)
+            if (file == null) {
                 failWith(message = null, fallbackMessageRes = CommonR.string.error_unknown_title)
                 return@launch
             }
-            storeRepository.extractStoreMenus(part)
+            storeRepository.extractStoreMenus(photoFileReader.toExtractionPart(file))
                 .onSuccess { menus ->
                     val categories = menus.toSelectCategories()
                     if (categories.isEmpty()) {
@@ -62,6 +57,7 @@ class MenuExtractionViewModel @Inject constructor(
                         return@onSuccess
                     }
                     _isAvailable.value = false
+                    extractedImage = file
                     _state.value = MenuExtractionState(
                         phase = MenuExtractionState.Phase.RESULT,
                         recognizedMenuCount = menus.size,
@@ -78,14 +74,12 @@ class MenuExtractionViewModel @Inject constructor(
         }
     }
 
-    /** 로딩 중 닫기·뒤로가기. 요청을 취소하고 진입 화면으로 돌아간다. */
     fun cancel() {
         extractionJob?.cancel()
         extractionJob = null
         _state.value = MenuExtractionState()
     }
 
-    /** 결과 화면 닫기. 인식 결과는 반영하지 않는다. */
     fun closeResult() {
         _state.value = MenuExtractionState()
     }
@@ -102,6 +96,10 @@ class MenuExtractionViewModel @Inject constructor(
         _state.update { it.copy(categories = it.categories.removeMenu(categoryId, menuIndex)) }
     }
 
+    fun moveMenu(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(categories = it.categories.moveMenu(categoryId, fromIndex, toIndex)) }
+    }
+
     fun updateMenu(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
         _state.update { it.copy(categories = it.categories.updateMenu(categoryId, menuIndex, name, price, count)) }
     }
@@ -113,7 +111,9 @@ class MenuExtractionViewModel @Inject constructor(
             MenuInputError.MIN_COUNT -> _effect.trySend(MenuExtractionEffect.ShowToast(CommonR.string.menu_input_min_count))
             null -> {
                 _state.value = MenuExtractionState()
-                _effect.trySend(MenuExtractionEffect.Completed(categories.limitToMaxCategories()))
+                val menuBoardImage = extractedImage?.let(photoFileReader::keepForUpload)
+                extractedImage = null
+                _effect.trySend(MenuExtractionEffect.Completed(categories.limitToMaxCategories(), menuBoardImage))
             }
         }
     }

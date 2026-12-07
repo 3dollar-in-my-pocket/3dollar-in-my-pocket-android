@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,12 +25,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -57,15 +55,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
-import base.compose.ColorB7B7B7
+import base.compose.AppButton
+import base.compose.AppButtonSize
+import base.compose.AppButtonStyle
+import base.compose.AppHeader
+import base.compose.AppTop
+import base.compose.AppTopIcon
 import base.compose.ColorWhite
 import base.compose.Gray0
 import base.compose.Gray10
 import base.compose.Gray100
-import base.compose.Gray50
 import base.compose.Gray70
 import base.compose.Gray80
-import base.compose.Pink
 import base.compose.PretendardFontFamily
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.analytics.LogManager
@@ -78,20 +79,18 @@ import com.threedollar.common.compose.dialog.DialogButton
 import com.threedollar.domain.home.data.store.SelectCategoryModel
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 import com.zion830.threedollars.core.ui.component.compose.LottieFishLoading
+import com.zion830.threedollars.ui.write.ui.compose.MenuCategoryStickyHeader
 import com.zion830.threedollars.ui.write.ui.compose.menuCategoryEditorItems
-import com.zion830.threedollars.ui.write.ui.compose.MenuCategoryTabRow
+import com.zion830.threedollars.ui.write.ui.compose.rememberMenuReorderState
 import com.zion830.threedollars.ui.write.ui.compose.rememberScrollToAddedMenu
+import java.io.File
 
-/**
- * AI 메뉴 인식 흐름(사진 선택 모달 → 로딩 → 결과)을 [content] 위에 얹는다.
- * [content]에는 사진 선택 모달을 여는 함수가 전달되고, 이 흐름에서 이미 인식을 썼으면 null 이 전달된다(진입점 숨김).
- * 결과를 [등록하기] 하면 [onCompleted]로 카테고리·메뉴를 넘긴다.
- */
 @Composable
 fun MenuExtractionHost(
     viewModel: MenuExtractionViewModel,
     screenTitle: String,
-    onCompleted: (List<SelectCategoryModel>) -> Unit,
+    flow: MenuExtractionFlow,
+    onCompleted: (categories: List<SelectCategoryModel>, menuBoardImage: File?) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (openPhotoSource: (() -> Unit)?) -> Unit,
 ) {
@@ -115,7 +114,7 @@ fun MenuExtractionHost(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is MenuExtractionEffect.Completed -> currentOnCompleted(effect.categories)
+                is MenuExtractionEffect.Completed -> currentOnCompleted(effect.categories, effect.menuBoardImage)
                 is MenuExtractionEffect.ShowErrorAlert -> errorAlert = effect
                 is MenuExtractionEffect.ShowToast -> Toast.makeText(context, effect.messageRes, Toast.LENGTH_SHORT).show()
             }
@@ -126,7 +125,6 @@ fun MenuExtractionHost(
         content(
             if (isAvailable) {
                 {
-                    // 메뉴 입력 중이던 키보드가 모달·결과 화면 위에 남지 않도록 포커스를 푼다.
                     focusManager.clearFocus(force = true)
                     isPhotoSourceVisible = true
                 }
@@ -149,8 +147,14 @@ fun MenuExtractionHost(
                     onSelectCategory = viewModel::selectCategory,
                     onAddMenu = viewModel::addMenu,
                     onRemoveMenu = viewModel::removeMenu,
+                    onMoveMenu = viewModel::moveMenu,
                     onUpdateMenu = viewModel::updateMenu,
-                    onRegister = viewModel::register,
+                    onRegister = {
+                        if (state.categories.findMenuInputError() == null) {
+                            LogManager.sendEvent(MenuExtractionLog.registerClickEvent(state, flow))
+                        }
+                        viewModel.register()
+                    },
                 )
             }
             MenuExtractionState.Phase.IDLE -> Unit
@@ -192,9 +196,6 @@ fun MenuExtractionHost(
     }
 }
 
-/**
- * 음식 카테고리 선택 화면 타이틀 아래 진입 배너.
- */
 @Composable
 fun MenuExtractionBanner(
     onClick: () -> Unit,
@@ -232,23 +233,11 @@ fun MenuExtractionBanner(
             color = Gray100,
             modifier = Modifier.weight(1f),
         )
-        Box(
-            modifier = Modifier
-                .height(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(Pink)
-                .clickable(onClick = onClick)
-                .padding(horizontal = 12.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(CommonR.string.menu_extraction_banner_button),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.W700,
-                fontFamily = PretendardFontFamily,
-                color = ColorWhite,
-            )
-        }
+        AppButton(
+            text = stringResource(CommonR.string.menu_extraction_banner_button),
+            onClick = onClick,
+            size = AppButtonSize.Small,
+        )
     }
 }
 
@@ -296,54 +285,26 @@ private fun MenuPhotoSourceDialog(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(180.dp),
+                    .height(180.dp)
+                    .clip(RoundedCornerShape(12.dp)),
             )
             Spacer(modifier = Modifier.height(20.dp))
-            PhotoSourceButton(
+            AppButton(
                 text = stringResource(CommonR.string.menu_extraction_pick_gallery),
-                iconRes = DesignSystemR.drawable.ic_menu_extraction_gallery,
                 onClick = onPickGallery,
+                modifier = Modifier.fillMaxWidth(),
+                style = AppButtonStyle.Outline,
+                leadingIcon = painterResource(DesignSystemR.drawable.ic_menu_extraction_gallery),
             )
             Spacer(modifier = Modifier.height(12.dp))
-            PhotoSourceButton(
+            AppButton(
                 text = stringResource(CommonR.string.menu_extraction_take_photo),
-                iconRes = DesignSystemR.drawable.ic_menu_extraction_camera,
                 onClick = onTakePhoto,
+                modifier = Modifier.fillMaxWidth(),
+                style = AppButtonStyle.Outline,
+                leadingIcon = painterResource(DesignSystemR.drawable.ic_menu_extraction_camera),
             )
         }
-    }
-}
-
-@Composable
-private fun PhotoSourceButton(
-    text: String,
-    iconRes: Int,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .border(BorderStroke(1.dp, ColorB7B7B7), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = null,
-            tint = Gray50,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = text,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.W600,
-            fontFamily = PretendardFontFamily,
-            color = Gray50,
-        )
     }
 }
 
@@ -397,6 +358,7 @@ private fun MenuExtractionResultScreen(
     onSelectCategory: (String) -> Unit,
     onAddMenu: (String) -> Unit,
     onRemoveMenu: (String, Int) -> Unit,
+    onMoveMenu: (String, Int, Int) -> Unit,
     onUpdateMenu: (String, Int, String, String, Int?) -> Unit,
     onRegister: () -> Unit,
 ) {
@@ -413,55 +375,42 @@ private fun MenuExtractionResultScreen(
         MenuExtractionTopBar(title = title, onBack = onClose, onClose = onClose)
         val listState = rememberLazyListState()
         val markMenuAdding = rememberScrollToAddedMenu(listState = listState, selectCategory = selectedCategory)
+        val reorderState = rememberMenuReorderState(listState)
         LazyColumn(state = listState, modifier = Modifier.weight(1f)) {
             item {
-                Text(
-                    text = stringResource(CommonR.string.menu_extraction_result_title, state.recognizedMenuCount),
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.W700,
-                    fontFamily = PretendardFontFamily,
-                    color = Gray100,
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 16.dp),
+                AppHeader(
+                    title = stringResource(CommonR.string.menu_extraction_result_title, state.recognizedMenuCount),
                 )
             }
             stickyHeader {
-                MenuCategoryTabRow(
+                MenuCategoryStickyHeader(
                     categories = state.categories,
-                    selectedCategoryId = state.selectedCategoryId,
+                    selectedCategory = selectedCategory,
                     onSelect = onSelectCategory,
+                    onAddMenu = { categoryId ->
+                        markMenuAdding()
+                        onAddMenu(categoryId)
+                    },
                 )
             }
             selectedCategory?.let { category ->
                 val categoryId = category.menuType.categoryId
                 menuCategoryEditorItems(
                     selectCategory = category,
-                    onAddMenu = {
-                        markMenuAdding()
-                        onAddMenu(categoryId)
-                    },
+                    reorderState = reorderState,
                     onRemoveMenu = { index -> onRemoveMenu(categoryId, index) },
+                    onMoveMenu = { fromIndex, toIndex -> onMoveMenu(categoryId, fromIndex, toIndex) },
                     onUpdateMenu = { index, name, price, count -> onUpdateMenu(categoryId, index, name, price, count) },
                 )
             }
         }
-        Box(
+        AppButton(
+            text = stringResource(CommonR.string.menu_extraction_register),
+            onClick = onRegister,
             modifier = Modifier
                 .padding(horizontal = 20.dp, vertical = 12.dp)
-                .fillMaxWidth()
-                .height(48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Pink)
-                .clickable(onClick = onRegister),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(CommonR.string.menu_extraction_register),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.W700,
-                fontFamily = PretendardFontFamily,
-                color = ColorWhite,
-            )
-        }
+                .fillMaxWidth(),
+        )
     }
 }
 
@@ -471,37 +420,16 @@ private fun MenuExtractionTopBar(
     onBack: (() -> Unit)?,
     onClose: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .background(ColorWhite),
+    AppTop(
+        title = title,
+        onBackClick = onBack,
+        backContentDescription = stringResource(CommonR.string.cd_back),
     ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack, modifier = Modifier.align(Alignment.CenterStart)) {
-                Icon(
-                    painter = painterResource(DesignSystemR.drawable.ic_arrow_left),
-                    contentDescription = stringResource(CommonR.string.cd_back),
-                    tint = Gray100,
-                    modifier = Modifier.size(24.dp),
-                )
-            }
-        }
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.W400,
-            fontFamily = PretendardFontFamily,
-            color = Gray100,
-            modifier = Modifier.align(Alignment.Center),
+        AppTopIcon(
+            painter = painterResource(DesignSystemR.drawable.ic_close_gray100_24),
+            contentDescription = stringResource(CommonR.string.close),
+            onClick = onClose,
         )
-        IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterEnd)) {
-            Icon(
-                painter = painterResource(DesignSystemR.drawable.ic_close_gray100_24),
-                contentDescription = stringResource(CommonR.string.close),
-                tint = Color.Unspecified,
-            )
-        }
     }
 }
 

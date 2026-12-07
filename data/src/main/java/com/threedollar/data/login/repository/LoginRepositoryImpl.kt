@@ -6,10 +6,8 @@ import com.threedollar.common.base.map
 import com.threedollar.common.base.toResultWrapper
 import com.threedollar.data.login.datasource.LoginDataSource
 import com.threedollar.data.login.datasource.LoginRemoteDataSource
-import com.threedollar.data.login.mapper.FeedbackTypeMapper
 import com.threedollar.data.login.mapper.SignUserMapper
 import com.threedollar.domain.login.data.AccessCheckModel
-import com.threedollar.domain.login.model.FeedbackTypeModel
 import com.threedollar.domain.login.model.SignUserModel
 import com.threedollar.domain.login.repository.LoginRepository
 import com.threedollar.network.data.auth.LoginRequest
@@ -23,17 +21,6 @@ class LoginRepositoryImpl @Inject constructor(
     private val loginRemoteDataSource: LoginRemoteDataSource,
     private val loginDataSource: LoginDataSource
 ) : LoginRepository {
-    override fun getFeedbackTypes(targetType: String): Flow<BaseResponse<List<FeedbackTypeModel>>> =
-        loginRemoteDataSource.getFeedbackTypes(targetType).map { response ->
-            BaseResponse(
-                ok = response.ok,
-                data = response.data?.let { FeedbackTypeMapper.toDomainModelList(it) },
-                message = response.message,
-                resultCode = response.resultCode,
-                error = response.error
-            )
-        }
-
     override fun putMarketingConsent(marketingConsent: String): Flow<BaseResponse<String>> =
         loginRemoteDataSource.putMarketingConsent(marketingConsent)
 

@@ -19,8 +19,8 @@ import javax.inject.Inject
 
 class MyRepositoryImpl @Inject constructor(private val serverApi: ServerApi) : MyRepository {
 
-    override fun getUserInfo(): Flow<BaseResponse<UserInfoModel>> = flow {
-        val response = apiResult(serverApi.getUserInfo())
+    override fun getUserInfo(includeActivities: Boolean): Flow<BaseResponse<UserInfoModel>> = flow {
+        val response = apiResult(serverApi.getUserInfo(includeActivities))
         emit(BaseResponse(
             ok = response.ok,
             data = response.data?.let { UserInfoMapper.toDomainModel(it) },

@@ -19,8 +19,8 @@ object VisitHistoryMapper {
                         storeId = visitHistoryV2.store.storeId ?: "",
                         storeName = visitHistoryV2.store.storeName ?: "",
                         storeType = visitHistoryV2.store.storeType ?: "",
-                        rating = 0.0, // Not available in Store model
-                        reviewsCount = 0, // Not available in Store model
+                        rating = 0.0,
+                        reviewsCount = 0,
                         categories = visitHistoryV2.store.categories?.map { category ->
                             CategoryModel(
                                 categoryId = category.categoryId ?: "",
@@ -30,9 +30,9 @@ object VisitHistoryMapper {
                         } ?: emptyList(),
                         address = AddressModel(
                             fullAddress = visitHistoryV2.store.address?.fullAddress ?: "",
-                            district = "" // District not available in Address model
+                            district = ""
                         ),
-                        distance = 0, // Not available in Store model
+                        distance = 0,
                         isDeleted = visitHistoryV2.store.isDeleted ?: false
                     ),
                     dateOfVisit = visitHistoryV2.visit.visitDate ?: "",

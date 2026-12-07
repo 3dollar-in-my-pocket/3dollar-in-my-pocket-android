@@ -230,9 +230,6 @@ private fun relatedStoreCard(id: String, name: String, rating: String, reviewCou
         refs = listOf(ImagePreviewCardModel.Ref(type = "STORE", storeId = id, storeType = "USER_STORE"))
     )
 
-/**
- * `@Preview` 전용 샘플 모델. 값은 `core/network/src/test/resources/sdui/store-v2/` 서버 응답 픽스처에서 옮겨 왔다.
- */
 internal object SDPreviewFixtures {
 
     private const val BOSS_IMAGE_1 = "https://storage.dev.threedollars.co.kr/boss/store/v1/v1-bd8f9756-c3a2-4333-be66-f6cfc39054bb.jpeg"
@@ -901,13 +898,11 @@ internal object SDPreviewFixtures {
         style = style(WHITE)
     )
 
-    /** `StoreScreenV2WithCoupon.json` 과 같은 순서의 사장님 가게 화면. */
     val bossStoreScreen: List<SDSectionModel> = listOf(
         callout, preview, margin, tab, coupon, margin, bossEdit, infoV2, appearanceDay, margin, admob, margin,
         post, margin, visit, margin, imageSection, margin, review, margin, relatedStores, margin
     )
 
-    /** `StoreScreenV2UserStore.json` 과 같은 순서의 유저 제보 가게 화면. */
     val userStoreScreen: List<SDSectionModel> = listOf(
         userStorePreview, margin, tab, edit, infoV1, cta, margin, admob, margin, visitEmpty, margin,
         imageSectionEmpty, margin, review, margin, relatedStores, margin

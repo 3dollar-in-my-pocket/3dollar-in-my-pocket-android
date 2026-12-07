@@ -1,13 +1,10 @@
 package com.zion830.threedollars.ui.home.ui.compose
 
-import android.util.Log
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -41,10 +38,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -65,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -78,16 +78,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.google.android.gms.ads.AdListener
-import com.google.android.gms.ads.LoadAdError
+import base.compose.AppHandleBar
 import base.compose.ColorWhite
 import base.compose.Gray0
 import base.compose.Gray10
 import base.compose.Gray100
-import base.compose.Gray20
 import base.compose.Gray30
+import base.compose.Gray40
 import base.compose.Gray50
 import base.compose.Gray60
 import base.compose.Gray70
@@ -95,7 +93,6 @@ import base.compose.Gray80
 import base.compose.Gray90
 import base.compose.AppTheme
 import base.compose.Pink
-import base.compose.Pink400
 import base.compose.PretendardFontFamily
 import base.compose.dpToSp
 import coil3.compose.AsyncImage
@@ -105,17 +102,26 @@ import com.threedollar.common.serverdriven.ext.displayText
 import com.threedollar.common.serverdriven.model.HomeListCardHeaderModel
 import com.threedollar.common.serverdriven.model.HomeListCardMetadataModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
+import com.threedollar.common.serverdriven.model.HomeListCardStoreInfoModel
 import com.threedollar.common.serverdriven.model.HomeListMarkerModel
 import com.threedollar.common.serverdriven.model.HomeListSectionModel
 import com.threedollar.common.serverdriven.model.SDChipModel
 import com.threedollar.common.serverdriven.model.SDImageModel
 import com.threedollar.common.serverdriven.model.SDLocationModel
 import com.threedollar.common.serverdriven.model.SDTextModel
-import com.threedollar.common.serverdriven.model.StoreActionBarModel
 import com.threedollar.common.serverdriven.model.StoreScreenModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
-import com.zion830.threedollars.ui.ads.SduiAdMobSlot
+import com.zion830.threedollars.ui.feed.model.FeedListUiIntent
+import com.zion830.threedollars.ui.feed.model.FeedListUiState
+import com.zion830.threedollars.ui.feed.ui.FeedListScreen
 import com.zion830.threedollars.ui.home.ui.HomeSheetLayout
+import com.zion830.threedollars.ui.home.data.HomeCurationUiState
+import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
+import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
+import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabModel
+import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetTabsModel
+import com.threedollar.common.sdui.model.section.home.SDHomeBottomSheetViewType
+import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationView
 import com.zion830.threedollars.ui.storeDetail.sdui.ui.StoreDetailSduiDefaults
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -127,7 +133,7 @@ import kotlin.math.roundToInt
 import com.threedollar.common.R as CommonR
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
-private val MetadataSeparatorColor = Color(0xFFB7B7B7)
+private val MetadataSeparatorColor = Gray40
 private val ImagePlaceholderColor = Color(0xFFD9D9D9)
 private val HomeListCardHorizontalPadding = 20.dp
 private val PreviewImageDefaultSize = 120.dp
@@ -145,18 +151,15 @@ private const val StorePreviewReviewMaxLines = 2
 private const val StorePreviewReviewLineHeight = 18
 private const val StorePreviewReviewVerticalPaddingValue = 11
 private val StorePreviewReviewVerticalPadding = StorePreviewReviewVerticalPaddingValue.dp
-private const val HOME_LIST_ADMOB_TAG = "HomeListAdMob"
 
-/** 미리보기 응답 전 시트 높이. 한 번 그린 뒤에는 마지막으로 잰 높이를 유지한다 (iOS `StorePreviewLayout.defaultVisibleHeight`). */
 private val StorePreviewDefaultHeight = 400.dp
+private val StorePreviewCollapsedBottomSpacing = 10.dp
 
 @Composable
-fun HomeBottomSheetContent(
+internal fun HomeBottomSheetContent(
     homeListSection: HomeListSectionModel,
     storeScreen: StoreScreenModel?,
-    onCardClick: (HomeListCardModel.BasicCard) -> Unit,
     onLoadNextPage: () -> Unit,
-    onAdMobClick: (HomeListCardModel.AdMobCard) -> Unit = {},
     onStorePreviewClick: () -> Unit = {},
     fullListTopPx: Int,
     collapsedPeekHeight: Dp = HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP.dp,
@@ -165,9 +168,21 @@ fun HomeBottomSheetContent(
     onMapViewClick: () -> Unit = {},
     storeDetailExpanded: Boolean = false,
     onStoreDetailExpandedChange: (Boolean) -> Unit = {},
+    storePreviewCollapsed: Boolean = false,
+    onStorePreviewCollapsedChange: (Boolean) -> Unit = {},
     storeDetailContent: (@Composable (isDisplayed: Boolean, placeholderHeader: @Composable () -> Unit) -> Unit)? = null,
     storeDetailNavigationBar: (@Composable (Modifier) -> Unit)? = null,
-    storePreview: (@Composable (showHeaderButtons: Boolean) -> Unit)? = null,
+    storePreview: (@Composable (showHeaderButtons: Boolean, collapsedContentModifier: Modifier) -> Unit)? = null,
+    nearbyCarousels: HomeCarouselsUiState = HomeCarouselsUiState(),
+    nearbyActions: HomeSectionItemActions = HomeSectionItemActions(),
+    curationState: HomeCurationUiState = HomeCurationUiState(),
+    curationActions: HomeSectionItemActions = HomeSectionItemActions(),
+    onCurationTabClick: (SDHomeBottomSheetTabModel) -> Unit = {},
+    onRetryCuration: () -> Unit = {},
+    feedState: FeedListUiState = FeedListUiState(),
+    newsActions: HomeSectionItemActions = HomeSectionItemActions(),
+    onFeedIntent: (FeedListUiIntent) -> Unit = {},
+    nearbyListResetRevision: Long = 0L,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -175,6 +190,9 @@ fun HomeBottomSheetContent(
         val textMeasurer = rememberTextMeasurer()
         val containerHeightPx = with(density) { maxHeight.toPx().roundToInt() }
         val collapsedPeekHeightPx = with(density) { collapsedPeekHeight.toPx().roundToInt() }
+        val minimizedPeekHeightPx = with(density) {
+            HomeSheetLayout.minimizedPeekHeightDp(hasTabs = curationState.tabs.any { it.viewType in SDHomeBottomSheetViewType.supported }).dp.toPx().roundToInt()
+        }
         val dragSettleThresholdPx = with(density) { 24.dp.toPx() }
         val storeDetailFullOffsetPx = if (storeDetailNavigationBar != null) {
             with(density) { StoreDetailSduiDefaults.NavigationHeight.toPx() }
@@ -184,11 +202,12 @@ fun HomeBottomSheetContent(
         var measuredStorePreviewHeightPx by remember { mutableStateOf<Int?>(null) }
         val storePreviewHeightPx = measuredStorePreviewHeightPx
             ?: with(density) { StorePreviewDefaultHeight.toPx().roundToInt() }
-        val anchors = remember(containerHeightPx, fullListTopPx, collapsedPeekHeightPx) {
+        val anchors = remember(containerHeightPx, fullListTopPx, collapsedPeekHeightPx, minimizedPeekHeightPx) {
             HomeSheetStateCalculator.anchors(
                 containerHeightPx = containerHeightPx,
                 fullListTopPx = fullListTopPx,
                 collapsedPeekHeightPx = collapsedPeekHeightPx,
+                minimizedPeekHeightPx = minimizedPeekHeightPx,
             )
         }
         val storePreviewOffsetPx = remember(containerHeightPx, storePreviewHeightPx, anchors) {
@@ -199,16 +218,62 @@ fun HomeBottomSheetContent(
                 anchors = anchors,
             )
         }
+        val collapsedContentBounds = remember { StorePreviewCollapsedContentBounds() }
+        val previewPositionModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onPreviewPositioned)
+        }
+        val collapsedContentModifier = remember(collapsedContentBounds) {
+            Modifier.onGloballyPositioned(collapsedContentBounds::onCollapsedContentPositioned)
+        }
+        val storePreviewSheetOffsets = StorePreviewSheetOffsets(
+            detailOffset = storeDetailFullOffsetPx,
+            previewOffset = storePreviewOffsetPx,
+            collapsedOffset = StorePreviewSheetOffsets.collapsedOffset(
+                containerHeightPx = containerHeightPx,
+                collapsedVisibleHeightPx = collapsedContentBounds.visibleHeightPx?.let { contentHeightPx ->
+                    contentHeightPx + with(density) { StorePreviewCollapsedBottomSpacing.roundToPx() }
+                },
+                previewOffset = storePreviewOffsetPx,
+            ),
+        )
+        val storePreviewLowestOffsetPx = storePreviewSheetOffsets.lowestOffset
         val coroutineScope = rememberCoroutineScope()
-        val listState = rememberLazyListState()
+        val nearbyListState = rememberLazyListState()
+        var consumedNearbyListResetRevision by rememberSaveable { mutableLongStateOf(nearbyListResetRevision) }
+        LaunchedEffect(nearbyListResetRevision) {
+            if (nearbyListResetRevision != consumedNearbyListResetRevision) {
+                consumedNearbyListResetRevision = nearbyListResetRevision
+                if (nearbyListResetRevision > 0L) nearbyListState.requestScrollToItem(0)
+            }
+        }
+        val curationListState = rememberLazyListState()
+        val newsListState = rememberLazyListState()
+        var consumedNewsListRevision by rememberSaveable { mutableStateOf(feedState.listRevision) }
+        LaunchedEffect(feedState.listRevision) {
+            if (feedState.listRevision != consumedNewsListRevision) {
+                consumedNewsListRevision = feedState.listRevision
+                newsListState.requestScrollToItem(0)
+            }
+        }
+        val listState = when {
+            curationState.isNewsTabSelected -> newsListState
+            curationState.isCurationTabSelected -> curationListState
+            else -> nearbyListState
+        }
+        val nearbyListStates = rememberHomeSectionListStates(nearbyListResetRevision)
+        val curationListStates = rememberHomeSectionListStates(curationState.sectionRequestId)
+        val newsListStates = rememberHomeSectionListStates(feedState.listRevision to feedState.listNewsTabId)
+        LaunchedEffect(curationState.sectionRequestId) {
+            if (curationState.sectionRequestId > 0) curationListState.scrollToItem(0)
+        }
         val isListAtTop = remember(listState) {
             derivedStateOf {
                 listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
             }
         }
-        var sheetOffsetPx by remember { mutableFloatStateOf(anchors.collapsedOffset) }
-        var settledValue by remember { mutableStateOf(HomeSheetValue.Collapsed) }
-        var lastListSettledValue by remember { mutableStateOf(HomeSheetValue.Collapsed) }
+        var sheetOffsetPx by remember { mutableFloatStateOf(anchors.offsetOf(HomeSheetStateCalculator.initialValue)) }
+        var settledValue by remember { mutableStateOf(HomeSheetStateCalculator.initialValue) }
+        var lastListSettledValue by remember { mutableStateOf(HomeSheetStateCalculator.initialValue) }
         var isSheetInitialized by remember { mutableStateOf(false) }
         var animationJob by remember { mutableStateOf<Job?>(null) }
         var isShowingStoreDetail by remember { mutableStateOf(storeDetailExpanded) }
@@ -239,9 +304,16 @@ fun HomeBottomSheetContent(
             }
         }
 
-        fun animateStorePreviewTo(expanded: Boolean, initialVelocity: Float = 0f) {
+        fun restingStorePreviewValue(): StorePreviewSheetValue = when {
+            storeDetailExpanded -> StorePreviewSheetValue.Detail
+            storePreviewCollapsed -> StorePreviewSheetValue.Collapsed
+            else -> StorePreviewSheetValue.Preview
+        }
+
+        fun animateStorePreviewTo(value: StorePreviewSheetValue, initialVelocity: Float = 0f) {
             stopSheetAnimation()
-            val targetOffset = if (expanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+            val expanded = value == StorePreviewSheetValue.Detail
+            val targetOffset = storePreviewSheetOffsets.offsetOf(value)
             val initialOffset = sheetOffsetPx
             isShowingStoreDetail = expanded
             animationJob = coroutineScope.launch {
@@ -258,16 +330,16 @@ fun HomeBottomSheetContent(
                 }
                 sheetOffsetPx = targetOffset
                 onStoreDetailExpandedChange(expanded)
+                onStorePreviewCollapsedChange(value == StorePreviewSheetValue.Collapsed)
             }
         }
 
         fun settleStorePreview(velocityY: Float) {
             animateStorePreviewTo(
-                expanded = StoreDetailSheetSpec.shouldExpand(
+                value = storePreviewSheetOffsets.settleValue(
                     currentOffset = sheetOffsetPx,
-                    tipOffset = storePreviewOffsetPx,
                     velocityY = velocityY,
-                    fullOffset = storeDetailFullOffsetPx,
+                    from = restingStorePreviewValue(),
                 ),
                 initialVelocity = velocityY,
             )
@@ -281,10 +353,15 @@ fun HomeBottomSheetContent(
         }
 
         fun settleSheet(velocityY: Float = 0f, totalDragY: Float = 0f) {
-            val value = when {
-                totalDragY <= -dragSettleThresholdPx -> HomeSheetValue.FullList
-                totalDragY >= dragSettleThresholdPx -> HomeSheetValue.Collapsed
-                else -> HomeSheetStateCalculator.settleValue(
+            val value = if (abs(totalDragY) >= dragSettleThresholdPx) {
+                HomeSheetStateCalculator.settleValueAfterDrag(
+                    currentOffset = sheetOffsetPx,
+                    anchors = anchors,
+                    totalDragY = totalDragY,
+                    dragThresholdPx = dragSettleThresholdPx,
+                )
+            } else {
+                HomeSheetStateCalculator.settleValue(
                     currentOffset = sheetOffsetPx,
                     anchors = anchors,
                     velocityY = velocityY,
@@ -296,7 +373,7 @@ fun HomeBottomSheetContent(
         LaunchedEffect(anchors) {
             sheetOffsetPx = if (isSheetInitialized) {
                 if (storeScreen != null) {
-                    if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                 } else {
                     val restoredValue = HomeSheetStateCalculator.restoreAfterPreview(lastListSettledValue)
                     settledValue = restoredValue
@@ -304,17 +381,17 @@ fun HomeBottomSheetContent(
                 }
             } else {
                 isSheetInitialized = true
-                anchors.collapsedOffset
+                anchors.offsetOf(HomeSheetStateCalculator.initialValue)
             }
         }
 
-        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx) {
+        LaunchedEffect(storeScreen, anchors, storePreviewOffsetPx, storePreviewLowestOffsetPx) {
             if (!isSheetInitialized) return@LaunchedEffect
             if (storeScreen != null) {
                 if (storeDetailExpanded) return@LaunchedEffect
                 isShowingStoreDetail = false
                 animateSheetToOffset(
-                    targetOffset = storePreviewOffsetPx,
+                    targetOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue()),
                     settled = HomeSheetValue.Collapsed,
                 )
             } else {
@@ -322,18 +399,19 @@ fun HomeBottomSheetContent(
             }
         }
 
-        LaunchedEffect(storeDetailExpanded) {
+        LaunchedEffect(storeDetailExpanded, storePreviewCollapsed, storeDetailExpanded && storeScreen != null) {
             if (!isSheetInitialized || storeScreen == null) return@LaunchedEffect
             if (storeDetailExpanded) isShowingStoreDetail = true
-            val targetOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
-            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(storeDetailExpanded)
+            val restingValue = restingStorePreviewValue()
+            val targetOffset = storePreviewSheetOffsets.offsetOf(restingValue)
+            if (abs(sheetOffsetPx - targetOffset) > 1f) animateStorePreviewTo(restingValue)
         }
 
         DisposableEffect(Unit) {
             onDispose { animationJob?.cancel() }
         }
 
-        val storePreviewNestedScrollConnection = remember(storePreviewOffsetPx, storeDetailFullOffsetPx, storeDetailExpanded) {
+        val storePreviewNestedScrollConnection = remember(storePreviewSheetOffsets, storeDetailExpanded, storePreviewCollapsed) {
             object : NestedScrollConnection {
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
@@ -344,7 +422,7 @@ fun HomeBottomSheetContent(
 
                 override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
                     val dragY = available.y
-                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewOffsetPx
+                    val canMoveDown = dragY > 0f && sheetOffsetPx < storePreviewLowestOffsetPx
                     if (!canMoveDown || source != NestedScrollSource.UserInput) return Offset.Zero
                     return moveStorePreviewSheet(dragY)
                 }
@@ -357,7 +435,7 @@ fun HomeBottomSheetContent(
                 private fun moveStorePreviewSheet(dragY: Float): Offset {
                     stopSheetAnimation()
                     val previousOffset = sheetOffsetPx
-                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewOffsetPx)
+                    sheetOffsetPx = (sheetOffsetPx + dragY).coerceIn(storeDetailFullOffsetPx, storePreviewLowestOffsetPx)
                     val progress = StoreDetailSheetSpec.expandProgress(sheetOffsetPx, storePreviewOffsetPx, storeDetailFullOffsetPx)
                     if (dragY < 0f && progress > StoreDetailSheetSpec.DETAIL_SWAP_PROGRESS) isShowingStoreDetail = true
                     return Offset(x = 0f, y = sheetOffsetPx - previousOffset)
@@ -365,7 +443,7 @@ fun HomeBottomSheetContent(
 
                 private fun settleIfMoved(velocityY: Float): Velocity {
                     if (animationJob?.isActive == true) return Velocity(x = 0f, y = velocityY)
-                    val settledOffset = if (storeDetailExpanded) storeDetailFullOffsetPx else storePreviewOffsetPx
+                    val settledOffset = storePreviewSheetOffsets.offsetOf(restingStorePreviewValue())
                     if (abs(sheetOffsetPx - settledOffset) <= 1f) return Velocity.Zero
                     settleStorePreview(velocityY)
                     return Velocity(x = 0f, y = velocityY)
@@ -373,22 +451,22 @@ fun HomeBottomSheetContent(
             }
         }
 
-        val listNestedScrollConnection = remember(anchors, storeScreen) {
+        val listNestedScrollConnection = remember(anchors, storeScreen, listState) {
             object : NestedScrollConnection {
+                private var userDragY = 0f
+
                 override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                     if (storeScreen != null) return Offset.Zero
 
                     val dragY = available.y
                     val shouldPullSheetDown = dragY > 0f &&
                         isListAtTop.value &&
-                        sheetOffsetPx < anchors.collapsedOffset
+                        sheetOffsetPx < pullDownLimit(source)
                     val shouldPushSheetUp = dragY < 0f && sheetOffsetPx > anchors.fullListOffset
 
                     if (!shouldPullSheetDown && !shouldPushSheetUp) return Offset.Zero
 
-                    val previousOffset = sheetOffsetPx
-                    snapSheetBy(dragY)
-                    return Offset(x = 0f, y = sheetOffsetPx - previousOffset)
+                    return moveSheet(dragY, source)
                 }
 
                 override fun onPostScroll(
@@ -401,13 +479,11 @@ fun HomeBottomSheetContent(
                     val dragY = available.y
                     val shouldPullSheetDown = dragY > 0f &&
                         isListAtTop.value &&
-                        sheetOffsetPx < anchors.collapsedOffset
+                        sheetOffsetPx < pullDownLimit(source)
 
                     if (!shouldPullSheetDown) return Offset.Zero
 
-                    val previousOffset = sheetOffsetPx
-                    snapSheetBy(dragY)
-                    return Offset(x = 0f, y = sheetOffsetPx - previousOffset)
+                    return moveSheet(dragY, source)
                 }
 
                 override suspend fun onPreFling(available: Velocity): Velocity {
@@ -420,12 +496,26 @@ fun HomeBottomSheetContent(
                     return settleIfBetweenAnchors(available.y)
                 }
 
-                private fun settleIfBetweenAnchors(velocityY: Float): Velocity {
-                    val isBetweenAnchors = sheetOffsetPx > anchors.fullListOffset &&
-                        sheetOffsetPx < anchors.collapsedOffset
-                    if (!isBetweenAnchors) return Velocity.Zero
+                private fun pullDownLimit(source: NestedScrollSource): Float {
+                    return if (source == NestedScrollSource.UserInput) anchors.minimizedOffset else anchors.collapsedOffset
+                }
 
-                    settleSheet(velocityY = velocityY)
+                private fun moveSheet(dragY: Float, source: NestedScrollSource): Offset {
+                    val previousOffset = sheetOffsetPx
+                    snapSheetBy(dragY)
+                    if (dragY > 0f) sheetOffsetPx = sheetOffsetPx.coerceAtMost(pullDownLimit(source))
+                    val movedY = sheetOffsetPx - previousOffset
+                    if (source == NestedScrollSource.UserInput) userDragY += movedY
+                    return Offset(x = 0f, y = movedY)
+                }
+
+                private fun settleIfBetweenAnchors(velocityY: Float): Velocity {
+                    val dragY = userDragY
+                    userDragY = 0f
+                    if (anchors.isAtAnchor(sheetOffsetPx)) return Velocity.Zero
+
+                    val totalDragY = if (sheetOffsetPx > anchors.collapsedOffset) dragY else 0f
+                    settleSheet(velocityY = velocityY, totalDragY = totalDragY)
                     return Velocity(x = 0f, y = velocityY)
                 }
             }
@@ -449,7 +539,6 @@ fun HomeBottomSheetContent(
             containerHeightPx = containerHeightPx,
             currentOffset = sheetOffsetPx,
         ).roundToInt()
-        // 가게 상세는 시트가 tip 에 있을 때도 full 높이로 미리 그려 두어야 올릴 때 바로 보인다.
         val sheetHeight = with(density) {
             if (storeScreen != null && storeDetailContent != null) {
                 (containerHeightPx - storeDetailFullOffsetPx).toDp()
@@ -480,13 +569,12 @@ fun HomeBottomSheetContent(
                 .clip(RoundedCornerShape(topStart = topCornerRadius, topEnd = topCornerRadius))
                 .background(ColorWhite),
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                if (storeScreen == null && !isFullListSettled) {
-                    HomeBottomSheetHandle(
-                        onHandleDrag = ::snapSheetBy,
-                        onHandleDragEnd = { totalDragY -> settleSheet(totalDragY = totalDragY) },
-                    )
-                }
+            val showsHandle = storeScreen == null && !isFullListSettled
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = if (storeScreen == null) HomeSheetLayout.CONTENT_TOP_INSET_DP.dp else 0.dp),
+            ) {
                 if (storeScreen != null) {
                     Box(
                         modifier = Modifier
@@ -494,9 +582,8 @@ fun HomeBottomSheetContent(
                             .nestedScroll(storePreviewNestedScrollConnection)
                     ) {
                         storeDetailContent?.invoke(showsStoreDetail) {
-                            storePreview?.invoke(false)
+                            storePreview?.invoke(false, Modifier)
                         }
-                        // 올리는 도중 상세로 바뀌어도 드래그를 받던 미리보기는 그대로 두어야 손을 뗐을 때 스냅이 이어진다.
                         if (!storeDetailExpanded || !isShowingStoreDetail) {
                             Box(
                                 modifier = Modifier
@@ -507,25 +594,74 @@ fun HomeBottomSheetContent(
                                     .noRippleClickable(onClick = onStorePreviewClick),
                             ) {
                                 if (storePreview != null) {
-                                    Box(modifier = Modifier.onSizeChanged { measuredStorePreviewHeightPx = it.height }) {
-                                        storePreview(true)
+                                    Box(
+                                        modifier = Modifier
+                                            .onSizeChanged { measuredStorePreviewHeightPx = it.height }
+                                            .then(previewPositionModifier),
+                                    ) {
+                                        storePreview(true, collapsedContentModifier)
                                     }
                                 }
                             }
                         }
                     }
                 } else {
-                    HomeListContent(
-                        homeListSection = homeListSection,
-                        listState = listState,
-                        onCardClick = onCardClick,
-                        onLoadNextPage = onLoadNextPage,
-                        onAdMobClick = onAdMobClick,
+                    SDHomeCurationView(
+                        tabs = SDHomeBottomSheetTabsModel(curationState.tabs),
+                        selectedTabId = curationState.selectedTabId,
+                        onTabClick = onCurationTabClick,
+                        nearbyContent = {
+                            HomeListContent(
+                                homeListSection = homeListSection,
+                                carousels = nearbyCarousels,
+                                listStates = nearbyListStates,
+                                listState = nearbyListState,
+                                actions = nearbyActions,
+                                onLoadNextPage = onLoadNextPage,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        },
+                        curationContent = {
+                            HomeCurationListContent(
+                                state = curationState,
+                                listState = curationListState,
+                                listStates = curationListStates,
+                                actions = curationActions,
+                                onRetry = onRetryCuration,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        },
+                        newsContent = {
+                            FeedListScreen(
+                                state = feedState,
+                                onIntent = onFeedIntent,
+                                listState = newsListState,
+                                listStates = newsListStates,
+                                actions = newsActions,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        },
+                        dotTabIds = if (feedState.showsNewBadge) {
+                            curationState.tabs.filter { it.viewType == SDHomeBottomSheetViewType.NEWS }.mapTo(HashSet()) { it.tabId }
+                        } else {
+                            emptySet()
+                        },
                         modifier = Modifier
                             .weight(1f)
+                            .homeSheetDragGesture(
+                                onDrag = ::snapSheetBy,
+                                onDragEnd = { totalDragY -> settleSheet(totalDragY = totalDragY) },
+                                enabled = !isFullListSettled,
+                            )
                             .nestedScroll(listNestedScrollConnection),
                     )
                 }
+            }
+            if (showsHandle) {
+                HomeBottomSheetHandle(
+                    onHandleDrag = ::snapSheetBy,
+                    onHandleDragEnd = { totalDragY -> settleSheet(totalDragY = totalDragY) },
+                )
             }
             if (mapViewButtonProgress > 0f) {
                 MapViewButton(
@@ -623,30 +759,31 @@ private fun HomeBottomSheetHandle(
     onHandleDrag: (Float) -> Unit,
     onHandleDragEnd: (Float) -> Unit,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(20.dp)
-            .pointerInput(onHandleDrag, onHandleDragEnd) {
-                var totalDragY = 0f
-                detectVerticalDragGestures(
-                    onDragStart = { totalDragY = 0f },
-                    onVerticalDrag = { change, dragAmount ->
-                        change.consume()
-                        totalDragY += dragAmount
-                        onHandleDrag(dragAmount)
-                    },
-                    onDragEnd = { onHandleDragEnd(totalDragY) },
-                    onDragCancel = { onHandleDragEnd(totalDragY) },
-                )
+    AppHandleBar(
+        modifier = Modifier.homeSheetDragGesture(onDrag = onHandleDrag, onDragEnd = onHandleDragEnd),
+    )
+}
+
+@Composable
+private fun Modifier.homeSheetDragGesture(
+    onDrag: (Float) -> Unit,
+    onDragEnd: (Float) -> Unit,
+    enabled: Boolean = true,
+): Modifier {
+    val currentOnDrag by rememberUpdatedState(onDrag)
+    val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+    return pointerInput(enabled) {
+        if (!enabled) return@pointerInput
+        var totalDragY = 0f
+        detectVerticalDragGestures(
+            onDragStart = { totalDragY = 0f },
+            onVerticalDrag = { change, dragAmount ->
+                change.consume()
+                totalDragY += dragAmount
+                currentOnDrag(dragAmount)
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(width = 40.dp, height = 5.dp)
-                .clip(RoundedCornerShape(3.dp))
-                .background(Gray20),
+            onDragEnd = { currentOnDragEnd(totalDragY) },
+            onDragCancel = { currentOnDragEnd(totalDragY) },
         )
     }
 }
@@ -654,17 +791,29 @@ private fun HomeBottomSheetHandle(
 @Composable
 private fun HomeListContent(
     homeListSection: HomeListSectionModel,
+    carousels: HomeCarouselsUiState,
+    listStates: HomeSectionListStates,
     listState: LazyListState,
-    onCardClick: (HomeListCardModel.BasicCard) -> Unit,
+    actions: HomeSectionItemActions,
     onLoadNextPage: () -> Unit,
-    onAdMobClick: (HomeListCardModel.AdMobCard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cards = homeListSection.cards
+    val itemActions = remember(actions, listStates) { actions.withAdMobLoadFailed(listStates::markAdFailed) }
+
+    HomeSectionVisibleItemsEffect(
+        listState = listState,
+        items = cards,
+        tracker = listStates.visibleTracker,
+        onVisible = actions.onItemVisible,
+    )
 
     LaunchedEffect(listState, homeListSection.cursor?.nextCursor, cards.size) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .map { lastVisibleIndex -> lastVisibleIndex >= cards.lastIndex - 1 }
+        snapshotFlow {
+            val layoutInfo = listState.layoutInfo
+            (layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) to layoutInfo.totalItemsCount
+        }
+            .map { (lastVisibleIndex, totalItemsCount) -> lastVisibleIndex >= totalItemsCount - 2 }
             .distinctUntilChanged()
             .filter { shouldLoad -> shouldLoad && homeListSection.cursor?.hasMore == true }
             .collect { onLoadNextPage() }
@@ -675,58 +824,59 @@ private fun HomeListContent(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 18.dp),
     ) {
-        items(
+        homeSectionItems(
             items = cards,
-            key = { it.cardId },
-        ) { card ->
-            when (card) {
-                is HomeListCardModel.BasicCard -> HomeListBasicCard(
-                    card = card,
-                    onClick = { onCardClick(card) },
+            carousels = carousels,
+            listStates = listStates,
+            style = HomeSectionListStyle.NEARBY,
+            actions = itemActions,
+            hiddenItemKeys = listStates.failedAdKeys,
+        )
+    }
+}
+
+@Composable
+private fun HomeCurationListContent(
+    state: HomeCurationUiState,
+    listState: LazyListState,
+    listStates: HomeSectionListStates,
+    actions: HomeSectionItemActions,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> HomeCurationStatus(isLoading = true, modifier = modifier)
+        state.errorMessage != null -> HomeCurationStatus(onRetry = onRetry, modifier = modifier)
+        else -> {
+            val items = state.section?.items.orEmpty()
+            val failedAdKeys = listStates.failedAdKeys
+            val itemActions = remember(actions, listStates) { actions.withAdMobLoadFailed(listStates::markAdFailed) }
+            HomeSectionVisibleItemsEffect(
+                listState = listState,
+                items = items,
+                tracker = listStates.visibleTracker,
+                onVisible = actions.onItemVisible,
+            )
+            LazyColumn(state = listState, modifier = modifier) {
+                if (items.none { it.key !in failedAdKeys }) item { HomeCurationStatus(isEmpty = true) }
+                homeSectionItems(
+                    items = items,
+                    carousels = state.carouselState,
+                    listStates = listStates,
+                    style = HomeSectionListStyle.CURATION,
+                    actions = itemActions,
+                    hiddenItemKeys = failedAdKeys,
                 )
-                is HomeListCardModel.EmptyCard -> HomeListEmptyCard(card = card)
-                is HomeListCardModel.AdMobCard -> HomeListAdMobCard(card = card, onClick = onAdMobClick)
             }
         }
     }
 }
 
 @Composable
-private fun HomeListAdMobCard(
-    card: HomeListCardModel.AdMobCard,
-    onClick: (HomeListCardModel.AdMobCard) -> Unit,
-) {
-    val context = LocalContext.current
-    val currentCard by rememberUpdatedState(card)
-    val currentOnClick by rememberUpdatedState(onClick)
-    SduiAdMobSlot(
-        adUnitId = context.getString(CommonR.string.admob_list_banner),
-        heightDp = card.heightDp,
-        adListener = remember {
-            object : AdListener() {
-                override fun onAdLoaded() {
-                    Log.d(HOME_LIST_ADMOB_TAG, "Home list AdMob loaded")
-                }
-
-                override fun onAdFailedToLoad(error: LoadAdError) {
-                    Log.d(HOME_LIST_ADMOB_TAG, "Home list AdMob failed: ${error.code} ${error.message}")
-                }
-
-                override fun onAdClicked() {
-                    currentOnClick(currentCard)
-                }
-            }
-        },
-        modifier = Modifier
-            .padding(vertical = 12.dp)
-            .background(ColorWhite),
-    )
-}
-
-@Composable
-private fun HomeListBasicCard(
+internal fun HomeListBasicCard(
     card: HomeListCardModel.BasicCard,
     onClick: () -> Unit,
+    onFavoriteClick: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -744,13 +894,31 @@ private fun HomeListBasicCard(
                 modifier = Modifier.padding(horizontal = HomeListCardHorizontalPadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                HomeHeader(
-                    header = card.header,
-                    titleSize = 16,
-                    titleWeight = FontWeight.Bold,
-                    titleColor = card.header.title?.fontColor.textColorOnWhite(fallback = Gray100),
-                    badgeDefaultSize = 14.dp,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        HomeHeader(
+                            header = card.header,
+                            titleSize = 16,
+                            titleWeight = FontWeight.Bold,
+                            titleColor = card.header.title?.fontColor.textColorOnWhite(fallback = Gray100),
+                            badgeDefaultSize = 14.dp,
+                        )
+                    }
+                    card.storeInfo?.let { storeInfo ->
+                        StorePreviewIconButton(
+                            iconRes = if (storeInfo.isSubscriber) {
+                                DesignSystemR.drawable.ic_bookmark_solid
+                            } else {
+                                DesignSystemR.drawable.ic_bookmark_line
+                            },
+                            tint = if (storeInfo.isSubscriber) Pink else Gray100,
+                            onClick = onFavoriteClick,
+                        )
+                    }
+                }
                 MetadataRows(metadata = card.metadata)
             }
             HomeImages(images = card.images, listMode = true, horizontalPadding = HomeListCardHorizontalPadding)
@@ -777,7 +945,7 @@ private fun HomeListBasicCardLongTitlePreview() {
 }
 
 @Composable
-private fun HomeListEmptyCard(card: HomeListCardModel.EmptyCard) {
+internal fun HomeListEmptyCard(card: HomeListCardModel.EmptyCard) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -791,7 +959,7 @@ private fun HomeListEmptyCard(card: HomeListCardModel.EmptyCard) {
             text = title,
             color = card.header?.title?.fontColor.toColor(fallback = Gray100),
             fontFamily = PretendardFontFamily,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             fontSize = dpToSp(16),
             lineHeight = dpToSp(24),
             maxLines = 2,
@@ -925,10 +1093,6 @@ private fun MetadataRows(
     }
 }
 
-/**
- * @param shrinkChipIndex 줄이 넘칠 때 말줄임되는 칩. 카테고리 줄은 첫 칩(카테고리 목록), 영업 상태 줄은 끝 칩이
- * 줄어야 "영업 중"·"영업 종료" 가 "…" 로 가려지지 않는다.
- */
 @Composable
 private fun MetadataRow(
     chips: List<SDChipModel>,
@@ -953,11 +1117,9 @@ private fun MetadataRow(
             }
             MetadataChip(
                 chip = chip,
-                textColor = if (index == 0 && firstChipColor != null) {
-                    firstChipColor
-                } else {
-                    chip.text.fontColor.toColor(fallback = defaultTextColor)
-                },
+                textColor = chip.text.fontColor.toColor(
+                    fallback = firstChipColor?.takeIf { index == 0 } ?: defaultTextColor,
+                ),
                 fontWeight = chip.text.fontWeight.toServerDrivenFontWeight(FontWeight.Normal),
                 modifier = if (index == shrinkChipIndex && chips.size > 1) Modifier.weight(1f, fill = false) else Modifier,
             )
@@ -1156,85 +1318,6 @@ private fun BodiesRow(bodies: List<SDTextModel>, horizontalPadding: Dp = 0.dp) {
     }
 }
 
-@Composable
-private fun StoreActionButton(
-    actionBar: StoreActionBarModel,
-    onClick: () -> Unit,
-) {
-    val button = actionBar.button
-    val isPrimary = button.link?.link?.contains("/visit") == true
-    val background = button.style?.backgroundColor.toColor(fallback = if (isPrimary) Pink else ColorWhite)
-    val border = button.style?.border
-    val borderModifier = if (border != null) {
-        Modifier.border(
-            BorderStroke((border.width ?: 1.0).dp, border.color.toColor(fallback = Gray20)),
-            RoundedCornerShape(12.dp),
-        )
-    } else if (!isPrimary) {
-        Modifier.border(BorderStroke(1.dp, Gray20), RoundedCornerShape(12.dp))
-    } else {
-        Modifier
-    }
-    Row(
-        modifier = Modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(background)
-            .then(borderModifier)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        val content: @Composable () -> Unit = {
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (button.imageAlignment == "END") {
-            Text(
-                text = button.text.displayText(),
-                color = button.text.fontColor.toColor(fallback = if (isPrimary) ColorWhite else Pink400),
-                fontFamily = PretendardFontFamily,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = dpToSp(14),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            button.image?.let { image ->
-                ServerImage(
-                    image = image,
-                    modifier = Modifier.size(
-                        width = (image.style?.width ?: 18.0).dp,
-                        height = (image.style?.height ?: 18.0).dp,
-                    ),
-                    contentScale = ContentScale.Fit,
-                    drawPlaceholderBackground = false,
-                )
-            }
-        } else {
-            content()
-        }
-    }
-}
-
 private fun String.withTitleBreakOpportunities(): String {
     if (length <= 1) return this
 
@@ -1282,6 +1365,7 @@ private fun previewHomeListBasicCardWithLongTitle(): HomeListCardModel.BasicCard
             unfocused = SDChipModel(text = SDTextModel(text = "", isHtml = false)),
             location = SDLocationModel(latitude = 37.1, longitude = 127.2),
         ),
+        storeInfo = HomeListCardStoreInfoModel(storeId = "100186", storeType = "USER_STORE", isSubscriber = false),
     )
 }
 

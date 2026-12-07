@@ -22,9 +22,11 @@ import com.naver.maps.geometry.LatLng
 import com.threedollar.common.base.BaseActivity
 import com.threedollar.common.ext.loadImage
 import com.threedollar.common.utils.SharedPrefUtils
+import com.zion830.threedollars.AppSchemeLink
 import com.zion830.threedollars.BuildConfig
 import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.MainActivity
+import com.zion830.threedollars.PendingDeepLink
 import com.zion830.threedollars.databinding.ActivitySplashBinding
 import com.zion830.threedollars.ui.login.ui.LoginActivity
 import com.zion830.threedollars.ui.splash.viewModel.SplashViewModel
@@ -107,7 +109,6 @@ class SplashActivity :
         }
     }
 
-    // 푸시 토큰 등록은 인증이 필요한 API라 비로그인 상태에서 호출하면 401이 내려온다. 토큰은 로그인 성공 시점에 등록된다.
     private fun initPushToken() {
         if (LegacySharedPrefUtils.getAccessToken().isNullOrBlank()) return
 
@@ -125,7 +126,6 @@ class SplashActivity :
             val locationResult = fusedLocationProviderClient.lastLocation
             locationResult.addOnSuccessListener {
                 if (it != null) {
-                    // 홈 진입 시 위치 획득에 실패해도 재사용할 수 있도록 저장해둔다.
                     sharedPrefUtils.saveUserLastLocation(latitude = it.latitude, longitude = it.longitude)
                     viewModel.getStoreMarkerAdvertisements(
                         latLng = LatLng(it.latitude, it.longitude)
@@ -158,6 +158,7 @@ class SplashActivity :
                 launch {
                     viewModel.accessCheckModel.collect { accessCheckModel ->
                         accessCheckModel?.let {
+                            viewModel.awaitBottomNavigation()
                             if (accessCheckModel.ok) {
                                 tryLogin()
                             } else {
@@ -169,7 +170,7 @@ class SplashActivity :
                                                 showToast(it)
                                             }
                                         }
-                                        startActivity(Intent(this@SplashActivity, LoginActivity::class.java))
+                                        startActivity(LoginActivity.getIntent(this@SplashActivity, pendingLink = pendingLinkForLogin()))
                                         finish()
                                     }
                                 }
@@ -190,24 +191,20 @@ class SplashActivity :
     }
 
     private fun tryLogin() {
-        val deepLink = intent.getStringExtra(STORE_TYPE) ?: intent.getStringExtra(PUSH_LINK) ?: ""
+        val deepLink = AppSchemeLink.toAbsolute(intent.getStringExtra(PUSH_LINK).orEmpty())
         when {
-            deepLink == getString(CommonR.string.scheme_host_kakao_link_food_truck_type) ||
-                deepLink == getString(CommonR.string.scheme_host_kakao_link_road_food_type) -> {
+            intent.hasExtra(STORE_ID) -> {
                 val storeId = intent.getStringExtra(STORE_ID)
                 if (storeId.isNullOrBlank()) {
                     startActivity(Intent(this@SplashActivity, MainActivity::class.java))
                 } else {
+                    SplashPendingLink.storeDetailLink(storeId)?.let(PendingDeepLink::record)
                     startActivity(StoreDetailSduiActivity.getIntent(this@SplashActivity, storeId))
                 }
             }
 
             deepLink.contains("dollars") -> {
-                startActivity(
-                    Intent(this@SplashActivity, DynamicLinkActivity::class.java).apply {
-                        putExtra("link", deepLink)
-                    },
-                )
+                startActivity(DynamicLinkActivity.getExternalIntent(this@SplashActivity, deepLink))
             }
 
             else -> {
@@ -229,6 +226,11 @@ class SplashActivity :
             .show()
     }
 
+    private fun pendingLinkForLogin(): String? = SplashPendingLink.resolve(
+        pushLink = intent.getStringExtra(PUSH_LINK),
+        kakaoStoreId = if (intent.hasExtra(STORE_ID)) intent.getStringExtra(STORE_ID).orEmpty() else null,
+    )
+
     companion object {
         private const val STORE_ID = "storeId"
         private const val STORE_TYPE = "STORE_TYPE"
@@ -242,8 +244,6 @@ class SplashActivity :
             Intent(context, SplashActivity::class.java).apply {
                 deepLink?.let {
                     val deepLinkStoreId = it.getQueryParameter(STORE_ID) ?: run {
-                        // 딥링크 name 파라미터 없음 오류 로그남기기
-                        // DeepLink does'nt have name query parameter
                         ""
                     }
                     putExtra(STORE_ID, deepLinkStoreId)

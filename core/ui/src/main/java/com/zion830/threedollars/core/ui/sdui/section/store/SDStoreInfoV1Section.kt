@@ -72,10 +72,6 @@ object SDStoreInfoV1SectionDefaults {
     const val COLLAPSED_MENU_ROW_COUNT = 6
 }
 
-/**
- * INFO_V1 섹션: 유저 제보 가게의 정보 카드(가게 형태·출몰 요일·결제 방식 등)와 메뉴 카드.
- * 메뉴 카드는 그룹 머리를 포함해 6줄까지만 보여주고, `메뉴 N개 더보기` 를 탭하면 펼친다.
- */
 @Composable
 fun SDStoreInfoV1Section(
     model: SDStoreInfoV1SectionModel,
@@ -168,13 +164,10 @@ private fun CircleChip(chip: SDChipModel) {
     }
 }
 
-/**
- * 선택 여부는 서버가 글자색으로 주므로 불릿 색만 글자색에 맞춘다.
- */
 @Composable
 private fun BulletText(item: SDStoreInfoV1SectionModel.SelectableText) {
     val text = item.text ?: return
-    val bulletColor = text.fontColor.toColor(fallback = colorResource(DesignSystemR.color.color_B7B7B7))
+    val bulletColor = text.fontColor.toColor(fallback = colorResource(DesignSystemR.color.gray40))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Spacer(modifier = Modifier.width(SDStoreInfoV1SectionDefaults.OptionSpacing))
         Box(
@@ -192,9 +185,6 @@ private data class VisibleMenuGroup(
     val items: List<SDStoreInfoV1SectionModel.MenuItem>,
 )
 
-/**
- * 그룹 머리와 메뉴를 한 줄씩 세어 [rowLimit] 줄까지만 남긴다. 머리 뒤에 메뉴가 한 줄도 못 오면 그 그룹은 뺀다.
- */
 private fun List<SDStoreInfoV1SectionModel.MenuGroup>.limitRows(rowLimit: Int): List<VisibleMenuGroup> {
     var remaining = rowLimit
     val visible = mutableListOf<VisibleMenuGroup>()
@@ -242,9 +232,6 @@ private fun MenuCard(card: SDStoreInfoV1SectionModel.MenuCard, stateKey: String?
     }
 }
 
-/**
- * 메뉴명 · 점선 · 가격 한 줄. 가격을 먼저 재고 남은 너비를 메뉴명과 점선이 나눠 쓴다.
- */
 @Composable
 private fun MenuItemRow(item: SDStoreInfoV1SectionModel.MenuItem) {
     Layout(
@@ -286,9 +273,6 @@ private fun DashedLeader() {
     }
 }
 
-/**
- * 접힌 메뉴 카드 아래의 구분선과 `메뉴 N개 더보기` 버튼. INFO_V1·INFO_V2 메뉴 카드가 같이 쓴다.
- */
 @Composable
 internal fun SDStoreMenuMoreButton(hiddenItemCount: Int, onClick: () -> Unit) {
     Box(

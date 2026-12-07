@@ -1,0 +1,71 @@
+# detekt 설정. detekt 기본값(buildUponDefaultConfig) 위에 이 파일의 차이만 얹는다.
+# 실행: ./gradlew detekt   리포트: build/reports/detekt/detekt.html
+# 기존 위반은 config/detekt/baseline.xml 에 동결되어 있다. 새 위반만 실패한다.
+# 재생성(정당한 이유가 있을 때만): ./gradlew detektBaseline
+# 아키텍처 규칙(threedollars:)은 iOS .swiftlint.yml custom_rules 와 R 번호를 맞춘다. 구현은 detekt-rules/.
+
+build:
+  maxIssues: 0
+
+config:
+  validation: true
+  excludes: 'threedollars.*'
+
+# ---- 아키텍처 규칙 (detekt-rules 모듈) ----
+threedollars:
+  active: true
+  ApiCallOutsideRepository:        # R4
+    active: true
+  ViewModelUiDependency:           # R5
+    active: true
+  ViewModelInheritsBase:           # R5
+    active: true
+  HardcodedColor:                  # R7 — 토큰 정의 위치는 제외
+    active: true
+    excludes: ['**/core/designsystem/**']
+  FileLength:                      # R8 (iOS file_length 800)
+    active: true
+    threshold: 800
+  SuppressWithoutReason:           # R8 — 이 규칙들을 @Suppress 할 땐 사유 주석 필수
+    active: true
+    rules: ['LargeClass', 'LongMethod', 'FileLength']
+  NoPrint:                         # R9
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**']
+  NoComment:                       # R11 — 주석 금지. baseline 없이 켠다. 지시 주석·@Suppress 사유·라이선스 헤더는 rule 이 허용
+    active: true
+    excludes: ['**/build/**', '**/generated/**']
+
+# ---- 기본 규칙 조정 ----
+complexity:
+  LargeClass:                      # R8 (iOS type_body_length 500)
+    threshold: 500
+  LongMethod:                      # R8 (iOS function_body_length 100)
+    threshold: 100
+  LongParameterList:               # Composable 은 기본값 있는 파라미터를 길게 받는 게 관례
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:                # 파일 크기는 FileLength·LargeClass 가 본다. 함수 개수로 Composable 파일을 쪼개게 만들지 않는다
+    active: false
+
+naming:
+  FunctionNaming:                  # Composable 은 PascalCase
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:          # Compose 색·dp 토큰은 PascalCase 상수
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+style:
+  ReturnCount:                     # `?: return` 같은 가드 절은 세지 않는다
+    excludeGuardClauses: true
+  MagicNumber:                     # dp·색·애니메이션 값이 모두 걸려 UI 코드에선 신호가 안 된다
+    active: false
+  MaxLineLength:                   # 줄 길이는 ktlint(max_line_length, .editorconfig)가 본다
+    active: false
+  WildcardImport:                  # ktlint no-wildcard-imports 와 중복
+    active: false
+  NewLineAtEndOfFile:              # ktlint final-newline 과 중복
+    active: false
+  ForbiddenComment:                # 주석 규칙은 별도 작업에서 정한다
+    active: false
+  UnusedPrivateMember:             # @Preview 함수는 호출하는 곳이 없다
+    ignoreAnnotated: ['Preview']

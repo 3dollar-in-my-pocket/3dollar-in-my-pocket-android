@@ -5,9 +5,14 @@ import com.naver.maps.geometry.LatLng
 
 
 object NaverMapUtils {
-    val DEFAULT_LOCATION = LatLng(37.56, 126.97) // 서울
+    private val SEOUL_CENTER = LatLng(37.56, 126.97)
+    val DEFAULT_LOCATION = SEOUL_CENTER
     val DEFAULT_DISTANCE_M = 100000.0
     const val LOCATION_PERMISSION_REQUEST_CODE = 1000
+    private const val VIEWPORT_DIAGONAL_PER_SEARCH_DISTANCE = 3.0
+
+    fun searchDistanceM(viewportDiagonalM: Double): Double =
+        viewportDiagonalM / VIEWPORT_DIAGONAL_PER_SEARCH_DISTANCE
 
     fun calculateDistance(first: LatLng?, second: LatLng?): Float {
         if (first == null || second == null) {

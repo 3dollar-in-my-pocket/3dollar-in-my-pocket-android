@@ -1,6 +1,5 @@
 package com.threedollar.common.compose.dialog
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,39 +9,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import base.compose.ColorWhite
+import base.compose.AppButton
+import base.compose.AppButtonStyle
 import base.compose.Gray100
-import base.compose.Gray40
-import base.compose.Gray50
 import base.compose.Gray70
 import base.compose.PretendardFontFamily
-import base.compose.Red
 import base.compose.dpToSp
 
-/**
- * 공통 다이얼로그 컴포넌트
- *
- * @param title 다이얼로그 제목 (필수)
- * @param description 설명 텍스트 (선택, null이면 표시 안 함)
- * @param confirmButton 확인 버튼 (선택, null이면 표시 안 함)
- * @param dismissButton 취소 버튼 (선택, null이면 표시 안 함)
- * @param content 커스텀 컨텐츠 영역 (선택, null이면 description 사용)
- * @param onDismissRequest 다이얼로그 외부 클릭 또는 뒤로가기 시 호출
- * @param properties 다이얼로그 속성 설정
- */
 @Composable
 fun CommonDialog(
     title: String,
@@ -70,7 +53,6 @@ fun CommonDialog(
                 ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // 타이틀
             Text(
                 text = title,
                 fontFamily = PretendardFontFamily,
@@ -80,9 +62,7 @@ fun CommonDialog(
                 fontSize = dpToSp(20)
             )
 
-            // 디스크립션 또는 커스텀 컨텐츠
             if (content != null) {
-                // 커스텀 컨텐츠가 있으면 그것을 표시
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -91,7 +71,6 @@ fun CommonDialog(
                     content()
                 }
             } else if (description != null) {
-                // 디스크립션이 있으면 표시
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = description,
@@ -105,7 +84,6 @@ fun CommonDialog(
                 )
             }
 
-            // 버튼 영역
             DialogButtons(
                 confirmButton = confirmButton,
                 dismissButton = dismissButton
@@ -114,42 +92,34 @@ fun CommonDialog(
     }
 }
 
-/**
- * 다이얼로그 버튼 영역
- */
 @Composable
 private fun DialogButtons(
     confirmButton: DialogButton?,
     dismissButton: DialogButton?
 ) {
     when {
-        // 두 버튼 모두 있는 경우: 가로로 배치
         confirmButton != null && dismissButton != null -> {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // 취소 버튼 (왼쪽)
                 DialogActionButton(
                     button = dismissButton,
                     modifier = Modifier.weight(1f)
                 )
 
-                // 확인 버튼 (오른쪽)
                 DialogActionButton(
                     button = confirmButton,
                     modifier = Modifier.weight(1f)
                 )
             }
         }
-        // 확인 버튼만 있는 경우
         confirmButton != null -> {
             DialogActionButton(
                 button = confirmButton,
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        // 취소 버튼만 있는 경우
         dismissButton != null -> {
             DialogActionButton(
                 button = dismissButton,
@@ -159,41 +129,19 @@ private fun DialogButtons(
     }
 }
 
-/**
- * 다이얼로그 액션 버튼
- */
 @Composable
 private fun DialogActionButton(
     button: DialogButton,
     modifier: Modifier = Modifier
 ) {
-    Button(
+    AppButton(
+        text = button.text,
         onClick = button.onClick,
-        modifier = modifier.height(48.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (button.isPrimary) {
-                Red
-            } else {
-                ColorWhite
-            }
-        ),
-        border = if (button.isPrimary) null else BorderStroke(1.dp, Gray40),
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        Text(
-            text = button.text,
-            fontFamily = PretendardFontFamily,
-            fontWeight = FontWeight.W600,
-            fontSize = dpToSp(14),
-            color = if (button.isPrimary) Color.White else Gray50,
-            textAlign = TextAlign.Center
-        )
-    }
+        modifier = modifier,
+        style = if (button.isPrimary) AppButtonStyle.Destructive else AppButtonStyle.Outline,
+    )
 }
 
-/**
- * 2버튼 다이얼로그 프리뷰
- */
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun CommonDialogTwoButtonsPreview() {
@@ -212,9 +160,6 @@ private fun CommonDialogTwoButtonsPreview() {
     )
 }
 
-/**
- * 1버튼 다이얼로그 프리뷰
- */
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun CommonDialogOneButtonPreview() {
@@ -229,9 +174,6 @@ private fun CommonDialogOneButtonPreview() {
     )
 }
 
-/**
- * 제목만 있는 다이얼로그 프리뷰
- */
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun CommonDialogTitleOnlyPreview() {
@@ -245,9 +187,6 @@ private fun CommonDialogTitleOnlyPreview() {
     )
 }
 
-/**
- * 긴 텍스트 다이얼로그 프리뷰
- */
 @Preview(showBackground = true, backgroundColor = 0xFF000000)
 @Composable
 private fun CommonDialogLongTextPreview() {

@@ -1,10 +1,17 @@
 name: Lint
 
 # 모든 PR에서 실행 (스택 PR처럼 base가 feature 브랜치여도)
-# 스타일 린트(ktlint/detekt)는 아직 도입하지 않았다 — 의존성 추가라 별도 승인이 필요하다.
-# 현재는 문서로만 강제되던 모듈 경계 규칙을 스크립트로 잡는다. 기준: docs/process/pr-process.md
+# 문서로만 강제되던 규칙을 결정적 검사로 잡는다. 기존 위반은 baseline 에 동결하고 새 위반만 실패한다.
+# - 모듈 의존 방향: scripts/check-module-deps.sh
+# - detekt: 아키텍처 규칙(R4~R9, detekt-rules/) + 코드 스멜. 설정 config/detekt/detekt.yml
+# - ktlint: 포맷. 설정 .editorconfig
+# 기준: docs/process/pr-process.md
 on:
   pull_request:
+
+concurrency:
+  group: lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   module-deps:
@@ -16,3 +23,58 @@ jobs:
 
       - name: 모듈 의존 방향 검사
         run: scripts/check-module-deps.sh
+
+  detekt:
+    name: detekt (아키텍처 규칙·코드 스멜)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      # core:network 의 build.gradle.kts 가 설정 단계에서 local.properties 를 읽는다. 정적 분석엔 값이 필요 없다.
+      - name: 빈 local.properties
+        run: touch local.properties
+
+      - name: 커스텀 규칙 테스트 + detekt
+        run: ./gradlew :detekt-rules:test detekt --no-daemon
+
+      - name: 실패 안내
+        if: failure()
+        run: |
+          echo "::error::detekt 위반. 위 로그의 각 줄은 '파일:줄:열: [R번호] 무엇이 문제인지. 고치기: 어떻게' [규칙ID] 형식이다. '고치기'대로 코드를 고친다. baseline(config/detekt/baseline.xml)에 추가해 넘기지 않는다. 로컬 재현: ./gradlew detekt"
+
+  ktlint:
+    name: ktlint (포맷)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: 빈 local.properties
+        run: touch local.properties
+
+      - name: ktlintCheck
+        run: ./gradlew ktlintCheck --continue --no-daemon
+
+      - name: 실패 안내
+        if: failure()
+        run: |
+          echo "::error::ktlint 위반. ./gradlew ktlintFormat 으로 자동 수정한 뒤 커밋한다(남는 항목만 손으로 고친다). ktlint baseline(config/ktlint/)은 줄 위치로 매칭돼, 고친 파일의 기존 위반이 다시 보일 수 있다. 같은 방법으로 고친다."

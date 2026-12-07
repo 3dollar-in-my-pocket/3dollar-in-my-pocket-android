@@ -3,7 +3,6 @@ package com.zion830.threedollars.ui.community
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,13 +13,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.view.isVisible
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import base.compose.AppTheme
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
@@ -30,17 +26,14 @@ import com.threedollar.common.listener.OnItemClickListener
 import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.domain.community.data.AdvertisementModelV2
 import com.threedollar.domain.community.data.PollItem
-import com.zion830.threedollars.DynamicLinkActivity
 import com.zion830.threedollars.databinding.FragmentCommunityBinding
+import com.zion830.threedollars.openAppLink
 import com.zion830.threedollars.ui.community.data.PollListData
 import com.zion830.threedollars.ui.community.data.withAdCard
 import com.zion830.threedollars.ui.community.dialog.NeighborHoodsChoiceDialog
 import com.zion830.threedollars.ui.community.poll.PollDetailActivity
 import com.zion830.threedollars.ui.community.polls.PollListActivity
 import com.zion830.threedollars.ui.community.utils.selectedPoll
-import com.zion830.threedollars.ui.feed.model.FeedLocation
-import com.zion830.threedollars.ui.feed.ui.FeedListActivity
-import com.zion830.threedollars.ui.home.viewModel.HomeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
@@ -50,7 +43,6 @@ import com.threedollar.common.R as CommonR
 @AndroidEntryPoint
 class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewModel>() {
     override val viewModel: CommunityViewModel by viewModels()
-    private val homeViewModel: HomeViewModel by activityViewModels()
 
     @Inject
     lateinit var activityStarter: ActivityStarter
@@ -70,15 +62,7 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
         }, object : OnItemClickListener<AdvertisementModelV2> {
             override fun onClick(item: AdvertisementModelV2) {
                 viewModel.sendClickAdvertisement(item.advertisementId.toString())
-                if (item.link.type == "APP_SCHEME") {
-                    startActivity(
-                        Intent(requireContext(), DynamicLinkActivity::class.java).apply {
-                            putExtra("link", item.link.url)
-                        },
-                    )
-                } else {
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(item.link.url)))
-                }
+                requireContext().openAppLink(item.link.type, item.link.url)
             }
         })
     }
@@ -133,27 +117,6 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
         initButton()
         initFlow()
         initAdmob()
-        initFeedButton()
-    }
-
-    private fun initFeedButton() {
-        binding.feedButtonComposeView.apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                AppTheme {
-                    CommunityFeedButton(onClick = ::openFeedList)
-                }
-            }
-        }
-    }
-
-    private fun openFeedList() {
-        viewModel.sendClickFeedButton()
-        val mapPosition = homeViewModel.getSavedMapPosition()?.let { it.latitude to it.longitude }
-        val location = FeedLocation.of(map = mapPosition, device = sharedPrefUtils.getUserLastLocation())
-        startActivity(FeedListActivity.getIntent(requireContext(), location))
-        @Suppress("DEPRECATION")
-        requireActivity().overridePendingTransition(CommonR.anim.slide_in_up, 0)
     }
 
     private fun initAdvertisements() {
@@ -309,5 +272,4 @@ class CommunityFragment : BaseFragment<FragmentCommunityBinding, CommunityViewMo
             district = sharedPrefUtils.getSelectNeighborhoodDistrict()
         )
     }
-
 }

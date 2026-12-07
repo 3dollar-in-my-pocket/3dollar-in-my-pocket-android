@@ -6,9 +6,6 @@ import com.threedollar.common.serverdriven.model.SDClickLogValue
 import com.threedollar.common.serverdriven.model.SDImpressionLogModel
 import com.threedollar.common.serverdriven.model.SDViewLogModel
 
-/**
- * 가게 상세 SDUI 로그([SDLogModel])를 [SDClickLogger]로 보낸다. 서버 값을 가공하지 않고 그대로 전송한다.
- */
 object SDLogSender {
 
     fun sendClick(log: SDLogModel?) {

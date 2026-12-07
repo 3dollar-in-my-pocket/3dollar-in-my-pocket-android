@@ -2,7 +2,6 @@ package com.threedollar.network.data.store
 
 import com.google.gson.annotations.SerializedName
 
-/** `GET /api/v1/my/issued-coupons` 한 건. 쿠폰 정보와 내가 발급받은 상태([issued]), 쿠폰을 낸 가게를 함께 준다. */
 data class IssuedCouponResponse(
     @SerializedName("couponId")
     val couponId: String? = null,

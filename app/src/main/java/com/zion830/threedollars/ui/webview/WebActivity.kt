@@ -5,12 +5,16 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +48,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.threedollar.common.R as CommonR
 import com.threedollar.common.base.BaseComposeActivity
 import com.zion830.threedollars.utils.showToast
+import com.zion830.threedollars.DynamicLinkActivity
+import com.zion830.threedollars.ExternalAppLink
 import dagger.hilt.android.AndroidEntryPoint
 import base.compose.ColorBlack
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -56,12 +63,18 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
         intent.getStringExtra(EXTRA_URL) ?: ""
     }
 
+    private val fixedTitle: String? by lazy {
+        intent.getStringExtra(EXTRA_TITLE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         setContent {
             MaterialTheme {
                 WebViewScreen(
                     url = url,
+                    fixedTitle = fixedTitle,
                     viewModel = viewModel,
                     onClose = { finish() },
                     onCopyUrl = { currentUrl ->
@@ -81,10 +94,12 @@ class WebActivity : BaseComposeActivity<WebViewModel>() {
 
     companion object {
         private const val EXTRA_URL = "extra_url"
+        private const val EXTRA_TITLE = "extra_title"
 
-        fun getIntent(context: Context, url: String): Intent {
+        fun getIntent(context: Context, url: String, title: String? = null): Intent {
             return Intent(context, WebActivity::class.java).apply {
                 putExtra(EXTRA_URL, url)
+                title?.let { putExtra(EXTRA_TITLE, it) }
             }
         }
     }
@@ -100,9 +115,10 @@ fun WebViewTopBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .background(Color.White)
+            .statusBarsPadding()
             .height(56.dp)
             .shadow(elevation = 1.dp)
-            .background(Color.White)
     ) {
         IconButton(
             onClick = onClose,
@@ -144,10 +160,12 @@ fun WebViewTopBar(
 fun WebViewScreen(
     url: String,
     viewModel: WebViewModel,
+    fixedTitle: String? = null,
     onClose: () -> Unit,
     onCopyUrl: (String) -> Unit
 ) {
-    val title by viewModel.title.collectAsState()
+    val pageTitle by viewModel.title.collectAsState()
+    val title = fixedTitle ?: pageTitle
     val currentUrl by viewModel.currentUrl.collectAsState()
     var webView by remember { mutableStateOf<WebView?>(null) }
 
@@ -175,36 +193,70 @@ fun WebViewScreen(
         ) {
             AndroidView(
                 factory = { context ->
-                    WebView(context).apply {
-                        settings.apply {
-                            javaScriptEnabled = true
-                            domStorageEnabled = true
-                            setSupportZoom(true)
-                            builtInZoomControls = false
-                            loadWithOverviewMode = true
-                            useWideViewPort = true
-                        }
+                    FrameLayout(context).apply {
+                        addView(
+                            WebView(context).apply {
+                                settings.apply {
+                                    javaScriptEnabled = true
+                                    domStorageEnabled = true
+                                    setSupportZoom(true)
+                                    builtInZoomControls = false
+                                    loadWithOverviewMode = true
+                                    useWideViewPort = true
+                                }
 
-                        webViewClient = WebViewClient()
+                                webViewClient = object : WebViewClient() {
+                                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                        val requestUrl = request.url.toString()
+                                        if (ExternalAppLink.opensOutsideWebView(requestUrl)) {
+                                            if (request.hasGesture() || request.isRedirect) view.openOutsideWebView(requestUrl, viewModel)
+                                            return true
+                                        }
+                                        if (request.isForMainFrame) {
+                                            view.settings.userAgentString = viewModel.browserRequest(requestUrl).userAgent
+                                        }
+                                        return false
+                                    }
+                                }
 
-                        webChromeClient = object : WebChromeClient() {
-                            override fun onReceivedTitle(view: WebView?, title: String?) {
-                                super.onReceivedTitle(view, title)
-                                title?.let { viewModel.updateTitle(it) }
-                            }
-                        }
+                                webChromeClient = object : WebChromeClient() {
+                                    override fun onReceivedTitle(view: WebView?, title: String?) {
+                                        super.onReceivedTitle(view, title)
+                                        title?.let { viewModel.updateTitle(it) }
+                                    }
+                                }
 
-                        webView = this
-                        viewModel.updateCurrentUrl(url)
-                        loadUrl(url)
+                                webView = this
+                                viewModel.updateCurrentUrl(url)
+                                val request = viewModel.browserRequest(url)
+                                settings.userAgentString = request.userAgent
+                                loadUrl(url, request.headers)
+                            },
+                            FrameLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                            ),
+                        )
                     }
                 },
                 update = { view ->
-                    view.url?.let { viewModel.updateCurrentUrl(it) }
+                    (view.getChildAt(0) as WebView).url?.let { viewModel.updateCurrentUrl(it) }
                 },
                 modifier = Modifier.fillMaxSize()
             )
         }
+    }
+}
+
+private fun WebView.openOutsideWebView(url: String, viewModel: WebViewModel) {
+    if (ExternalAppLink.isAppScheme(url)) {
+        DynamicLinkActivity.launch(context, url)
+        return
+    }
+    ExternalAppLink.open(context, url) { fallbackUrl ->
+        val request = viewModel.browserRequest(fallbackUrl)
+        settings.userAgentString = request.userAgent
+        loadUrl(fallbackUrl, request.headers)
     }
 }
 

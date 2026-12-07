@@ -5,9 +5,6 @@ import com.threedollar.network.data.AppStatusResponse
 import com.threedollar.network.data.ReportReasonsResponse
 import com.threedollar.network.data.advertisement.AdvertisementResponse
 import com.threedollar.network.data.favorite.MyFavoriteFolderResponse
-import com.threedollar.network.data.feedback.FeedbackCountResponse
-import com.threedollar.network.data.feedback.FeedbackExistsResponse
-import com.threedollar.network.data.feedback.FeedbackTypeResponse
 import com.threedollar.network.data.neighborhood.GetNeighborhoodsResponse
 import com.threedollar.network.data.neighborhood.GetPopularStoresResponse
 import com.threedollar.network.data.place.PlaceResponse
@@ -24,8 +21,12 @@ import com.threedollar.network.data.poll.response.PollCategoryApiResponse
 import com.threedollar.network.data.poll.response.PollCommentCreateApiResponse
 import com.threedollar.network.data.poll.response.PollCreateApiResponse
 import com.threedollar.network.data.poll.response.PollPolicyApiResponse
+import com.threedollar.network.data.screen.BottomNavigationResponse
 import com.threedollar.network.data.screen.HomeFilterScreenResponse
+import com.threedollar.network.data.screen.HomeCurationCardsResponse
+import com.threedollar.network.data.screen.HomeCurationSectionResponse
 import com.threedollar.network.data.screen.HomeListSectionResponse
+import com.threedollar.network.data.screen.HomeNewsSectionResponse
 import com.threedollar.network.data.screen.StoreContributorHistoriesResponse
 import com.threedollar.network.data.screen.StoreContributorScreenResponse
 import com.threedollar.network.data.store.AroundStoreResponse
@@ -40,20 +41,16 @@ import com.threedollar.network.data.store.SaveImagesResponse
 import com.threedollar.network.data.store.StoreReviewDetailResponse
 import com.threedollar.network.data.store.UploadFileResponse
 import com.threedollar.network.data.store.UserStoreResponse
-import com.threedollar.network.data.user.MyFeedbacksResponse
 import com.threedollar.network.data.user.MyReviewResponseV2
-import com.threedollar.network.data.user.UserResponse
 import com.threedollar.network.data.user.UserWithDetailApiResponse
 import com.threedollar.network.data.visit_history.MyVisitHistoryResponseV2
 import com.threedollar.network.request.MarketingConsentRequest
 import com.threedollar.network.request.PatchUserInfoRequest
 import com.threedollar.network.request.PlaceRequest
-import com.threedollar.network.request.PostFeedbackRequest
 import com.threedollar.network.request.PostStoreVisitRequest
 import com.threedollar.network.request.PushInformationRequest
 import com.threedollar.network.request.ReportReviewRequest
 import com.threedollar.network.request.StickerRequest
-import com.threedollar.network.request.BossStoreReviewRequest
 import com.threedollar.network.request.StoreReviewRequest
 import com.threedollar.network.request.UserStoreRequest
 import okhttp3.MultipartBody
@@ -171,17 +168,14 @@ interface ServerApi {
         @Query("size") size: Int = 20,
     ): Response<BaseResponse<GetPopularStoresResponse>>
 
-    @GET("/api/v2/user/me")
-    suspend fun getMyInfo(): Response<BaseResponse<UserResponse>>
-
     @GET("/api/v4/my/user")
     suspend fun getUserInfo(@Query("includeActivities") includeActivities: Boolean = true): Response<BaseResponse<UserWithDetailApiResponse>>
 
     @PATCH("/api/v4/my/user")
     suspend fun patchUserInfo(@Body patchUserInfoRequest: PatchUserInfoRequest): Response<BaseResponse<String>>
 
-    @PUT("/api/v1/user/me/marketing-consent")
-    suspend fun putMarketingConsent(@Body marketingConsentRequest: MarketingConsentRequest): Response<BaseResponse<String>>
+    @PATCH("/api/v4/my/user-settings")
+    suspend fun patchMarketingConsent(@Body marketingConsentRequest: MarketingConsentRequest): Response<BaseResponse<String>>
 
     @GET("/api/v2/my/favorite-stores")
     suspend fun getMyFavoriteStores(@Query("size") size: Int): Response<BaseResponse<MyFavoriteFolderResponse>>
@@ -189,7 +183,6 @@ interface ServerApi {
     @GET("/api/v4/my/store-visits")
     suspend fun getMyVisitsStore(@Query("size") size: Int, @Query("cursor") cursor: String? = null): Response<BaseResponse<MyVisitHistoryResponseV2>>
 
-    // Store
     @GET("/api/v4/stores/around")
     suspend fun getAroundStores(
         @Query("distanceM") distanceM: Double = 100000.0,
@@ -220,10 +213,47 @@ interface ServerApi {
         @Query("filterVisitStartDate") filterVisitStartDate: String,
     ): Response<BaseResponse<UserStoreResponse>>
 
+    @GET("/api/v1/screen/bottom-navigation")
+    suspend fun getBottomNavigation(): Response<BaseResponse<BottomNavigationResponse>>
+
     @GET("/api/v1/screen/home")
     suspend fun getHomeFilterScreen(
         @Query("preset") preset: String? = null,
+        @Query("tabId") tabId: String? = null,
     ): Response<BaseResponse<HomeFilterScreenResponse>>
+
+    @GET("/api/v1/screen/home/section/curation/{tabId}")
+    suspend fun getHomeCurationSection(
+        @Path("tabId") tabId: String,
+        @Query("mapLatitude") mapLatitude: Double,
+        @Query("mapLongitude") mapLongitude: Double,
+        @Query("maxDistanceM") maxDistanceM: Double? = null,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
+    ): Response<BaseResponse<HomeCurationSectionResponse>>
+
+    @GET("/api/v1/screen/home/section/curation/{tabId}/carousel/{carouselId}/cards")
+    suspend fun getHomeCurationCards(
+        @Path("tabId") tabId: String,
+        @Path("carouselId") carouselId: String,
+        @Query("categoryId") categoryId: String,
+        @Query("mapLatitude") mapLatitude: Double,
+        @Query("mapLongitude") mapLongitude: Double,
+        @Query("maxDistanceM") maxDistanceM: Double? = null,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
+    ): Response<BaseResponse<HomeCurationCardsResponse>>
+
+    @GET("/api/v1/screen/home/section/news/{newsTabId}")
+    suspend fun getHomeNewsSection(
+        @Path("newsTabId") newsTabId: String,
+        @Query("mapLatitude") mapLatitude: Double,
+        @Query("mapLongitude") mapLongitude: Double,
+        @Query("maxDistanceM") maxDistanceM: Double? = null,
+        @Query("cursor") cursor: String? = null,
+        @Header("X-Device-Latitude") deviceLatitude: Double? = null,
+        @Header("X-Device-Longitude") deviceLongitude: Double? = null,
+    ): Response<BaseResponse<HomeNewsSectionResponse>>
 
     @GET("/api/v1/screen/home/section/list")
     suspend fun getHomeListSection(
@@ -261,12 +291,12 @@ interface ServerApi {
     @POST("/api/v2/store/visit")
     suspend fun postStoreVisit(@Body postStoreVisitRequest: PostStoreVisitRequest): Response<BaseResponse<String>>
 
+    @DELETE("/api/v2/store/visit/{visitId}")
+    suspend fun deleteStoreVisit(@Path("visitId") visitId: String): Response<BaseResponse<String>>
 
-    // Device
     @PUT("/api/v2/device")
     suspend fun putPushInformation(@Body informationRequest: PushInformationRequest): Response<BaseResponse<String>>
 
-    // advertisement
     @GET("/api/v2/advertisements")
     suspend fun getAdvertisements(
         @Query("position") position: String,
@@ -274,7 +304,6 @@ interface ServerApi {
         @Header("X-Device-Longitude") deviceLongitude: Double?,
     ): Response<BaseResponse<AdvertisementResponse>>
 
-    // favorite
     @PUT("/api/v2/store/{storeId}/favorite")
     suspend fun putFavorite(
         @Path("storeId") storeId: String
@@ -284,29 +313,6 @@ interface ServerApi {
     suspend fun deleteFavorite(
         @Path("storeId") storeId: String
     ): Response<BaseResponse<String>>
-
-    // feedback
-    @POST("/api/v1/feedback/{targetType}/target/{targetId}")
-    suspend fun postFeedback(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-        @Body postFeedbackRequest: PostFeedbackRequest,
-    ): Response<BaseResponse<String>>
-
-    @GET("/api/v1/feedback/{targetType}/target/{targetId}/full")
-    suspend fun getFeedbackFull(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String,
-    ): Response<BaseResponse<List<FeedbackCountResponse>>>
-
-    @GET("/api/v1/feedback/{targetType}/types")
-    suspend fun getFeedbackTypes(@Path("targetType") targetType: String): Response<BaseResponse<List<FeedbackTypeResponse>>>
-
-    @GET("/api/v1/feedback/{targetType}/target/{targetId}/exists")
-    suspend fun checkFeedbackExists(
-        @Path("targetType") targetType: String,
-        @Path("targetId") targetId: String
-    ): Response<BaseResponse<FeedbackExistsResponse>>
 
     @POST("/api/v2/store/images")
     @Multipart
@@ -338,9 +344,6 @@ interface ServerApi {
 
     @POST("/api/v3/store/review")
     suspend fun postStoreReview(@Body storeReviewRequest: StoreReviewRequest): Response<BaseResponse<StoreReviewDetailResponse>>
-
-    @POST("/api/v3/store/review")
-    suspend fun postBossStoreReview(@Body bossStoreReviewRequest: BossStoreReviewRequest): Response<BaseResponse<StoreReviewDetailResponse>>
 
     @PUT("/api/v2/store/review/{reviewId}")
     suspend fun putStoreReview(
@@ -388,12 +391,6 @@ interface ServerApi {
         @Query("size") size: Int = 20,
         @Query("cursor") cursor: String?
     ): Response<BaseResponse<MyReviewResponseV2>>
-
-    @GET("/api/v1/my/store-feedbacks")
-    suspend fun getMyFeedbacks(
-        @Query("size") size: Int = 20,
-        @Query("cursor") cursor: String?
-    ): Response<BaseResponse<MyFeedbacksResponse>>
 
     @POST("/api/v1/my/{placeType}/place")
     suspend fun postPlace(@Body placeRequest: PlaceRequest, @Path("placeType") placeType: String): Response<BaseResponse<String>>

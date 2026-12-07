@@ -67,12 +67,6 @@ object SDStoreReviewSectionDefaults {
     val MoreButtonHeight = 46.dp
 }
 
-/**
- * REVIEW 섹션: 평균 별점 요약, 리뷰 카드 목록(사장님 답글·블라인드 포함), 리뷰 더보기 버튼.
- * 카드의 신고·삭제(`header.trailingAction`)와 좋아요는 [onAction]으로 올린다. 리뷰가 없으면 빈 상태 뷰를 보여준다.
- *
- * @param onImageClick 사진을 탭하면 그 리뷰의 사진 목록과 탭한 위치를 넘긴다.
- */
 @Composable
 fun SDStoreReviewSection(
     model: SDStoreReviewSectionModel,
@@ -267,9 +261,6 @@ private fun ReviewBadges(card: SDStoreReviewSectionModel.Card) {
     }
 }
 
-/**
- * 사장님 답글 말풍선. 왼쪽 위 꼬리는 말풍선과 같은 배경색으로 그린다.
- */
 @Composable
 private fun ReviewReply(reply: SDStoreReviewSectionModel.Reply, modifier: Modifier) {
     val bubbleColor = reply.style.backgroundColorOr(Gray10)

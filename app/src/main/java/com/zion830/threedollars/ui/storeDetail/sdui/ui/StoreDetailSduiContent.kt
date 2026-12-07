@@ -56,11 +56,10 @@ import com.threedollar.common.sdui.model.element.SDActionBarModel
 import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDLogModel
-import com.threedollar.common.sdui.model.section.SDRelatedStoresSectionModel
 import com.threedollar.common.sdui.model.section.SDSectionModel
-import com.threedollar.common.sdui.model.section.SDStoreAdmobSectionModel
 import com.threedollar.common.sdui.model.section.SDStorePreviewSectionModel
 import com.threedollar.common.sdui.model.section.SDStoreTabSectionModel
+import com.threedollar.common.sdui.model.section.SDStoreThreadPostSectionModel
 import com.zion830.threedollars.core.ui.component.compose.components.noRippleClickable
 import com.zion830.threedollars.core.ui.sdui.component.SDActionBarRow
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSection
@@ -68,6 +67,7 @@ import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSectionSlots
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreSkeletonSection
 import com.zion830.threedollars.core.ui.sdui.section.store.SDStoreTabSectionDefaults
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailScrollSpec
+import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSectionImpressions
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailSduiUiState
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreSectionFragment
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
@@ -80,20 +80,9 @@ object StoreDetailSduiDefaults {
     val TrailingIconSpacing = 12.dp
     const val BOTTOM_BAR_ANIMATION_MS = 300
 
-    /** 활동 유도 모달이 하단 칩 바를 가리지 않도록 띄우는 높이. */
     val DisplayItemBottomInset = 68.dp
 }
 
-/**
- * 가게 상세 본문(상단 네비 + 섹션 목록 + 하단 칩 바). 홈 시트의 full 상태와 전체 화면 상세가 같이 쓴다.
- *
- * @param onBack `chevron_left` 탭. 시트에서는 tip 으로 접고, 전체 화면에서는 뒤로 간다.
- * @param onClose `x` 탭. 시트에서는 시트를 닫고, 전체 화면에서는 화면을 닫는다.
- * @param placeholderHeader 응답 전 스켈레톤 위에 보여줄 헤더(홈 미리보기 데이터로 만든다).
- * @param inSheet 홈 시트 안이면 true. 상단 네비는 시트 밖 고정 위치에서 홈이 fade 로 그리고([StoreDetailNavigationBar]),
- * 하단 칩 바는 GNB 위에 놓이므로 시스템 내비게이션 바 여백을 더하지 않는다.
- * @param isDisplayed 홈 시트는 tip 상태에서도 상세를 미리 그려 둔다. 실제로 보일 때만 섹션 노출 로그를 보낸다.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StoreDetailSduiContent(
@@ -173,11 +162,20 @@ fun StoreDetailSduiContent(
                         val key = "$index-${section.type}"
                         if (section is SDStoreTabSectionModel) {
                             stickyHeader(key = key, contentType = section.type) {
+                                SectionImpressionEffect(key = key, section = section, isDisplayed = isDisplayed, onImpression = onImpression)
                                 SDStoreSection(section = section, onAction = onAction, selectedTabIndex = selectedTab)
                             }
                         } else {
                             item(key = key, contentType = section.type) {
                                 SectionImpressionEffect(key = key, section = section, isDisplayed = isDisplayed, onImpression = onImpression)
+                                var isThreadPostRendered by remember(key) { mutableStateOf(false) }
+                                ThreadPostImpressionEffect(
+                                    key = key,
+                                    section = section,
+                                    isRendered = isThreadPostRendered,
+                                    isDisplayed = isDisplayed,
+                                    onImpression = onImpression,
+                                )
                                 SDStoreSection(
                                     section = section,
                                     onAction = onAction,
@@ -186,6 +184,7 @@ fun StoreDetailSduiContent(
                                     previewActionBarsModifier = Modifier.onGloballyPositioned {
                                         actionBarBottom = it.boundsInWindow().bottom
                                     },
+                                    onThreadPostRendered = { isThreadPostRendered = true },
                                 )
                             }
                         }
@@ -220,18 +219,25 @@ private fun SectionImpressionEffect(
     isDisplayed: Boolean,
     onImpression: (String, SDLogModel?) -> Unit,
 ) {
-    val log = when (section) {
-        is SDRelatedStoresSectionModel -> section.impressionLog
-        is SDStoreAdmobSectionModel -> section.cards?.firstOrNull()?.impressionLog
-        else -> null
-    } ?: return
-    LaunchedEffect(key, isDisplayed) { if (isDisplayed) onImpression(key, log) }
+    val logs = StoreDetailSectionImpressions.logs(key, section)
+    if (logs.isEmpty()) return
+    LaunchedEffect(key, isDisplayed) {
+        if (isDisplayed) logs.forEach { (logKey, log) -> onImpression(logKey, log) }
+    }
 }
 
-/**
- * 상세 상단 네비(`<`, 가게명, 저장, 닫기). 가게명은 PREVIEW 섹션이 스크롤로 가려질수록 진해진다.
- * 전체 화면은 [StoreDetailSduiContent] 가, 홈 시트는 시트 밖 고정 위치에서 홈이 직접 그린다.
- */
+@Composable
+private fun ThreadPostImpressionEffect(
+    key: String,
+    section: SDSectionModel,
+    isRendered: Boolean,
+    isDisplayed: Boolean,
+    onImpression: (String, SDLogModel?) -> Unit,
+) {
+    val log = (section as? SDStoreThreadPostSectionModel)?.impressionLog ?: return
+    LaunchedEffect(key, isRendered, isDisplayed) { if (isRendered && isDisplayed) onImpression(key, log) }
+}
+
 @Composable
 fun StoreDetailNavigationBar(
     state: StoreDetailSduiUiState,
@@ -264,7 +270,7 @@ fun StoreDetailNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Image(
-            painter = painterResource(DesignSystemR.drawable.ic_arrow_left),
+            painter = painterResource(DesignSystemR.drawable.ic_chevron_left),
             contentDescription = null,
             modifier = Modifier
                 .size(StoreDetailSduiDefaults.BackIconSize)
@@ -284,7 +290,7 @@ fun StoreDetailNavigationBar(
         )
         Row(horizontalArrangement = Arrangement.spacedBy(StoreDetailSduiDefaults.TrailingIconSpacing)) {
             NavigationIcon(
-                iconRes = if (isFavorite) DesignSystemR.drawable.ic_store_preview_bookmark_solid else DesignSystemR.drawable.ic_store_preview_bookmark_line,
+                iconRes = if (isFavorite) DesignSystemR.drawable.ic_bookmark_solid else DesignSystemR.drawable.ic_bookmark_line,
                 tint = if (isFavorite) Pink else Gray100,
                 onClick = onFavoriteClick
             )
@@ -305,9 +311,6 @@ private fun NavigationIcon(iconRes: Int, tint: Color, onClick: () -> Unit) {
     }
 }
 
-/**
- * PREVIEW 액션 버튼 줄이 스크롤로 사라졌을 때 하단에 고정되는 칩 바.
- */
 @Composable
 private fun StoreDetailBottomChipBar(
     actionBars: List<SDActionBarModel>,
@@ -335,9 +338,6 @@ private fun StoreDetailBottomChipBar(
     }
 }
 
-/**
- * [index] 섹션이 고정 탭 바로 아래에 오도록 스크롤한다.
- */
 suspend fun LazyListState.scrollToSection(index: Int, sections: List<SDSectionModel>, tabHeightPx: Int) {
     val tabIndex = sections.indexOfFirst { it is SDStoreTabSectionModel }
     val offset = if (tabIndex in 0 until index) -tabHeightPx else 0

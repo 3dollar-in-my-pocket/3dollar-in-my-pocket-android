@@ -5,6 +5,7 @@ data class UserInfoModel(
     val name: String = "",
     val socialType: String = "",
     val medal: MedalModel? = null,
+    val ownedMedalIds: List<String> = emptyList(),
     val activity: UserActivityModel = UserActivityModel(),
     val settings: UserSettingsModel = UserSettingsModel()
 )

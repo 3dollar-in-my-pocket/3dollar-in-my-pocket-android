@@ -128,18 +128,12 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         saveUserId(-1)
     }
 
-    /**
-     * 마지막으로 확인된 사용자 위치를 저장한다.
-     *
-     * 위치 획득에 실패했을 때 서울 중심 좌표로 떨어지는 대신 직전에 확인된 위치를 쓰기 위한 캐시다.
-     */
     fun saveUserLastLocation(latitude: Double, longitude: Double) = sharedPreferences.edit {
         putLong(USER_LAST_LATITUDE, latitude.toRawBits())
         putLong(USER_LAST_LONGITUDE, longitude.toRawBits())
         commit()
     }
 
-    /** 저장된 사용자 위치를 `위도 to 경도`로 반환한다. 저장된 값이 없으면 null. */
     fun getUserLastLocation(): Pair<Double, Double>? {
         if (!sharedPreferences.contains(USER_LAST_LATITUDE) || !sharedPreferences.contains(USER_LAST_LONGITUDE)) {
             return null
@@ -150,8 +144,15 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         return latitude to longitude
     }
 
+    fun getLastSeenLocalNewsFeedId(): String? = sharedPreferences.getString(LAST_SEEN_LOCAL_NEWS_FEED_ID, null)
+
+    fun saveLastSeenLocalNewsFeedId(feedId: String) = sharedPreferences.edit {
+        putString(LAST_SEEN_LOCAL_NEWS_FEED_ID, feedId)
+    }
+
     companion object {
         private const val PREFERENCE_FILE_KEY = "preference_file_key"
+        private const val LAST_SEEN_LOCAL_NEWS_FEED_ID = "last_seen_local_news_feed_id"
         private const val USER_LAST_LATITUDE = "user_last_latitude"
         private const val USER_LAST_LONGITUDE = "user_last_longitude"
         private const val KAKAO_ACCESS_TOKEN = "kakao_access_token"
@@ -161,7 +162,6 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         private const val FIRST_PERMISSION_CHECK = "first_permission_check"
         private const val CATEGORY_LIST = "category_list"
         private const val TRUCK_CATEGORY_LIST = "truck_category_list"
-        private const val FEED_BACK_LIST = "feed_back_list"
         private const val LOGIN_TYPE = "login_type"
         private const val GOOGLE_TOKEN = "google_token"
         private const val TODAY_NOT_POPUP_DATE = "popup_url"
@@ -169,6 +169,5 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         private const val SELECT_NEIGHBORHOOD_DESCRIPTION = "select_neighborhood_description"
         private const val SELECT_NEIGHBORHOOD_DISTRICT = "select_neighborhood_district"
         private const val PUSH_TOKEN = "push_token"
-        val BOSS_FEED_BACK_LIST = "boss_feed_back_list"
     }
 }

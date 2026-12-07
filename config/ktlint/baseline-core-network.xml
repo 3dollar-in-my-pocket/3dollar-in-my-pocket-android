@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="build.gradle.kts">
+        <error line="25" column="1" source="standard:no-trailing-spaces" />
+        <error line="31" column="1" source="standard:no-trailing-spaces" />
+        <error line="41" column="1" source="standard:no-trailing-spaces" />
+        <error line="47" column="1" source="standard:no-trailing-spaces" />
+        <error line="55" column="1" source="standard:no-trailing-spaces" />
+    </file>
+    <file name="src/androidTest/java/com/threedollar/network/ExampleInstrumentedTest.kt">
+        <error line="5" column="1" source="standard:no-wildcard-imports" />
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/api/KakaoLoginApi.kt">
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/api/LoginApi.kt">
+        <error line="47" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/api/ServerApi.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/api/StoreApi.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/AppStatusResponse.kt">
+        <error line="28" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/ErrorResponse.kt">
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/Reason.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/ReportReasonsResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/advertisement/AdvertisementResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="76" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/auth/LoginRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/auth/SignResponse.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/auth/SignUpRequest.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/kakao/KakaoTokenResponse.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/neighborhood/GetNeighborhoodsResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="25" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/neighborhood/GetPopularStoresResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="84" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/place/Content.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/place/Cursor.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/place/Location.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/place/PlaceResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/request/PollChoiceApiRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/request/PollChoiceCreateApiRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/request/PollCommentApiRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/request/PollCreateApiRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="20" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/request/PollReportCreateApiRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/GetMyPollListResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="93" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/GetPollCommentListResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="116" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/GetPollListResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/GetPollResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/GetUserPollListResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="86" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/PollCategoryApiResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/PollCommentCreateApiResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/PollCreateApiResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/poll/response/PollPolicyApiResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Account.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ActivitiesStatus.kt">
+        <error line="3" column="67" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Address.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/AroundStoreResponse.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/BossStore.kt">
+        <error line="58" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Category.kt">
+        <error line="18" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Classification.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ContactNumber.kt">
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ContactsNumber.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Content.kt">
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ContentsWithCursorWithTotalCountResponse.kt">
+        <error line="6" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Counts.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Creator.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Cursor.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/DeleteResultResponse.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/EditStoreReviewResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Extra.kt">
+        <error line="5" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Favorite.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Histories.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/HistoriesContent.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Image.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ImageContent.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ImageResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Images.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Location.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Marker.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Menu.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/MenuV2.kt">
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/MyReportedStores.kt">
+        <error line="72" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/MyReportedStoresResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="14" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/NewsPost.kt">
+        <error line="70" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/OpenStatus.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/OpeningHours.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/PaymentMethod.kt">
+        <error line="3" column="57" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/PostUserStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="39" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/RepresentativeImages.kt">
+        <error line="17" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Review.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ReviewReport.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="9" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/ReviewWriter.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Reviews.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/SalesTypeV2.kt">
+        <error line="10" column="70" source="standard:curly-spacing" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/SaveImagesResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Store.kt">
+        <error line="30" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/StoreInfo.kt">
+        <error line="31" column="18" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/StoreMarkerImageResponse.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/StoreReviewDetailResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="17" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Tags.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/UploadFileResponse.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/UserStoreMenu.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/UserStoreResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Visit.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="19" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/VisitCounts.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/VisitHistory.kt">
+        <error line="12" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Visitor.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="16" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/store/Visits.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/user/Acquisition.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/user/Medal.kt">
+        <error line="22" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/user/UserWithDetailApiResponse.kt">
+        <error line="24" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/Activity.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/MyVisitHistory.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/MyVisitHistoryResponse.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/MyVisitHistoryResponseV2.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/MyVisitHistoryV2.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="15" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/data/visit_history/VisitHistoryContent.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="25" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/di/NetworkModule.kt">
+        <error line="35" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/interceptor/ABTestInterceptor.kt">
+        <error line="12" column="2" source="standard:colon-spacing" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/FilterConditionsType.kt">
+        <error line="5" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/MarketingConsentRequest.kt">
+        <error line="8" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/MenuRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="17" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PatchPushInformationRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PatchUserInfoRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PlaceRequest.kt">
+        <error line="21" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PlaceType.kt">
+        <error line="5" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PostStoreVisitRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/PushInformationRequest.kt">
+        <error line="10" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/ReportReviewRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/StickerRequest.kt">
+        <error line="13" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/request/UserStoreRequest.kt">
+        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="23" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/main/java/com/threedollar/network/util/ServerUtil.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="67" column="1" source="standard:no-consecutive-blank-lines" />
+    </file>
+    <file name="src/test/java/com/threedollar/network/ExampleUnitTest.kt">
+        <error line="11" column="1" source="standard:final-newline" />
+    </file>
+    <file name="src/test/java/com/threedollar/network/api/ServerApiTest.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+</baseline>

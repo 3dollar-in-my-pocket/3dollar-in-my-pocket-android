@@ -14,6 +14,7 @@ enum class ParameterName(val value: String) {
     CATEGORY_ID("category_id"),
     COUNT("count"),
     REVIEW_ID("review_id"),
+    VISIT_ID("visit_id"),
     RATING("rating"),
     POLL_ID("poll_id"),
     OPTION_ID("option_id"),
@@ -26,7 +27,12 @@ enum class ParameterName(val value: String) {
     EXPERIMENT_KEY("experiment_key"),
     EXPERIMENT_TYPE("experiment_type"),
     EXPERIMENT_VARIANT("experiment_variant"),
-    REASON_TYPE("reason_type");
+    REASON_TYPE("reason_type"),
+    MENU_EXTRACTION_USED("menu_extraction_used"),
+    EDITED_MENU("edited_menu"),
+    FLOW("flow"),
+    RECOGNIZED_MENU_COUNT("recognized_menu_count"),
+    FINAL_MENU_COUNT("final_menu_count");
 
     override fun toString(): String = value
 }

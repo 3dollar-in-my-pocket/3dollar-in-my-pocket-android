@@ -37,9 +37,6 @@ class MyPageViewModel @Inject constructor(
 
     override val screenName: ScreenName = ScreenName.MY_PAGE
 
-    /**
-     * States
-     */
     private val _userInfo = MutableStateFlow(value = UserInfoModel())
     val userInfo: StateFlow<UserInfoModel> =_userInfo.asStateFlow()
 
@@ -52,13 +49,9 @@ class MyPageViewModel @Inject constructor(
     private val _userPollList = MutableStateFlow(UserPollsModel())
     val userPollList: StateFlow<UserPollsModel> = _userPollList.asStateFlow()
 
-    /** 마이페이지 쿠폰 섹션. 아직 조회 전이면 null. */
     private val _myCoupons = MutableStateFlow<IssuedCouponPageModel?>(null)
     val myCoupons: StateFlow<IssuedCouponPageModel?> = _myCoupons.asStateFlow()
 
-    /**
-     * Events
-     */
     private val _addFragments = MutableSharedFlow<MyFragments>()
     val addFragments: SharedFlow<MyFragments> = _addFragments
 
@@ -134,7 +127,6 @@ class MyPageViewModel @Inject constructor(
 
     fun isNameUpdated() = getUserInfo()
 
-    // GA Events - MyPage
     fun getMyCoupons() = viewModelScope.launch(coroutineExceptionHandler) {
         storeRepository.getMyIssuedCoupons(
             statuses = listOf(IssuedCouponStatus.ISSUED),
@@ -147,7 +139,6 @@ class MyPageViewModel @Inject constructor(
         _couponClick.emit(Unit)
     }
 
-    /** 쿠폰 카드는 기존 카드 클릭 이벤트(`my_page`/`card`/`store`)로 보낸다 (iOS 와 동일). */
     fun clickCoupon(coupon: IssuedCouponModel) {
         LogManager.sendEvent(
             ClickEvent(

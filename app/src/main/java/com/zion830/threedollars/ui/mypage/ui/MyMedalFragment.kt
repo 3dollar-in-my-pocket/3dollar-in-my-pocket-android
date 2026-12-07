@@ -27,7 +27,6 @@ class MyMedalFragment : BaseFragment<FragmentMyMedalBinding, MyMealViewModel>(),
     override val viewModel: MyMealViewModel by viewModels()
     private val pageViewModel: MyPageViewModel by activityViewModels()
 
-
     private lateinit var adapter: MedalRecyclerAdapter
 
     override fun initView() {
@@ -67,7 +66,6 @@ class MyMedalFragment : BaseFragment<FragmentMyMedalBinding, MyMealViewModel>(),
                 }
                 append(" 장착 중")
             }
-            viewModel.requestMyMedals()
         }
         viewModel.msgTextId.observe(viewLifecycleOwner) {
             if (it >= 0) {

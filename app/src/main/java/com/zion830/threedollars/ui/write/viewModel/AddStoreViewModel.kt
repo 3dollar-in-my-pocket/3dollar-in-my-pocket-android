@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.naver.maps.geometry.LatLng
+import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.common.ext.isRunning
+import com.threedollar.domain.address.repository.AddressRepository
 import com.threedollar.domain.home.data.store.CategoryModel
 import com.threedollar.domain.home.data.store.DayOfTheWeekType
 import com.threedollar.domain.home.data.store.PaymentType
@@ -18,10 +20,12 @@ import com.threedollar.domain.home.request.OpeningHourRequest
 import com.threedollar.domain.home.request.UserStoreModelRequest
 import com.zion830.threedollars.datasource.StoreDataSource
 import com.zion830.threedollars.datasource.model.v2.response.store.toStoreCategories
+import com.zion830.threedollars.ui.address.AddressLookup
 import com.zion830.threedollars.ui.dialog.NearStoreInfo
+import com.zion830.threedollars.ui.write.menuextraction.moveMenu
 import com.zion830.threedollars.utils.TimeUtils
 import kotlinx.coroutines.flow.collect
-import com.zion830.threedollars.utils.isLocationAvailable
+import com.zion830.threedollars.utils.isPreciseLocationAvailable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -30,9 +34,16 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
+import com.zion830.threedollars.ui.write.menuextraction.MenuBoardImage
+import com.zion830.threedollars.ui.write.menuextraction.MenuBoardImageUploader
+import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionFlow
+import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionLog
 import com.zion830.threedollars.ui.write.menuextraction.firstExtractedCategoryId
 import com.zion830.threedollars.ui.write.menuextraction.mergeExtracted
 
@@ -40,7 +51,9 @@ import com.zion830.threedollars.ui.write.menuextraction.mergeExtracted
 class AddStoreViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
     private val fusedLocationProviderClient: FusedLocationProviderClient,
-    private val storeDataSource: StoreDataSource
+    private val storeDataSource: StoreDataSource,
+    private val menuBoardImageUploader: MenuBoardImageUploader,
+    addressRepository: AddressRepository,
 ) : BaseViewModel() {
 
     private val _state = MutableStateFlow(AddStoreContract.State())
@@ -54,19 +67,21 @@ class AddStoreViewModel @Inject constructor(
 
     private var submitStoreJob: Job? = null
 
+    private val menuBoardImage = MenuBoardImage()
+
+    private val addressLookup = AddressLookup(addressRepository, viewModelScope, ADDRESS_LOOKUP_SETTLE_MILLIS)
+
     init {
+        addressLookup.label.onEach { label -> _state.update { it.copy(locationAddress = label) } }.launchIn(viewModelScope)
         loadAvailableCategories()
         loadCurrentLocation()
     }
 
     @SuppressLint("MissingPermission")
     private fun loadCurrentLocation() {
-        if (isLocationAvailable()) {
+        if (isPreciseLocationAvailable()) {
             fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-                location?.let {
-                    val latLng = LatLng(it.latitude, it.longitude)
-                    _state.update { state -> state.copy(selectedLocation = latLng) }
-                }
+                location?.let { updateLocation(LatLng(it.latitude, it.longitude)) }
             }
         }
     }
@@ -84,16 +99,18 @@ class AddStoreViewModel @Inject constructor(
             is AddStoreContract.Intent.SetSelectedCategoryId -> setSelectedCategoryId(intent.categoryId)
             is AddStoreContract.Intent.AddMenuToCategory -> addMenuToCategory(intent.categoryId)
             is AddStoreContract.Intent.RemoveMenuFromCategory -> removeMenuFromCategory(intent.categoryId, intent.menuIndex)
+            is AddStoreContract.Intent.MoveMenuInCategory -> moveMenuInCategory(intent.categoryId, intent.fromIndex, intent.toIndex)
             is AddStoreContract.Intent.UpdateMenuInCategory -> updateMenuInCategory(intent.categoryId, intent.menuIndex, intent.name, intent.price, intent.count)
             is AddStoreContract.Intent.TogglePaymentMethod -> togglePaymentMethod(intent.paymentType)
             is AddStoreContract.Intent.ToggleDay -> toggleDay(intent.day)
             is AddStoreContract.Intent.SetStartTime -> setStartTime(intent.time)
             is AddStoreContract.Intent.SetEndTime -> setEndTime(intent.time)
             is AddStoreContract.Intent.SubmitNewStore -> submitNewStore()
-            is AddStoreContract.Intent.UpdateStoreWithDetails -> updateStoreWithDetails()
+            is AddStoreContract.Intent.UpdateStoreWithDetails -> updateStoreWithDetails(intent.isMenuAddition)
             is AddStoreContract.Intent.ClearError -> clearError()
             is AddStoreContract.Intent.SetSelectCategoryList -> setSelectCategoryModelList(intent.list)
-            is AddStoreContract.Intent.ApplyExtractedMenus -> applyExtractedMenus(intent.list)
+            is AddStoreContract.Intent.ApplyExtractedMenus -> applyExtractedMenus(intent.list, intent.menuBoardImage)
+            is AddStoreContract.Intent.MarkMenuExtractionUsed -> markMenuExtractionUsed()
             is AddStoreContract.Intent.CheckNearStore -> checkNearStore(intent.location)
             is AddStoreContract.Intent.ResetState -> resetState()
         }
@@ -126,6 +143,7 @@ class AddStoreViewModel @Inject constructor(
 
     private fun updateLocation(location: LatLng?) {
         _state.update { it.copy(selectedLocation = location) }
+        if (location != null) addressLookup.lookup(location) else addressLookup.clear()
     }
 
     private fun setSelectedCategoryId(categoryId: String?) {
@@ -181,7 +199,6 @@ class AddStoreViewModel @Inject constructor(
             )
         }
     }
-
 
     private fun updateSelectedCategories(categoryIds: List<String>) {
         _state.update { currentState ->
@@ -293,6 +310,10 @@ class AddStoreViewModel @Inject constructor(
         }
     }
 
+    private fun moveMenuInCategory(categoryId: String, fromIndex: Int, toIndex: Int) {
+        _state.update { it.copy(selectCategoryList = it.selectCategoryList.moveMenu(categoryId, fromIndex, toIndex)) }
+    }
+
     private fun updateMenuInCategory(categoryId: String, menuIndex: Int, name: String, price: String, count: Int?) {
         _state.update { currentState ->
             val updatedList = currentState.selectCategoryList.map { selectCategory ->
@@ -359,19 +380,12 @@ class AddStoreViewModel @Inject constructor(
         val hasPrice = !menu.price.isNullOrBlank()
         val hasCount = menu.count != null
 
+        val isNamelessWithOnlyPriceOrCount = !hasName && hasPrice != hasCount
+        val isNamedWithPriceButNoCount = hasName && hasPrice && !hasCount
+
         return when {
-            // 메뉴명 없고 가격/수량 중 하나만 있으면 비어있게
-            !hasName && hasPrice && !hasCount -> {
-                menu.copy(price = "", count = null)
-            }
-            !hasName && !hasPrice && hasCount -> {
-                menu.copy(price = "", count = null)
-            }
-            // 메뉴명 있고 가격 있는데 수량 없으면 수량 1로
-            hasName && hasPrice && !hasCount -> {
-                menu.copy(count = 1)
-            }
-            // 메뉴명 없고 가격/수량 둘 다 있으면 그대로 사용
+            isNamelessWithOnlyPriceOrCount -> menu.copy(price = "", count = null)
+            isNamedWithPriceButNoCount -> menu.copy(count = DEFAULT_MENU_COUNT)
             else -> menu
         }
     }
@@ -400,9 +414,15 @@ class AddStoreViewModel @Inject constructor(
             } else null
         }
 
-        // 각 카테고리별로 최소 1개 메뉴 보장
+        return menuRequests + emptyMenusForCategoriesWithoutMenu(categories, menuRequests)
+    }
+
+    private fun emptyMenusForCategoriesWithoutMenu(
+        categories: List<SelectCategoryModel>,
+        menuRequests: List<MenuModelRequest>,
+    ): List<MenuModelRequest> {
         val categoriesWithMenu = menuRequests.map { it.category }.toSet()
-        val missingCategoryMenus = categories
+        return categories
             .filter { it.menuType.categoryId !in categoriesWithMenu }
             .map { category ->
                 MenuModelRequest(
@@ -413,8 +433,6 @@ class AddStoreViewModel @Inject constructor(
                     description = null
                 )
             }
-
-        return menuRequests + missingCategoryMenus
     }
 
     private fun submitNewStore() {
@@ -459,6 +477,7 @@ class AddStoreViewModel @Inject constructor(
             homeRepository.postUserStore(userStoreModelRequest).collect {
                 if (it.ok) {
                     it.data?.let { data ->
+                        menuBoardImageUploader.upload(data.storeId, menuBoardImage)
                         _state.update { state ->
                             state.copy(
                                 isLoading = false,
@@ -466,6 +485,11 @@ class AddStoreViewModel @Inject constructor(
                                 createdStoreInfo = data
                             )
                         }
+                        LogManager.sendPageView(
+                            ScreenName.WRITE_DETAIL_COMPLETE,
+                            MenuExtractionLog.WRITE_DETAIL_COMPLETE_CLASS_NAME,
+                            MenuExtractionLog.writeDetailCompleteParameters(_state.value.isMenuExtractionUsed),
+                        )
                         _effect.emit(AddStoreContract.Effect.StoreCreated(data.storeId, data))
                     }
                 } else {
@@ -480,7 +504,7 @@ class AddStoreViewModel @Inject constructor(
         }
     }
 
-    private fun updateStoreWithDetails() {
+    private fun updateStoreWithDetails(isMenuAddition: Boolean) {
         val currentState = _state.value
         val storeId = currentState.createdStoreId ?: return
         val location = currentState.selectedLocation ?: return
@@ -511,8 +535,20 @@ class AddStoreViewModel @Inject constructor(
         viewModelScope.launch(coroutineExceptionHandler) {
             homeRepository.putUserStore(request, storeId).collect {
                 if (it.ok) {
+                    if (isMenuAddition) {
+                        menuBoardImageUploader.upload(storeId, menuBoardImage)
+                    }
                     it.data?.let { data ->
                         _state.update { state -> state.copy(isLoading = false, createdStoreInfo = data) }
+                    }
+                    if (isMenuAddition) {
+                        LogManager.sendEvent(
+                            MenuExtractionLog.editStoreCompleteEvent(
+                                menuExtractionUsed = _state.value.isMenuExtractionUsed,
+                                editedMenu = true,
+                                flow = MenuExtractionFlow.AFTER_CREATE,
+                            )
+                        )
                     }
                     _effect.emit(AddStoreContract.Effect.StoreUpdated)
                 } else {
@@ -529,7 +565,8 @@ class AddStoreViewModel @Inject constructor(
         _state.update { it.copy(selectCategoryList = list) }
     }
 
-    private fun applyExtractedMenus(list: List<SelectCategoryModel>) {
+    private fun applyExtractedMenus(list: List<SelectCategoryModel>, image: File?) {
+        menuBoardImage.register(image)
         _state.update {
             val merged = it.selectCategoryList.mergeExtracted(list)
             it.copy(
@@ -537,6 +574,10 @@ class AddStoreViewModel @Inject constructor(
                 selectedCategoryId = merged.firstExtractedCategoryId(list),
             )
         }
+    }
+
+    private fun markMenuExtractionUsed() {
+        _state.update { it.copy(isMenuExtractionUsed = true) }
     }
 
     private fun checkNearStore(location: LatLng) {
@@ -559,9 +600,14 @@ class AddStoreViewModel @Inject constructor(
     }
 
     private fun resetState() {
+        menuBoardImage.consume()?.delete()
+        addressLookup.clear()
         _state.update { AddStoreContract.State() }
         _removedCategoriesData.clear()
         loadAvailableCategories()
         loadCurrentLocation()
     }
 }
+
+private const val DEFAULT_MENU_COUNT = 1
+private const val ADDRESS_LOOKUP_SETTLE_MILLIS = 500L

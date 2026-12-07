@@ -15,15 +15,18 @@ class FeedRepositoryImpl @Inject constructor(
         cursor: String?,
         mapLatitude: Double?,
         mapLongitude: Double?,
+        maxDistanceM: Double?,
         deviceLatitude: Double?,
         deviceLongitude: Double?,
+        size: Int,
     ): Result<FeedPageModel> = runApi {
         feedApi.getFeeds(
             ticketId = LOCAL_NEWS_TICKET_ID,
             cursor = cursor,
-            size = PAGE_SIZE,
+            size = size,
             mapLatitude = mapLatitude,
             mapLongitude = mapLongitude,
+            maxDistanceM = maxDistanceM,
             deviceLatitude = deviceLatitude,
             deviceLongitude = deviceLongitude,
         )
@@ -31,6 +34,5 @@ class FeedRepositoryImpl @Inject constructor(
 
     private companion object {
         const val LOCAL_NEWS_TICKET_ID = "LOCAL_NEWS"
-        const val PAGE_SIZE = 20
     }
 }

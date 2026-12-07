@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# JUnit XML 결과를 PR 코멘트용 마크다운으로 만든다.
+# JUnit XML 결과를 Job Summary용 마크다운(전체 결과·TC 커버리지 표)으로 만든다.
+# PR 코멘트(실패·다시 통과일 때만)는 scripts/test-failure-comment.py 가 만든다.
 # 사용: scripts/test-summary.sh [검색 루트]   (기본: 저장소 루트)
 # 문서: docs/process/testing.md "CI (PR 증거)"
 set -uo pipefail

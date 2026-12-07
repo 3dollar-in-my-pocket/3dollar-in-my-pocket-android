@@ -16,29 +16,37 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import base.compose.ColorWhite
 import base.compose.Gray30
 import base.compose.Gray70
 import base.compose.Pink
-import base.compose.PretendardFontFamily
 import base.compose.dpToSp
 import coil3.compose.AsyncImage
 import com.threedollar.common.compose.utils.toColor
+import com.threedollar.common.sdui.model.element.SDTextModel as SduiTextModel
 import com.threedollar.common.serverdriven.ext.displayText
 import com.threedollar.common.serverdriven.model.HomeFilterCurrentCategory
 import com.threedollar.common.serverdriven.model.SDButtonModel
@@ -47,8 +55,10 @@ import com.threedollar.common.serverdriven.model.SDImageModel
 import com.threedollar.common.serverdriven.model.SDLinkModel
 import com.threedollar.common.serverdriven.model.SDSurfaceStyleModel
 import com.threedollar.common.serverdriven.model.SDTextModel
+import com.zion830.threedollars.core.ui.sdui.element.SDText
 import com.zion830.threedollars.ui.home.data.ChipAction
 import com.zion830.threedollars.ui.home.data.HomeFilterCellType
+import kotlinx.coroutines.launch
 import com.zion830.threedollars.core.designsystem.R as DesignSystemR
 
 @Composable
@@ -61,6 +71,7 @@ fun HomeFilterChipsRow(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(horizontal = 0.dp),
 ) {
+    var pendingRadioReveal by remember { mutableStateOf<PendingRadioChipReveal?>(null) }
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -71,12 +82,21 @@ fun HomeFilterChipsRow(
             key = { it.stableHomeFilterKey() },
             contentType = { it.homeFilterContentType() },
         ) { cell ->
+            val radioAction = (cell as? HomeFilterCellType.Chip)?.action as? ChipAction.SelectRadio
+            val shouldReveal = pendingRadioReveal?.let { pending ->
+                radioAction?.paramKey == pending.paramKey && cell.stableHomeFilterKey() != pending.previousKey
+            } == true
             HomeFilterCell(
                 cell = cell,
                 onCategoryClick = onCategoryClick,
-                onRadioClick = onRadioClick,
+                onRadioClick = { paramKey, optionIndex ->
+                    pendingRadioReveal = PendingRadioChipReveal(paramKey, cell.stableHomeFilterKey())
+                    onRadioClick(paramKey, optionIndex)
+                },
                 onActionClick = onActionClick,
                 onCloseSelectedCategoryClick = onCloseSelectedCategoryClick,
+                revealAfterPlacement = shouldReveal,
+                onRevealRequested = { pendingRadioReveal = null },
             )
         }
     }
@@ -89,10 +109,14 @@ private fun HomeFilterCell(
     onRadioClick: (paramKey: String, optionIndex: Int) -> Unit,
     onActionClick: (SDLinkModel) -> Unit,
     onCloseSelectedCategoryClick: () -> Unit,
+    revealAfterPlacement: Boolean,
+    onRevealRequested: () -> Unit,
 ) {
     when (cell) {
         is HomeFilterCellType.Chip -> HomeFilterActionChip(
             chip = cell.chip,
+            revealAfterPlacement = revealAfterPlacement,
+            onRevealRequested = onRevealRequested,
             onClick = {
                 when (val action = cell.action) {
                     ChipAction.OpenCategoryFilter -> onCategoryClick()
@@ -120,12 +144,26 @@ private fun HomeFilterCell(
 @Composable
 private fun HomeFilterActionChip(
     chip: SDChipModel,
+    revealAfterPlacement: Boolean,
+    onRevealRequested: () -> Unit,
     onClick: () -> Unit,
 ) {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val coroutineScope = rememberCoroutineScope()
+    var hasRequestedReveal by remember { mutableStateOf(false) }
     HomeFilterChipSurface(
         style = chip.style,
         contentDescription = chip.accessibilityText(),
-        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+        modifier = Modifier
+            .bringIntoViewRequester(bringIntoViewRequester)
+            .onGloballyPositioned {
+                if (revealAfterPlacement && !hasRequestedReveal) {
+                    hasRequestedReveal = true
+                    onRevealRequested()
+                    coroutineScope.launch { bringIntoViewRequester.bringIntoView() }
+                }
+            }
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         HomeFilterChipContent(chip = chip)
     }
@@ -142,7 +180,7 @@ private fun HomeFilterSelectedCategoryChip(
         style = current?.style ?: chip.style ?: DEFAULT_SELECTED_CATEGORY_STYLE,
         contentDescription = chip.accessibilityText(),
     ) {
-        HomeFilterChipContent(chip = chip)
+        HomeFilterChipContent(chip = chip, textAppearance = current.selectedCategoryTextAppearance())
         Box(
             modifier = Modifier
                 .padding(start = 4.dp)
@@ -176,7 +214,7 @@ private fun HomeFilterButtonChip(
     ) {
         button.image?.let { image ->
             HomeFilterImage(image = image)
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
         }
         HomeFilterText(text = button.text)
     }
@@ -218,15 +256,18 @@ private fun HomeFilterChipSurface(
 }
 
 @Composable
-private fun HomeFilterChipContent(chip: SDChipModel) {
+private fun HomeFilterChipContent(
+    chip: SDChipModel,
+    textAppearance: HomeFilterTextAppearance = DefaultHomeFilterTextAppearance,
+) {
     chip.image?.let { image ->
         HomeFilterImage(image = image)
-        Spacer(modifier = Modifier.width(6.dp))
+        Spacer(modifier = Modifier.width(4.dp))
     }
-    HomeFilterText(text = chip.text)
+    HomeFilterText(text = chip.text, appearance = textAppearance)
     chip.additionalText?.let { additionalText ->
         Spacer(modifier = Modifier.width(4.dp))
-        HomeFilterText(text = additionalText)
+        HomeFilterText(text = additionalText, appearance = textAppearance)
     }
 }
 
@@ -245,14 +286,17 @@ private fun HomeFilterImage(image: SDImageModel) {
 }
 
 @Composable
-private fun HomeFilterText(text: SDTextModel) {
-    Text(
-        text = text.displayText(),
+private fun HomeFilterText(
+    text: SDTextModel,
+    appearance: HomeFilterTextAppearance = DefaultHomeFilterTextAppearance,
+) {
+    val fontScale = LocalDensity.current.fontScale
+    SDText(
+        model = SduiTextModel(text = text.text, isHtml = text.isHtml, fontColor = text.fontColor),
         color = text.fontColor.toColor(fallback = Gray70),
-        fontFamily = PretendardFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = dpToSp(12),
-        lineHeight = dpToSp(18),
+        fontWeight = text.fontWeight.toServerDrivenFontWeight(appearance.fontWeight),
+        fontSize = (appearance.fontSizeDp / fontScale).sp,
+        lineHeight = dpToSp(20),
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
     )
@@ -264,6 +308,11 @@ private fun SDChipModel.accessibilityText(): String {
     return listOfNotNull(mainText.takeIf { it.isNotBlank() }, additional?.takeIf { it.isNotBlank() })
         .joinToString(" ")
 }
+
+private data class PendingRadioChipReveal(
+    val paramKey: String,
+    val previousKey: String,
+)
 
 private fun HomeFilterCellType.stableHomeFilterKey(): String = when (this) {
     is HomeFilterCellType.Chip -> when (val action = action) {

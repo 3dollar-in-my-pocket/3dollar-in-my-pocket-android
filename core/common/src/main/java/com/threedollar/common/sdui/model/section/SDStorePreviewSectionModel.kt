@@ -5,6 +5,7 @@ import com.threedollar.common.sdui.model.element.SDChipModel
 import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
 import com.threedollar.common.sdui.model.element.SDTextModel
+import com.threedollar.common.sdui.model.element.SDLogModel
 
 data class SDStorePreviewSectionModel(
     override val sectionId: String?,
@@ -15,7 +16,9 @@ data class SDStorePreviewSectionModel(
     val images: List<SDImageModel>?,
     val bodies: List<Body>?,
     val additionalInfos: AdditionalInfos?,
-    override val style: SDSurfaceStyleModel?
+    override val style: SDSurfaceStyleModel?,
+    override val impressionLog: SDLogModel? = null,
+    val markers: List<Marker>? = null
 ) : SDSectionModel {
     override val type: SDSectionType get() = SDSectionType.PREVIEW
 
@@ -35,7 +38,15 @@ data class SDStorePreviewSectionModel(
         val style: SDSurfaceStyleModel?
     )
 
-    /** `type` 이 `STORE` 일 때만 값이 채워진다. */
+    data class Marker(
+        val location: Location?
+    )
+
+    data class Location(
+        val latitude: Double?,
+        val longitude: Double?
+    )
+
     data class AdditionalInfos(
         val type: String?,
         val isSubscriber: Boolean?,

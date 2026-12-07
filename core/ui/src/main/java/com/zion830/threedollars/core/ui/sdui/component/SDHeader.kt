@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import base.compose.dpToSp
 import com.threedollar.common.sdui.model.component.SDHeaderModel
@@ -16,15 +17,13 @@ import com.threedollar.common.sdui.model.element.SDActionEvent
 import com.zion830.threedollars.core.ui.sdui.element.SDButton
 import com.zion830.threedollars.core.ui.sdui.element.SDText
 
-/**
- * 섹션·카드 머리. 제목 아래 부제, 오른쪽에 텍스트 버튼(`trailingAction`)이 올 수 있다.
- */
 @Composable
 fun SDHeader(
     model: SDHeaderModel,
     modifier: Modifier = Modifier,
     onAction: (SDActionEvent) -> Unit = {},
-    titleMaxLines: Int = 1
+    titleMaxLines: Int = 1,
+    titleLineHeight: TextUnit = TextUnit.Unspecified
 ) {
     Row(
         modifier = modifier,
@@ -36,7 +35,7 @@ fun SDHeader(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             model.title?.let {
-                SDText(model = it, maxLines = titleMaxLines, fontSize = dpToSp(16), fontWeight = FontWeight.W700)
+                SDText(model = it, maxLines = titleMaxLines, fontSize = dpToSp(16), fontWeight = FontWeight.W700, lineHeight = titleLineHeight)
             }
             model.subTitle?.let {
                 SDText(model = it, maxLines = 1, fontSize = dpToSp(12))
@@ -54,9 +53,6 @@ fun SDHeader(
     }
 }
 
-/**
- * 섹션 머리의 기본 배치(좌우 20, 전체 너비).
- */
 @Composable
 fun SDSectionHeader(
     model: SDHeaderModel?,

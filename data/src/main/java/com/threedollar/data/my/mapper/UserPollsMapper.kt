@@ -16,24 +16,24 @@ object UserPollsMapper {
                 UserPollModel(
                     pollId = poll.pollId ?: "",
                     title = poll.content?.title ?: "",
-                    content = "", // Content not available as separate field
+                    content = "",
                     category = CategoryModel(
                         categoryId = poll.category?.categoryId ?: "",
                         name = poll.category?.title ?: "",
-                        imageUrl = "" // ImageUrl not available
+                        imageUrl = ""
                     ),
                     isOwner = poll.isOwner ?: false,
                     isParticipated = poll.options?.any { it.choice?.selectedByMe == true } ?: false,
                     totalParticipantsCount = response.meta?.totalParticipantsCount ?: 0,
-                    status = "", // Status not available
-                    period = 0, // Period as days not available, only start/end datetime
+                    status = "",
+                    period = 0,
                     createdAt = poll.createdAt ?: "",
                     expiredAt = poll.period?.endDateTime ?: "",
                     options = poll.options?.map { option ->
                         PollOptionModel(
                             optionId = option.optionId ?: "",
                             name = option.name ?: "",
-                            photo = null, // Photo not available in this response
+                            photo = null,
                             count = option.choice?.count ?: 0,
                             ratio = option.choice?.ratio ?: 0.0
                         )

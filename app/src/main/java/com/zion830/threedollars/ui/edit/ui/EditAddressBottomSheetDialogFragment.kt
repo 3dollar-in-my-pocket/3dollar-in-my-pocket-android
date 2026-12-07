@@ -1,8 +1,7 @@
 package com.zion830.threedollars.ui.edit.ui
 
-import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,14 +15,14 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseBottomSheetDialogFragment
 import com.zion830.threedollars.R
 import com.zion830.threedollars.databinding.FragmentNewAddressBinding
+import com.zion830.threedollars.ui.address.AddressLabel
+import com.zion830.threedollars.ui.address.displayTextOrNull
 import com.zion830.threedollars.ui.edit.viewModel.EditStoreContract
 import com.zion830.threedollars.ui.edit.viewModel.EditStoreViewModel
 import com.zion830.threedollars.ui.map.ui.StoreAddNaverMapFragment
-import com.zion830.threedollars.utils.getCurrentLocationName
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import zion830.com.common.base.onSingleClick
-import com.threedollar.common.R as CommonR
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -81,28 +80,19 @@ class EditAddressBottomSheetDialogFragment : BaseBottomSheetDialogFragment<Fragm
             repeatOnLifecycle(Lifecycle.State.CREATED) {
                 launch {
                     editStoreViewModel.state.collectLatest { state ->
-                        state.tempLocation?.let { latLng ->
-                            binding.addressTextView.text = getCurrentLocationName(latLng)
-                                ?: getString(CommonR.string.location_no_address)
+                        state.tempLocationAddress.displayTextOrNull(requireContext())?.let {
+                            binding.addressTextView.text = it
                         }
+                        binding.finishButton.isEnabled = state.tempLocationAddress != AddressLabel.Loading
                     }
                 }
             }
         }
     }
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = super.onCreateDialog(savedInstanceState)
-        dialog.setOnKeyListener { _, keyCode, event ->
-            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
-                editStoreViewModel.processIntent(EditStoreContract.Intent.CancelLocationEdit)
-                dismiss()
-                true
-            } else {
-                false
-            }
-        }
-        return dialog
+    override fun onCancel(dialog: DialogInterface) {
+        editStoreViewModel.processIntent(EditStoreContract.Intent.CancelLocationEdit)
+        super.onCancel(dialog)
     }
 
     companion object {

@@ -6,7 +6,6 @@ import com.threedollar.network.api.FeedApi
 import com.threedollar.network.data.feed.FeedListResponse
 import retrofit2.Response
 
-/** 피드 응답만 주입할 수 있는 [FeedApi] 대역. 요청 파라미터는 기록해 둔다. */
 class FakeFeedApi : FeedApi {
 
     var response: Response<BaseResponse<FeedListResponse>> =
@@ -25,10 +24,11 @@ class FakeFeedApi : FeedApi {
         size: Int,
         mapLatitude: Double?,
         mapLongitude: Double?,
+        maxDistanceM: Double?,
         deviceLatitude: Double?,
         deviceLongitude: Double?,
     ): Response<BaseResponse<FeedListResponse>> {
-        requests += Request(ticketId, cursor, size, mapLatitude, mapLongitude)
+        requests += Request(ticketId, cursor, size, mapLatitude, mapLongitude, maxDistanceM)
         return response
     }
 
@@ -38,5 +38,6 @@ class FakeFeedApi : FeedApi {
         val size: Int,
         val mapLatitude: Double?,
         val mapLongitude: Double?,
+        val maxDistanceM: Double? = null,
     )
 }

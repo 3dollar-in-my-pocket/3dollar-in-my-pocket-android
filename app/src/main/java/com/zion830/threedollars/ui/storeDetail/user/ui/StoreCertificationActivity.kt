@@ -16,7 +16,7 @@ import com.zion830.threedollars.databinding.ActivityStoreCertificationBinding
 import com.zion830.threedollars.ui.storeDetail.user.viewModel.StoreCertificationViewModel
 import com.zion830.threedollars.utils.NaverMapUtils
 import com.zion830.threedollars.utils.isLocationServiceEnabled
-import com.zion830.threedollars.utils.isLocationAvailable
+import com.zion830.threedollars.utils.isPreciseLocationAvailable
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -49,7 +49,7 @@ class StoreCertificationActivity :
 
     @SuppressLint("MissingPermission")
     private fun requestCurrentLocation(onResult: (LatLng?) -> Unit) {
-        if (!isLocationAvailable() || !isLocationServiceEnabled()) {
+        if (!isPreciseLocationAvailable() || !isLocationServiceEnabled()) {
             onResult(null)
             return
         }
@@ -91,7 +91,6 @@ class StoreCertificationActivity :
     companion object {
         private const val EXTRA_STORE_ID = "extra_store_certification_store_id"
 
-        /** 가게명·위치·카테고리는 화면이 v5 가게 정보로 직접 조회한다 (iOS 와 동일). */
         fun getIntent(context: Context, storeId: Int): Intent {
             return Intent(context, StoreCertificationActivity::class.java).apply {
                 putExtra(EXTRA_STORE_ID, storeId)

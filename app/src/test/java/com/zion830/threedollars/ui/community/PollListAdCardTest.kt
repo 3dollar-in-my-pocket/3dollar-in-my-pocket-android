@@ -11,91 +11,67 @@ import org.junit.Test
 
 class PollListAdCardTest {
 
-    // TH-869 TC1
     @Test
     fun `TH869_TC1_서버광고가_없으면_두번째칸에_AdMob카드가_들어간다`() {
-        // Given
         val polls = polls(3)
 
-        // When
         val result = polls.withAdCard(advertisement = null)
 
-        // Then
         assertEquals(4, result.size)
         assertSame(PollListData.AdMob, result[1])
         assertEquals(1, result.count { it is PollListData.AdMob || it is PollListData.Ad })
     }
 
-    // TH-869 TC2
     @Test
     fun `TH869_TC2_서버광고가_있으면_exposureIndex위치에_서버광고카드만_들어간다`() {
-        // Given
         val polls = polls(4)
         val advertisement = advertisement(exposureIndex = 3)
 
-        // When
         val result = polls.withAdCard(advertisement)
 
-        // Then
         assertEquals(5, result.size)
         assertSame(advertisement, (result[3] as PollListData.Ad).advertisementModelV2)
         assertTrue(result.none { it is PollListData.AdMob })
     }
 
-    // TH-869 TC3
     @Test
     fun `TH869_TC3_투표목록이_비어있으면_광고카드를_넣지_않는다`() {
-        // Given
         val polls = emptyList<PollListData.Poll>()
 
-        // When
         val withoutServerAd = polls.withAdCard(advertisement = null)
         val withServerAd = polls.withAdCard(advertisement(exposureIndex = 1))
 
-        // Then
         assertTrue(withoutServerAd.isEmpty())
         assertTrue(withServerAd.isEmpty())
     }
 
-    // TH-869 TC6
     @Test
     fun `TH869_TC6_목록을_다시_만들어도_AdMob카드는_같은_항목으로_유지된다`() {
-        // Given
         val first = polls(3).withAdCard(advertisement = null)
 
-        // When
         val refreshed = polls(3).withAdCard(advertisement = null)
 
-        // Then
         assertEquals(first.indexOf(PollListData.AdMob), refreshed.indexOf(PollListData.AdMob))
         assertEquals(first[1], refreshed[1])
     }
 
-    // TH-869 TC1
     @Test
     fun `TH869_TC1_투표가_하나뿐이면_AdMob카드를_끝에_붙인다`() {
-        // Given
         val polls = polls(1)
 
-        // When
         val result = polls.withAdCard(advertisement = null)
 
-        // Then
         assertEquals(2, result.size)
         assertSame(PollListData.AdMob, result.last())
     }
 
-    // TH-869 TC2
     @Test
     fun `TH869_TC2_exposureIndex가_범위를_벗어나면_가까운_끝에_서버광고를_넣는다`() {
-        // Given
         val polls = polls(2)
 
-        // When
         val overflow = polls.withAdCard(advertisement(exposureIndex = 10))
         val negative = polls.withAdCard(advertisement(exposureIndex = -1))
 
-        // Then
         assertTrue(overflow.last() is PollListData.Ad)
         assertTrue(negative.first() is PollListData.Ad)
     }
