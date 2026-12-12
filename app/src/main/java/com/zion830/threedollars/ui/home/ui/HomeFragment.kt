@@ -206,6 +206,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             refreshHomeAfterStoreUpdate()
         }
         initMap()
+        initAddressBarLayout()
         initFilterComposeView()
         initMapControlComposeViews()
         initHomeBottomSheetBehavior()
@@ -251,6 +252,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         naverMapFragment.mapViewPortDistance.observe(viewLifecycleOwner) {
             viewModel.updateDistanceM(it)
+        }
+    }
+
+    private fun initAddressBarLayout() {
+        binding.layoutAddress.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = SizeUtils.dpToPx(HomeSheetLayout.ADDRESS_TOP_GAP_DP)
         }
     }
 
@@ -459,7 +466,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private fun updateHomeBottomSheetFullListTop() {
         homeBottomSheetFullListTopPx = SizeUtils.dpToPx(
-            HomeSheetLayout.FULL_LIST_TOP_DP,
+            HomeSheetLayout.FULL_LIST_TOP_WITH_ADDRESS_GAP_DP,
         )
         updateMapControlsVisibility()
     }
