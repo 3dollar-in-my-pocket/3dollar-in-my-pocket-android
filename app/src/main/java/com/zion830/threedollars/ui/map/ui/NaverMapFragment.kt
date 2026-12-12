@@ -224,6 +224,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         val marker = landingStoreMarker ?: Marker().also { landingStoreMarker = it }
         marker.position = position
         marker.icon = OverlayImage.fromResource(drawableRes)
+        marker.zIndex = FOCUSED_MARKER_Z_INDEX_ABOVE_NEIGHBORS
         marker.map = naverMap
     }
 
@@ -273,6 +274,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
         val marker = markers[position]
         val chip = card?.markerChipForSelection(isSelected)
         applyHomeListMarkerIcon(marker = marker, chip = chip, drawableRes = drawableRes)
+        marker.zIndex = if (isSelected) FOCUSED_MARKER_Z_INDEX_ABOVE_NEIGHBORS else DEFAULT_MARKER_Z_INDEX
         marker.map = naverMap
     }
 
@@ -469,6 +471,8 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     private companion object {
         const val CURRENT_LOCATION_TIMEOUT_MILLIS = 10_000L
         const val CLICK_CURRENT_LOCATION_EVENT = "click_current_location"
+        const val DEFAULT_MARKER_Z_INDEX = 0
+        const val FOCUSED_MARKER_Z_INDEX_ABOVE_NEIGHBORS = 1
     }
 
     fun setIsShowOverlay(isVisible: Boolean) {
