@@ -61,7 +61,6 @@ import com.zion830.threedollars.ui.dialog.category.StoreCategoryItem
 import com.zion830.threedollars.ui.home.data.HomeAroundStoreRequestParamsBuilder
 import com.zion830.threedollars.ui.home.data.ChipAction
 import com.zion830.threedollars.ui.home.data.HomeFilterCellType
-import com.zion830.threedollars.ui.home.data.HomeFocusBoundsFitGate
 import com.zion830.threedollars.ui.home.data.HomeListSectionQueryParamsBuilder
 import com.zion830.threedollars.ui.home.data.HomeMapControlItem
 import com.zion830.threedollars.ui.home.data.HomeMapControlResolver
@@ -234,7 +233,6 @@ class HomeViewModel @Inject constructor(
     private var isPageViewPending = false
 
     private var hasRequestedHomeList = false
-    private val focusBoundsFitGate = HomeFocusBoundsFitGate()
     private var isHomeListLoading = false
 
     private var shouldResetScroll = false
@@ -530,7 +528,6 @@ class HomeViewModel @Inject constructor(
         landingStoreId: Long? = null,
     ) {
         val requestSerial = if (append) homeListRequestSerial else ++homeListRequestSerial
-        val shouldFitFocusBounds = !append && focusBoundsFitGate.consumeForListRequest()
         viewModelScope.launch(coroutineExceptionHandler) {
             isHomeListLoading = true
             hasRequestedHomeList = true
@@ -592,9 +589,7 @@ class HomeViewModel @Inject constructor(
                     homeListNextCursor = section.cursor?.nextCursor?.takeIf { section.cursor?.hasMore == true }
                     if (!append) {
                         if (!preserveSelectedStore) _nearbyListResetRevision.update { it + 1L }
-                        if (landingStoreId == null && shouldFitFocusBounds) {
-                            section.focusBounds?.let { _focusBounds.tryEmit(it) }
-                        }
+                        if (landingStoreId == null) section.focusBounds?.let { _focusBounds.tryEmit(it) }
                         val cards = section.cards.basicCards()
                         val selectedCardId = when {
                             landingStoreId != null -> cards.firstOrNull { it.storePreviewStoreIdOrNull() == landingStoreId }?.cardId
@@ -878,7 +873,6 @@ class HomeViewModel @Inject constructor(
                             mapControlFilterValues = emptyMap(),
                         )
                     }
-                    focusBoundsFitGate.armForNextListRequest()
                     _initialMapZoomLevel.value = screen.configuration?.initialMapZoomLevel
                     applyBottomSheetTabs(screen, resetSelection = shouldResetTabSelection(tabId, deepLinkSerial))
                     applyServerSelectionDefaults()
@@ -972,7 +966,6 @@ class HomeViewModel @Inject constructor(
         _uiState.update {
             it.copy(mapControlFilterValues = HomeMapControlResolver.toggle(filter, it.mapControlFilterValues))
         }
-        focusBoundsFitGate.onMapControlFilterToggled(isTurnedOn = uiState.value.mapControlFilterValues[filter.paramKey] == true)
         updateMapControlItems()
         if (hasRequestedHomeList) fetchAroundStores()
     }
