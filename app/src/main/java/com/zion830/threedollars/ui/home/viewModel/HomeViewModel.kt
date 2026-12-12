@@ -64,6 +64,7 @@ import com.zion830.threedollars.ui.home.data.HomeFilterCellType
 import com.zion830.threedollars.ui.home.data.HomeListSectionQueryParamsBuilder
 import com.zion830.threedollars.ui.home.data.HomeMapControlItem
 import com.zion830.threedollars.ui.home.data.HomeMapControlResolver
+import com.zion830.threedollars.ui.home.data.HomeRetrySearchPolicy
 import com.zion830.threedollars.ui.home.data.HomeStoreLanding
 import com.zion830.threedollars.ui.home.data.HomeStoreLandingRequest
 import com.zion830.threedollars.ui.home.data.HomeUIState
@@ -138,6 +139,9 @@ class HomeViewModel @Inject constructor(
     )
 
     val mapControlItems: StateFlow<List<HomeMapControlItem>> = _mapControlItems.asStateFlow()
+
+    private val _isRetrySearchAvailable = MutableStateFlow(true)
+    val isRetrySearchAvailable: StateFlow<Boolean> = _isRetrySearchAvailable.asStateFlow()
 
     private val _moveToCurrentLocation = MutableSharedFlow<Double?>(extraBufferCapacity = 1)
 
@@ -978,6 +982,7 @@ class HomeViewModel @Inject constructor(
             controls = mapControls(),
             filterValues = uiState.value.mapControlFilterValues,
         )
+        _isRetrySearchAvailable.value = HomeRetrySearchPolicy.isAvailable(uiState.value.mapControlFilterValues)
     }
 
     fun handleActionLink(link: SDLinkModel) {
