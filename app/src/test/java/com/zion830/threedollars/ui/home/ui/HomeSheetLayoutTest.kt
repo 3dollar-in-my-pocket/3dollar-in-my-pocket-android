@@ -18,6 +18,16 @@ class HomeSheetLayoutTest {
     }
 
     @Test
+    fun `TH1731_TC2_펼침_상단은_주소_바와_같은_상태바_여백만큼_함께_내려간다`() {
+        assertEquals(12f, HomeSheetLayout.STATUS_BAR_GAP_DP, 0f)
+        assertEquals(
+            HomeSheetLayout.STATUS_BAR_GAP_DP + HomeSheetLayout.FULL_LIST_TOP_DP,
+            HomeSheetLayout.FULL_LIST_TOP_BELOW_STATUS_BAR_DP,
+            0f,
+        )
+    }
+
+    @Test
     fun `location button sits above collapsed home sheet`() {
         assertEquals(
             HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP + 16f,
