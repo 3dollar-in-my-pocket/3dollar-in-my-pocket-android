@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.res.stringResource
@@ -454,8 +455,10 @@ private fun WheelPicker(
     onItemSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val visibleItemCount = 5
-    val itemHeight = 36.dp
+    val density = LocalDensity.current
+    val wheelLayout = remember(density) { WheelPickerLayout.of(density.density) }
+    val itemHeight = with(density) { wheelLayout.itemHeightPx.toDp() }
+    val viewportHeight = with(density) { wheelLayout.viewportHeightPx.toDp() }
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
     val currentSelectedIndex by rememberUpdatedState(selectedIndex)
     val currentOnItemSelected by rememberUpdatedState(onItemSelected)
@@ -477,7 +480,7 @@ private fun WheelPicker(
     }
 
     Box(
-        modifier = modifier.height(itemHeight * visibleItemCount),
+        modifier = modifier.height(viewportHeight),
         contentAlignment = Alignment.Center
     ) {
         Box(
@@ -489,11 +492,11 @@ private fun WheelPicker(
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.height(itemHeight * visibleItemCount),
+            modifier = Modifier.height(viewportHeight),
             flingBehavior = rememberSnapFlingBehavior(lazyListState = listState),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            items(visibleItemCount / 2) {
+            items(wheelLayout.edgePaddingItemCount) {
                 Spacer(modifier = Modifier.height(itemHeight))
             }
             itemsIndexed(items) { index, item ->
@@ -515,7 +518,7 @@ private fun WheelPicker(
                     )
                 }
             }
-            items(visibleItemCount / 2) {
+            items(wheelLayout.edgePaddingItemCount) {
                 Spacer(modifier = Modifier.height(itemHeight))
             }
         }
