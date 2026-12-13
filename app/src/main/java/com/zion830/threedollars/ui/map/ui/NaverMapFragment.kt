@@ -101,6 +101,8 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
     private var initialZoomLevel: Double? = null
     private var isInitialZoomLevelApplied = false
 
+    private var contentPadding: MapContentPadding? = null
+
     var onAdMarkerClicked: ((Int) -> Unit)? = null
 
     fun setOnMapTouchListener(mapListener: OnMapTouchListener) {
@@ -142,6 +144,7 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
 
     override fun onMapReady(map: NaverMap) {
         this.naverMap = map
+        contentPadding?.let { map.applyContentPadding(it) }
         initMapUiSetting(map)
     }
 
@@ -484,6 +487,16 @@ open class NaverMapFragment : Fragment(R.layout.fragment_naver_map), OnMapReadyC
             isInitialZoomLevelApplied = true
             map.moveCamera(CameraUpdate.zoomTo(zoomLevel).animate(CameraAnimation.Easing))
         }
+    }
+
+    fun setContentPadding(padding: MapContentPadding) {
+        if (contentPadding == padding) return
+        contentPadding = padding
+        naverMap?.applyContentPadding(padding)
+    }
+
+    private fun NaverMap.applyContentPadding(padding: MapContentPadding) {
+        setContentPadding(padding.leftPx, padding.topPx, padding.rightPx, padding.bottomPx)
     }
 
     fun moveCamera(position: LatLng, zoomLevel: Double? = null) {
