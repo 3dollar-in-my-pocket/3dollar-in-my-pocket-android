@@ -228,9 +228,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private fun initMap() {
         naverMapFragment = NearStoreNaverMapFragment(
-            cameraMoved = {
-                binding.tvRetrySearch.isVisible = true
-            },
+            cameraMoved = ::showRetrySearchIfAvailable,
         )
         naverMapFragment.onAdMarkerClicked = { advertisementId ->
             viewModel.sendClickAdvertisementMarkerLog(advertisementId)
@@ -681,6 +679,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     }
                 }
                 launch {
+                    viewModel.isRetrySearchAvailable.collect { isAvailable ->
+                        if (!isAvailable) binding.tvRetrySearch.isVisible = false
+                    }
+                }
+                launch {
                     viewModel.focusBounds.collect { bounds ->
                         moveMapToFocusBounds(bounds)
                     }
@@ -702,6 +705,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
             }
         }
+    }
+
+    private fun showRetrySearchIfAvailable() {
+        binding.tvRetrySearch.isVisible = viewModel.isRetrySearchAvailable.value
     }
 
     private fun moveMapToFocusBounds(bounds: SDLocationBoundsModel) {
@@ -901,9 +908,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         if (isLocationAvailable()) {
             naverMapFragment.enableLocationTracking()
             naverMapFragment.moveToCurrentLocation(showAnim = true, zoomLevel = zoomLevel) { currentLocation ->
-                if (currentLocation != null) {
-                    binding.tvRetrySearch.isVisible = true
-                }
+                if (currentLocation != null) showRetrySearchIfAvailable()
             }
         } else {
             showLocationPermissionDialog()
