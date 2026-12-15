@@ -19,9 +19,10 @@ enum class StoreReviewPromptTrigger(val logValue: String, val screen: ScreenName
     companion object {
         private const val PROMPT_REVIEW_RATING = 5
 
-        fun afterVisitCertified(isExist: Boolean): StoreReviewPromptTrigger? = VISIT.takeIf { isExist }
+        fun afterVisitCertified(isSuccess: Boolean, isExist: Boolean): StoreReviewPromptTrigger? =
+            VISIT.takeIf { isSuccess && isExist }
 
-        fun afterReviewSubmitted(isEdit: Boolean, rating: Int): StoreReviewPromptTrigger? =
-            REVIEW.takeIf { !isEdit && rating == PROMPT_REVIEW_RATING }
+        fun afterReviewSubmitted(isSuccess: Boolean, isEdit: Boolean, rating: Int): StoreReviewPromptTrigger? =
+            REVIEW.takeIf { isSuccess && !isEdit && rating == PROMPT_REVIEW_RATING }
     }
 }

@@ -82,9 +82,11 @@ class ReviewWriteViewModel @Inject constructor(
         viewModelScope.launch(coroutineExceptionHandler) {
             val result = runCatching { submitter.submit(current) }.getOrElse { ReviewSubmitResult.Failure(it.message) }
             _state.update { it.copy(isSubmitting = false) }
-            if (result == ReviewSubmitResult.Success) {
-                StoreReviewPromptTrigger.afterReviewSubmitted(current.isEdit, current.rating)?.let(storeReviewPrompter::request)
-            }
+            StoreReviewPromptTrigger.afterReviewSubmitted(
+                isSuccess = result == ReviewSubmitResult.Success,
+                isEdit = current.isEdit,
+                rating = current.rating,
+            )?.let(storeReviewPrompter::request)
             val effect = when (result) {
                 ReviewSubmitResult.Success -> ReviewWriteEffect.Submitted(isEdit = current.isEdit)
                 is ReviewSubmitResult.Failure -> ReviewWriteEffect.ShowError(result.message)

@@ -69,7 +69,7 @@ class StoreCertificationViewModel @Inject constructor(
         showLoading()
         viewModelScope.launch(coroutineExceptionHandler) {
             homeRepository.postStoreVisit(storeId, if (isExist) "EXISTS" else "NOT_EXISTS").collect {
-                if (it.ok) StoreReviewPromptTrigger.afterVisitCertified(isExist)?.let(storeReviewPrompter::request)
+                StoreReviewPromptTrigger.afterVisitCertified(isSuccess = it.ok, isExist = isExist)?.let(storeReviewPrompter::request)
                 _storeVisitResult.emit(it.ok)
                 if (!it.ok) _serverError.emit(it.message)
                 hideLoading()

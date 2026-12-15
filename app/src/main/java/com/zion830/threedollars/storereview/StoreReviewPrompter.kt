@@ -47,7 +47,7 @@ class StoreReviewPrompter @Inject constructor(
         },
         nowMillis = System::currentTimeMillis,
         waitForCompletionScreenClosed = { delay(COMPLETION_SCREEN_CLOSE_DELAY_MILLIS) },
-        launchReviewFlow = ::launchReviewFlow,
+        prepareReviewFlow = ::prepareReviewFlow,
         sendRequestLog = { LogManager.sendEvent(it.requestEvent()) },
     )
 
@@ -55,11 +55,13 @@ class StoreReviewPrompter @Inject constructor(
         scope.launch { flow.run(trigger) }
     }
 
-    private suspend fun launchReviewFlow(): Boolean {
-        val reviewInfo = reviewManager.requestReviewFlow().awaitResultOrNull() ?: return false
-        val activity = foregroundActivityTracker.resumedActivity ?: return false
-        reviewManager.launchReviewFlow(activity, reviewInfo).awaitResultOrNull()
-        return true
+    private suspend fun prepareReviewFlow(): PreparedReviewFlow? {
+        val reviewInfo = reviewManager.requestReviewFlow().awaitResultOrNull() ?: return null
+        return PreparedReviewFlow {
+            val activity = foregroundActivityTracker.resumedActivity ?: return@PreparedReviewFlow false
+            reviewManager.launchReviewFlow(activity, reviewInfo)
+            true
+        }
     }
 
     private suspend fun <T> Task<T>.awaitResultOrNull(): T? = suspendCancellableCoroutine { continuation ->

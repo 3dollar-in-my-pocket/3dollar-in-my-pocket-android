@@ -1,5 +1,7 @@
 package com.zion830.threedollars.storereview
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.util.concurrent.atomic.AtomicBoolean
 
 data class StoreReviewPromptConfig(
@@ -13,12 +15,16 @@ interface StoreReviewPromptHistory {
     fun saveRequestedAtMillis(millis: Long)
 }
 
+fun interface PreparedReviewFlow {
+    fun launchOnForegroundActivity(): Boolean
+}
+
 class StoreReviewPromptFlow(
     private val config: () -> StoreReviewPromptConfig,
     private val history: StoreReviewPromptHistory,
     private val nowMillis: () -> Long,
     private val waitForCompletionScreenClosed: suspend () -> Unit,
-    private val launchReviewFlow: suspend () -> Boolean,
+    private val prepareReviewFlow: suspend () -> PreparedReviewFlow?,
     private val sendRequestLog: (StoreReviewPromptTrigger) -> Unit,
 ) {
     private val isRunning = AtomicBoolean(false)
@@ -27,16 +33,21 @@ class StoreReviewPromptFlow(
         if (!isEligible()) return false
         if (!isRunning.compareAndSet(false, true)) return false
         return try {
-            waitForCompletionScreenClosed()
-            val launched = launchReviewFlow()
-            if (launched) {
-                history.saveRequestedAtMillis(nowMillis())
-                sendRequestLog(trigger)
-            }
-            launched
+            requestAfterCompletionScreenClosed(trigger)
         } finally {
             isRunning.set(false)
         }
+    }
+
+    private suspend fun requestAfterCompletionScreenClosed(trigger: StoreReviewPromptTrigger): Boolean = coroutineScope {
+        val prepared = async { prepareReviewFlow() }
+        waitForCompletionScreenClosed()
+        val launched = prepared.await()?.launchOnForegroundActivity() == true
+        if (launched) {
+            history.saveRequestedAtMillis(nowMillis())
+            sendRequestLog(trigger)
+        }
+        launched
     }
 
     private fun isEligible(): Boolean {
