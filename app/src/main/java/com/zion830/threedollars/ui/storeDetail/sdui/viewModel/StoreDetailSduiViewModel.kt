@@ -13,6 +13,7 @@ import com.threedollar.domain.home.repository.HomeRepository
 import com.threedollar.domain.store.model.StoreNotExistsException
 import com.threedollar.domain.store.repository.StoreRepository
 import com.threedollar.domain.store.repository.ThreadsRepository
+import com.zion830.threedollars.storereview.StoreReviewPrompter
 import com.zion830.threedollars.ui.storeDetail.displayitem.StoreDisplayItemController
 import com.zion830.threedollars.ui.storeDetail.displayitem.StoreDisplayItemRequestPolicy
 import com.zion830.threedollars.ui.storeDetail.sdui.model.StoreDetailActionResolver
@@ -49,6 +50,7 @@ class StoreDetailSduiViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
     private val logger: StoreDetailSduiLogger,
     threadsRepository: ThreadsRepository,
+    storeReviewPrompter: StoreReviewPrompter,
 ) : UdfViewModel<StoreDetailSduiUiIntent, StoreDetailSduiUiState, StoreDetailSduiUiEffect>() {
 
     private val stateStore = MutableStateFlow(StoreDetailSduiUiState())
@@ -82,6 +84,7 @@ class StoreDetailSduiViewModel @Inject constructor(
         storeRepository = storeRepository,
         homeRepository = homeRepository,
         screenName = ScreenName.STORE_DETAIL,
+        requestStoreReviewPrompt = storeReviewPrompter::request,
     )
 
     val displayItemState: StateFlow<StoreDetailDisplayItemState> = displayItemController.state

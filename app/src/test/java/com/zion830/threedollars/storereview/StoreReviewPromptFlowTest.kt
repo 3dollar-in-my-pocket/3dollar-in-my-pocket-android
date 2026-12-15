@@ -217,6 +217,39 @@ class StoreReviewPromptFlowTest {
     }
 
     @Test
+    fun `TH1742_TC5_방문인증_유도모달에서_가게있어요로_인증에_성공하면_방문인증화면과_같은규칙으로_visit요청한다`() {
+        val recorder = Recorder(initialRequestedAt = null)
+        val flow = flow(recorder)
+
+        assertTrue(requestAfterVisit(flow, isSuccess = true, isExist = true))
+
+        assertEquals(listOf("wait-start", "prepare", "wait-end", "launch"), recorder.steps)
+        assertEquals(listOf(StoreReviewPromptTrigger.VISIT), recorder.loggedTriggers)
+    }
+
+    @Test
+    fun `TH1742_TC5_방문인증_유도모달에서_가게없어요를_누르거나_인증에_실패하면_요청하지_않는다`() {
+        val recorder = Recorder(initialRequestedAt = null)
+        val flow = flow(recorder)
+
+        assertFalse(requestAfterVisit(flow, isSuccess = true, isExist = false))
+        assertFalse(requestAfterVisit(flow, isSuccess = false, isExist = true))
+
+        assertTrue(recorder.steps.isEmpty())
+    }
+
+    @Test
+    fun `TH1742_TC5_방문인증_유도모달도_실험값이_control이거나_간격안이면_요청하지_않는다`() {
+        val control = Recorder(initialRequestedAt = null)
+        val withinInterval = Recorder(initialRequestedAt = now - TimeUnit.DAYS.toMillis(1))
+
+        assertFalse(requestAfterVisit(flow(control, variant = "control"), isExist = true))
+        assertFalse(requestAfterVisit(flow(withinInterval), isExist = true))
+
+        assertEquals(0, control.launched + withinInterval.launched)
+    }
+
+    @Test
     fun `TH1742_TC2_요청로그는_app_review_request이고_트리거별_화면과_trigger값을_담는다`() {
         val visit = StoreReviewPromptTrigger.VISIT.requestEvent()
         val review = StoreReviewPromptTrigger.REVIEW.requestEvent()
