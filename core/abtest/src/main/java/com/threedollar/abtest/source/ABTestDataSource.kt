@@ -16,6 +16,10 @@ interface ABTestDataSource {
     val activatedABTests: List<ABTest>
 
     suspend fun activate()
+
+    fun getActivatedABTestValue(key: String): String?
+
+    fun getLong(key: String): Long?
 }
 
 internal class ABTestDataSourceImpl @Inject constructor() : ABTestDataSource {
@@ -43,6 +47,16 @@ internal class ABTestDataSourceImpl @Inject constructor() : ABTestDataSource {
 
         _activatedABTests.update { fetchActivatedABTests() }
     }
+
+    override fun getActivatedABTestValue(key: String): String? =
+        activatedABTests.firstOrNull { it.key == key }?.value
+
+    override fun getLong(key: String): Long? = firebaseRemoteConfig
+        .getValue(key)
+        .takeIf { it.source != FirebaseRemoteConfig.VALUE_SOURCE_STATIC }
+        ?.asString()
+        ?.trim()
+        ?.toLongOrNull()
 
     private fun fetchActivatedABTests() = firebaseRemoteConfig
         .getKeysByPrefix(PREFIX)

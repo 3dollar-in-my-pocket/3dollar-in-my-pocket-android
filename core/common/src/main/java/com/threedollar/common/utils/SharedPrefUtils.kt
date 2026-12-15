@@ -150,6 +150,13 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         putString(LAST_SEEN_LOCAL_NEWS_FEED_ID, feedId)
     }
 
+    fun getStoreReviewPromptRequestedAtMillis(): Long? =
+        if (sharedPreferences.contains(STORE_REVIEW_PROMPT_REQUESTED_AT)) sharedPreferences.getLong(STORE_REVIEW_PROMPT_REQUESTED_AT, 0L) else null
+
+    fun saveStoreReviewPromptRequestedAtMillis(millis: Long) = sharedPreferences.edit {
+        putLong(STORE_REVIEW_PROMPT_REQUESTED_AT, millis)
+    }
+
     companion object {
         private const val PREFERENCE_FILE_KEY = "preference_file_key"
         private const val LAST_SEEN_LOCAL_NEWS_FEED_ID = "last_seen_local_news_feed_id"
@@ -169,5 +176,6 @@ class SharedPrefUtils @Inject constructor(@ApplicationContext private val contex
         private const val SELECT_NEIGHBORHOOD_DESCRIPTION = "select_neighborhood_description"
         private const val SELECT_NEIGHBORHOOD_DISTRICT = "select_neighborhood_district"
         private const val PUSH_TOKEN = "push_token"
+        private const val STORE_REVIEW_PROMPT_REQUESTED_AT = "store_review_prompt_requested_at"
     }
 }
