@@ -11,6 +11,8 @@ import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseResponse
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.domain.home.repository.HomeRepository
+import com.zion830.threedollars.storereview.StoreReviewPromptTrigger
+import com.zion830.threedollars.storereview.StoreReviewPrompter
 import com.zion830.threedollars.utils.FileUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,7 @@ sealed interface ReviewWriteEffect {
 @HiltViewModel
 class ReviewWriteViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
+    private val storeReviewPrompter: StoreReviewPrompter,
 ) : BaseViewModel() {
 
     override val screenName: ScreenName = ScreenName.REVIEW_BOTTOM_SHEET
@@ -79,6 +82,9 @@ class ReviewWriteViewModel @Inject constructor(
         viewModelScope.launch(coroutineExceptionHandler) {
             val result = runCatching { submitter.submit(current) }.getOrElse { ReviewSubmitResult.Failure(it.message) }
             _state.update { it.copy(isSubmitting = false) }
+            if (result == ReviewSubmitResult.Success) {
+                StoreReviewPromptTrigger.afterReviewSubmitted(current.isEdit, current.rating)?.let(storeReviewPrompter::request)
+            }
             val effect = when (result) {
                 ReviewSubmitResult.Success -> ReviewWriteEffect.Submitted(isEdit = current.isEdit)
                 is ReviewSubmitResult.Failure -> ReviewWriteEffect.ShowError(result.message)
