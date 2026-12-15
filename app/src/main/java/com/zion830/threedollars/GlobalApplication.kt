@@ -18,6 +18,7 @@ import com.threedollar.common.analytics.LogManager
 import com.threedollar.common.utils.GlobalEvent
 import com.zion830.threedollars.datasource.model.LoginType
 import com.zion830.threedollars.debug.DebugTools
+import com.zion830.threedollars.storereview.ForegroundActivityTracker
 import com.zion830.threedollars.ui.login.ui.LoginActivity
 import com.zion830.threedollars.utils.LegacySharedPrefUtils
 import dagger.hilt.android.HiltAndroidApp
@@ -25,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
 class GlobalApplication : Application() {
@@ -63,6 +65,9 @@ class GlobalApplication : Application() {
         }
     }
 
+    @Inject
+    lateinit var foregroundActivityTracker: ForegroundActivityTracker
+
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
@@ -73,6 +78,7 @@ class GlobalApplication : Application() {
         LogManager.initialize(eventTracker)
         com.threedollar.common.analytics.SDClickLogger.initialize(eventTracker)
         DebugTools.install(this)
+        registerActivityLifecycleCallbacks(foregroundActivityTracker)
 
         MobileAds.setRequestConfiguration(
             RequestConfiguration.Builder()

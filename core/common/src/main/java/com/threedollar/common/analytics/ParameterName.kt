@@ -32,7 +32,8 @@ enum class ParameterName(val value: String) {
     EDITED_MENU("edited_menu"),
     FLOW("flow"),
     RECOGNIZED_MENU_COUNT("recognized_menu_count"),
-    FINAL_MENU_COUNT("final_menu_count");
+    FINAL_MENU_COUNT("final_menu_count"),
+    TRIGGER("trigger");
 
     override fun toString(): String = value
 }

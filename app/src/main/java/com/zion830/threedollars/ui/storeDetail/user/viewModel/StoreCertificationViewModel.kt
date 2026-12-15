@@ -13,6 +13,8 @@ import com.threedollar.common.analytics.LogObjectType
 import com.threedollar.common.analytics.ScreenName
 import com.threedollar.common.base.BaseViewModel
 import com.threedollar.domain.home.data.store.UserStoreModel
+import com.zion830.threedollars.storereview.StoreReviewPromptTrigger
+import com.zion830.threedollars.storereview.StoreReviewPrompter
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +26,7 @@ import javax.inject.Inject
 class StoreCertificationViewModel @Inject constructor(
     private val homeRepository: HomeRepository,
     private val storeRepository: StoreRepository,
+    private val storeReviewPrompter: StoreReviewPrompter,
 ) : BaseViewModel() {
 
     override val screenName: ScreenName = ScreenName.VISIT_STORE
@@ -66,6 +69,7 @@ class StoreCertificationViewModel @Inject constructor(
         showLoading()
         viewModelScope.launch(coroutineExceptionHandler) {
             homeRepository.postStoreVisit(storeId, if (isExist) "EXISTS" else "NOT_EXISTS").collect {
+                StoreReviewPromptTrigger.afterVisitCertified(isSuccess = it.ok, isExist = isExist)?.let(storeReviewPrompter::request)
                 _storeVisitResult.emit(it.ok)
                 if (!it.ok) _serverError.emit(it.message)
                 hideLoading()

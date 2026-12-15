@@ -13,6 +13,7 @@ import com.threedollar.domain.home.request.ReportReasonsGroupType
 import com.threedollar.domain.store.model.StoreDisplayItemModel
 import com.threedollar.domain.store.model.StoreDisplayItemType
 import com.threedollar.domain.store.repository.StoreRepository
+import com.zion830.threedollars.storereview.StoreReviewPromptTrigger
 import com.zion830.threedollars.ui.storeDetail.user.model.StoreDetailDisplayItem
 import com.zion830.threedollars.ui.storeDetail.user.model.StoreDetailDisplayItemEffect
 import com.zion830.threedollars.ui.storeDetail.user.model.StoreDetailDisplayItemState
@@ -37,6 +38,7 @@ class StoreDisplayItemController(
     private val storeRepository: StoreRepository,
     private val homeRepository: HomeRepository,
     private val screenName: ScreenName,
+    private val requestStoreReviewPrompt: (StoreReviewPromptTrigger) -> Unit,
 ) {
     private val _state = MutableStateFlow(StoreDetailDisplayItemState())
     val state: StateFlow<StoreDetailDisplayItemState> = _state.asStateFlow()
@@ -90,6 +92,7 @@ class StoreDisplayItemController(
                 storeId = item.storeId,
                 visitType = if (isOpened) VISIT_TYPE_EXISTS else VISIT_TYPE_NOT_EXISTS,
             ).first()
+            StoreReviewPromptTrigger.afterVisitCertified(isSuccess = response.ok, isExist = isOpened)?.let(requestStoreReviewPrompt)
             if (response.ok) {
                 dismissCurrent(showNext = true)
                 _effect.emit(StoreDetailDisplayItemEffect.RefreshStoreDetail)
