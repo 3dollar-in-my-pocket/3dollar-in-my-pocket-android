@@ -18,6 +18,13 @@ class HomeSheetLayoutTest {
     }
 
     @Test
+    fun `TH1731_TC2_펼침_상단은_주소_바_위_여백만큼_함께_내려간다`() {
+        assertEquals(12f, HomeSheetLayout.ADDRESS_TOP_GAP_DP, 0f)
+        assertEquals(95f, HomeSheetLayout.FULL_LIST_TOP_DP, 0f)
+        assertEquals(107f, HomeSheetLayout.FULL_LIST_TOP_WITH_ADDRESS_GAP_DP, 0f)
+    }
+
+    @Test
     fun `location button sits above collapsed home sheet`() {
         assertEquals(
             HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP + 16f,

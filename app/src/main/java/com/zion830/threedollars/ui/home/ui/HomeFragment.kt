@@ -206,6 +206,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             refreshHomeAfterStoreUpdate()
         }
         initMap()
+        initAddressBarLayout()
         initFilterComposeView()
         initMapControlComposeViews()
         initHomeBottomSheetBehavior()
@@ -227,9 +228,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
     private fun initMap() {
         naverMapFragment = NearStoreNaverMapFragment(
-            cameraMoved = {
-                binding.tvRetrySearch.isVisible = true
-            },
+            cameraMoved = ::showRetrySearchIfAvailable,
         )
         naverMapFragment.onAdMarkerClicked = { advertisementId ->
             viewModel.sendClickAdvertisementMarkerLog(advertisementId)
@@ -251,6 +250,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         naverMapFragment.mapViewPortDistance.observe(viewLifecycleOwner) {
             viewModel.updateDistanceM(it)
+        }
+    }
+
+    private fun initAddressBarLayout() {
+        binding.layoutAddress.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            topMargin = SizeUtils.dpToPx(HomeSheetLayout.ADDRESS_TOP_GAP_DP)
         }
     }
 
@@ -447,7 +452,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             translationY = 0f
         }
         binding.homeFullListTopBackgroundView.isVisible = false
-        binding.root.doOnLayout { updateHomeBottomSheetFullListTop() }
+        binding.root.doOnLayout {
+            updateHomeBottomSheetFullListTop()
+            naverMapFragment.setContentPadding(homeMapContentPadding())
+        }
         binding.filterComposeView.doOnLayout { updateHomeBottomSheetFullListTop() }
         binding.mapControlComposeView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             updateMapControlsVisibility()
@@ -457,9 +465,14 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
     }
 
+    private fun homeMapContentPadding() = HomeMapPaddingPolicy.contentPadding(
+        addressBottomPx = binding.layoutAddress.bottom,
+        collapsedSheetHeightPx = SizeUtils.dpToPx(HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP),
+    )
+
     private fun updateHomeBottomSheetFullListTop() {
         homeBottomSheetFullListTopPx = SizeUtils.dpToPx(
-            HomeSheetLayout.FULL_LIST_TOP_DP,
+            HomeSheetLayout.FULL_LIST_TOP_WITH_ADDRESS_GAP_DP,
         )
         updateMapControlsVisibility()
     }
@@ -666,6 +679,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     }
                 }
                 launch {
+                    viewModel.isRetrySearchAvailable.collect { isAvailable ->
+                        if (!isAvailable) binding.tvRetrySearch.isVisible = false
+                    }
+                }
+                launch {
                     viewModel.focusBounds.collect { bounds ->
                         moveMapToFocusBounds(bounds)
                     }
@@ -689,16 +707,18 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         }
     }
 
+    private fun showRetrySearchIfAvailable() {
+        binding.tvRetrySearch.isVisible = viewModel.isRetrySearchAvailable.value
+    }
+
     private fun moveMapToFocusBounds(bounds: SDLocationBoundsModel) {
-        val basePaddingPx = SizeUtils.dpToPx(FOCUS_BOUNDS_PADDING_DP)
         naverMapFragment.moveCameraToBounds(
             southWest = LatLng(bounds.southWest.latitude, bounds.southWest.longitude),
             northEast = LatLng(bounds.northEast.latitude, bounds.northEast.longitude),
-            paddingPx = intArrayOf(
-                basePaddingPx,
-                binding.filterComposeView.bottom + basePaddingPx,
-                basePaddingPx,
-                SizeUtils.dpToPx(HomeSheetLayout.COLLAPSED_PEEK_HEIGHT_DP) + basePaddingPx,
+            paddingPx = HomeMapPaddingPolicy.focusBoundsPadding(
+                contentPadding = homeMapContentPadding(),
+                headerBottomPx = binding.filterComposeView.bottom,
+                basePaddingPx = SizeUtils.dpToPx(FOCUS_BOUNDS_PADDING_DP),
             ),
         )
     }
@@ -888,9 +908,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         if (isLocationAvailable()) {
             naverMapFragment.enableLocationTracking()
             naverMapFragment.moveToCurrentLocation(showAnim = true, zoomLevel = zoomLevel) { currentLocation ->
-                if (currentLocation != null) {
-                    binding.tvRetrySearch.isVisible = true
-                }
+                if (currentLocation != null) showRetrySearchIfAvailable()
             }
         } else {
             showLocationPermissionDialog()
