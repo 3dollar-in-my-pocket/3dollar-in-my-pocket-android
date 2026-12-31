@@ -32,6 +32,7 @@ import base.compose.Pink
 import base.compose.PretendardFontFamily
 import base.compose.Red
 import com.threedollar.domain.home.data.store.CategoryModel
+import com.zion830.threedollars.ui.dialog.category.StoreCategory
 import com.zion830.threedollars.ui.write.menuextraction.MenuExtractionBanner
 import com.zion830.threedollars.ui.write.viewModel.AddStoreContract
 
@@ -49,22 +50,7 @@ fun MenuCategoryScreen(
 ) {
     val selectedCategoryIds = state.selectCategoryList.map { it.menuType.categoryId }
 
-    val categorySections = state.storeCategories.map { storeCategory ->
-        CategorySection(
-            title = storeCategory.classification.name,
-            categories = storeCategory.items.map { item ->
-                CategoryModel(
-                    categoryId = item.id,
-                    name = item.name,
-                    description = item.description,
-                    imageUrl = item.imageUrl,
-                    disableImageUrl = item.disableImageUrl,
-                    isNew = item.isNew,
-                    isSelected = selectedCategoryIds.contains(item.id)
-                )
-            }
-        )
-    }
+    val categorySections = state.storeCategories.toCategorySections(selectedCategoryIds = selectedCategoryIds)
 
     MenuCategoryContent(
         categorySections = categorySections,
@@ -77,7 +63,6 @@ fun MenuCategoryScreen(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MenuCategoryContent(
     categorySections: List<CategorySection>,
@@ -125,33 +110,63 @@ private fun MenuCategoryContent(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
-            categorySections.forEachIndexed { index, section ->
-                Text(
-                    text = section.title,
-                    fontFamily = PretendardFontFamily,
-                    fontWeight = FontWeight.W600,
-                    fontSize = 14.sp,
-                    color = Gray100
+            CategorySections(categorySections = categorySections, onCategoryClick = onCategoryClick)
+        }
+    }
+}
+
+internal fun List<StoreCategory>.toCategorySections(selectedCategoryIds: Collection<String>): List<CategorySection> =
+    map { storeCategory ->
+        CategorySection(
+            title = storeCategory.classification.name,
+            categories = storeCategory.items.map { item ->
+                CategoryModel(
+                    categoryId = item.id,
+                    name = item.name,
+                    description = item.description,
+                    imageUrl = item.imageUrl,
+                    disableImageUrl = item.disableImageUrl,
+                    isNew = item.isNew,
+                    isSelected = item.id in selectedCategoryIds,
                 )
+            },
+        )
+    }
 
-                Spacer(modifier = Modifier.height(8.dp))
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CategorySections(
+    categorySections: List<CategorySection>,
+    onCategoryClick: (CategoryModel) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        categorySections.forEachIndexed { index, section ->
+            Text(
+                text = section.title,
+                fontFamily = PretendardFontFamily,
+                fontWeight = FontWeight.W600,
+                fontSize = 14.sp,
+                color = Gray100
+            )
 
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    section.categories.forEach { category ->
-                        CategoryChip(
-                            category = category,
-                            onClick = { onCategoryClick(category) }
-                        )
-                    }
+            Spacer(modifier = Modifier.height(8.dp))
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                section.categories.forEach { category ->
+                    CategoryChip(
+                        category = category,
+                        onClick = { onCategoryClick(category) }
+                    )
                 }
+            }
 
-                if (index < categorySections.size - 1) {
-                    Spacer(modifier = Modifier.height(20.dp))
-                }
+            if (index < categorySections.size - 1) {
+                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
