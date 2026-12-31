@@ -332,7 +332,9 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     }
 
     fun openStoreCreateKeepingTab() {
-        binding.navHostFragment.findNavController().navigate(
+        val navController = binding.navHostFragment.findNavController()
+        if (navController.currentDestination?.id == R.id.navigation_write) return
+        navController.navigate(
             R.id.navigation_write,
             bundleOf(ARGUMENT_KEEPS_SELECTED_TAB to true),
         )

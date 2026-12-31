@@ -15,6 +15,8 @@ import com.zion830.threedollars.ui.interestarea.model.InterestAreaAlertPicker
 import com.zion830.threedollars.ui.interestarea.model.InterestAreaAlertUiState
 import com.zion830.threedollars.ui.interestarea.model.InterestAreaSaveOutcome
 import com.zion830.threedollars.ui.interestarea.model.InterestAreaSaver
+import com.zion830.threedollars.ui.interestarea.model.RegisteredAreasCheck
+import com.zion830.threedollars.ui.interestarea.model.getAllInterestAreas
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -94,6 +96,7 @@ class InterestAreaAlertViewModel @Inject constructor(
         }
         submitsWhenNotificationEnabled = false
         addressLookup.clear()
+        pickerAddressLookup.clear()
         addressLookup.lookup(location)
         loadCategories()
         loadRegisteredAreas()
@@ -146,16 +149,25 @@ class InterestAreaAlertViewModel @Inject constructor(
     private fun loadRegisteredAreas() {
         registeredAreasJob?.cancel()
         if (!stateStore.value.isLoggedIn) return
-        stateStore.update { it.copy(isCheckingRegisteredAreas = true) }
+        stateStore.update { it.copy(registeredAreasCheck = RegisteredAreasCheck.LOADING) }
+        registeredAreasJob = launch { checkRegisteredAreas() }
+    }
+
+    private suspend fun checkRegisteredAreas(): Result<Unit> = interestAreaRepository.getAllInterestAreas()
+        .onSuccess { areas ->
+            stateStore.update { it.copy(registeredAreas = areas, registeredAreasCheck = RegisteredAreasCheck.DONE) }
+        }
+        .onFailure {
+            stateStore.update { it.copy(registeredAreasCheck = RegisteredAreasCheck.FAILED) }
+        }
+        .map { }
+
+    private fun recheckRegisteredAreasBeforeSave() {
+        stateStore.update { it.copy(registeredAreasCheck = RegisteredAreasCheck.LOADING) }
         registeredAreasJob = launch {
-            val areas = mutableListOf<InterestAreaModel>()
-            var cursor: String? = null
-            do {
-                val page = interestAreaRepository.getInterestAreas(cursor).getOrNull() ?: break
-                areas += page.areas
-                cursor = page.nextCursor
-            } while (cursor != null)
-            stateStore.update { it.copy(registeredAreas = areas, isCheckingRegisteredAreas = false) }
+            checkRegisteredAreas()
+                .onSuccess { if (stateStore.value.replacedArea == null) save(stateStore.value) }
+                .onFailure { _effect.send(InterestAreaAlertEffect.ShowError(it)) }
         }
     }
 
@@ -167,7 +179,9 @@ class InterestAreaAlertViewModel @Inject constructor(
                 submitsWhenNotificationEnabled = true
                 _effect.trySend(InterestAreaAlertEffect.OpenNotificationSetting)
             }
-            current.canSubmit -> save(current)
+            !current.canSubmit -> Unit
+            current.registeredAreasCheck == RegisteredAreasCheck.FAILED -> recheckRegisteredAreasBeforeSave()
+            else -> save(current)
         }
     }
 

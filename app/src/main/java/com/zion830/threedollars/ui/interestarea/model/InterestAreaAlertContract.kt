@@ -13,6 +13,12 @@ enum class InterestAreaAlertPicker {
     CATEGORY,
 }
 
+enum class RegisteredAreasCheck {
+    LOADING,
+    FAILED,
+    DONE,
+}
+
 @Immutable
 data class InterestAreaAlertUiState(
     val location: LatLng? = null,
@@ -23,7 +29,7 @@ data class InterestAreaAlertUiState(
     val selectedCategoryIds: Set<String> = emptySet(),
     val categories: List<StoreCategory> = emptyList(),
     val registeredAreas: List<InterestAreaModel> = emptyList(),
-    val isCheckingRegisteredAreas: Boolean = false,
+    val registeredAreasCheck: RegisteredAreasCheck = RegisteredAreasCheck.DONE,
     val isLoggedIn: Boolean = true,
     val isNotificationEnabled: Boolean = true,
     val isSaving: Boolean = false,
@@ -53,7 +59,7 @@ data class InterestAreaAlertUiState(
         }
 
     val canSubmit: Boolean
-        get() = !isSaving && !isCheckingRegisteredAreas && addressLabel != AddressLabel.Loading
+        get() = !isSaving && registeredAreasCheck != RegisteredAreasCheck.LOADING && addressLabel != AddressLabel.Loading
 
     fun toDraft(): InterestAreaDraft? = location?.let {
         InterestAreaDraft(
@@ -106,6 +112,7 @@ sealed interface InterestAreaAlertIntent {
 }
 
 sealed interface InterestAreaAlertEffect {
+    data class ShowError(val error: Throwable) : InterestAreaAlertEffect
     data class Finished(val outcome: InterestAreaSaveOutcome) : InterestAreaAlertEffect
     data object RequestLogin : InterestAreaAlertEffect
     data object OpenNotificationSetting : InterestAreaAlertEffect

@@ -59,6 +59,7 @@ internal fun InterestAreaLocationPicker(
     onClose: () -> Unit,
 ) {
     var pickedLocation by remember { mutableStateOf(initialLocation) }
+    var isMapMoving by remember { mutableStateOf(false) }
     FullScreenPicker(title = stringResource(CommonR.string.interest_area_location_picker_title), onClose = onClose) {
         NaverMapSection(
             modifier = Modifier
@@ -67,10 +68,12 @@ internal fun InterestAreaLocationPicker(
             selectedLocation = initialLocation,
             onCameraIdle = { location, _ ->
                 pickedLocation = location
+                isMapMoving = false
                 onLocationMoved(location)
             },
             tracksMyLocation = false,
             zoom = PICKER_MAP_ZOOM,
+            onCameraMoveStart = { isMapMoving = true },
         )
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -90,7 +93,7 @@ internal fun InterestAreaLocationPicker(
                 text = stringResource(CommonR.string.interest_area_location_picker_confirm),
                 onClick = { onConfirm(pickedLocation) },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = addressLabel != AddressLabel.Loading,
+                enabled = !isMapMoving && addressLabel != AddressLabel.Loading,
             )
         }
     }

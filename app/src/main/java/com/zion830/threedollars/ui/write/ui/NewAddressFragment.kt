@@ -304,6 +304,7 @@ fun NaverMapSection(
     onCameraIdle: (LatLng, Double) -> Unit,
     tracksMyLocation: Boolean = true,
     zoom: Double = WRITE_ADDRESS_MAP_ZOOM,
+    onCameraMoveStart: () -> Unit = {},
 ) {
     val defaultLocation = LatLng(37.5666, 126.9784)
 
@@ -336,6 +337,8 @@ fun NaverMapSection(
                         DEFAULT_DISTANCE_M
                     }
                     onCameraIdle(target, distance)
+                } else {
+                    onCameraMoveStart()
                 }
             }
     }

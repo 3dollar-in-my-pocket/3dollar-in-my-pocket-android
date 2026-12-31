@@ -38,6 +38,7 @@ internal fun InterestAreaAlertRoute(
     }
     FlowWithLifecycleEffect(viewModel.effect) { effect ->
         when (effect) {
+            is InterestAreaAlertEffect.ShowError -> context.showInterestAreaError(effect.error)
             InterestAreaAlertEffect.RequestLogin -> onRequestLogin()
             InterestAreaAlertEffect.OpenNotificationSetting -> context.openNotificationSetting()
             is InterestAreaAlertEffect.Finished -> {

@@ -22,7 +22,10 @@ internal fun interestArea(
     storeTarget = StoreInterestTarget(categoryIds),
 )
 
-internal class FakeInterestAreaRepository(saveResults: List<Result<InterestAreaModel>>) : InterestAreaRepository {
+internal class FakeInterestAreaRepository(
+    saveResults: List<Result<InterestAreaModel>> = emptyList(),
+    private val pages: Map<String?, Result<InterestAreaPageModel>> = emptyMap(),
+) : InterestAreaRepository {
 
     private val pendingSaveResults = saveResults.toMutableList()
     var deleteResult: Result<Unit> = Result.success(Unit)
@@ -30,7 +33,7 @@ internal class FakeInterestAreaRepository(saveResults: List<Result<InterestAreaM
     val savedDrafts = mutableListOf<InterestAreaDraft>()
 
     override suspend fun getInterestAreas(cursor: String?, size: Int): Result<InterestAreaPageModel> =
-        Result.success(InterestAreaPageModel(areas = emptyList(), nextCursor = null))
+        pages.getValue(cursor)
 
     override suspend fun saveInterestArea(draft: InterestAreaDraft): Result<InterestAreaModel> {
         calls += "save"
