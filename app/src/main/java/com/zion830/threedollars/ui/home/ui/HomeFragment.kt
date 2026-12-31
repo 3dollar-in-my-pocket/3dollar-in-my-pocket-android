@@ -78,6 +78,7 @@ import com.zion830.threedollars.ui.home.ui.compose.HomeMapControlColumn
 import com.zion830.threedollars.ui.home.ui.compose.HomeWriteButton
 import com.zion830.threedollars.ui.home.viewModel.HomeViewModel
 import com.zion830.threedollars.ui.home.viewModel.SearchAddressViewModel
+import com.zion830.threedollars.ui.interestarea.viewModel.InterestAreaAlertViewModel
 import com.zion830.threedollars.ui.map.ui.NearStoreNaverMapFragment
 import com.zion830.threedollars.ui.storeDetail.user.ui.MoreImageActivity
 import com.zion830.threedollars.ui.write.ui.AddStoreDetailFragment
@@ -123,6 +124,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     private val storeDetailViewModel: StoreDetailSduiViewModel by viewModels()
 
     private val feedListViewModel: FeedListViewModel by activityViewModels()
+
+    private val interestAreaAlertViewModel: InterestAreaAlertViewModel by viewModels()
+
+    private val interestAreaAlert by lazy(LazyThreadSafetyMode.NONE) {
+        HomeInterestAreaAlert(fragment = this, homeViewModel = viewModel, alertViewModel = interestAreaAlertViewModel)
+    }
 
     private var openedPreviewStoreId: Long? = null
 
@@ -369,6 +376,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                         onAdMobLoadFailed = { feedListViewModel.dispatch(FeedListUiIntent.OnAdMobLoadFailed(it.cardId)) },
                     )
                 }
+                interestAreaAlert.Content()
                 HomeBottomSheetContent(
                     homeListSection = homeListSection,
                     nearbyListResetRevision = nearbyListResetRevision,
@@ -542,6 +550,9 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                 }
                 launch {
                     viewModel.curationLink.collect { link -> handleCurationLink(link) }
+                }
+                launch {
+                    viewModel.actionCardEvent.collect(interestAreaAlert::handle)
                 }
                 launch {
                     viewModel.mapQuery.filterNotNull().collect { query ->
@@ -800,6 +811,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         onAdMobClick = viewModel::sendClickAdMobCard,
         onAdMobLoadFailed = onAdMobLoadFailed,
         onAdCardClick = viewModel::openAdCard,
+        onActionCardButtonClick = viewModel::clickActionCardButton,
         onItemVisible = onItemVisible,
     )
 

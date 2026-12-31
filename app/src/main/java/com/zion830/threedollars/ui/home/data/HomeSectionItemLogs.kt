@@ -13,6 +13,7 @@ internal object HomeSectionItemLogs {
             is SDHomeSectionItemModel.AdCard -> SDLogSender.sendImpression(item.card.impressionLog)
             is SDHomeSectionItemModel.Carousel -> SDLogSender.sendImpression(item.impressionLog)
             is SDHomeSectionItemModel.ContentCard -> SDLogSender.sendImpression(item.impressionLog)
+            is SDHomeSectionItemModel.ActionCard -> SDLogSender.sendImpression(item.impressionLog)
         }
     }
 }

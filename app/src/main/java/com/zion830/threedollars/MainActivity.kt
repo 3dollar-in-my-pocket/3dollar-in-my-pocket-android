@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
@@ -330,6 +331,14 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
         tab.clickLog?.let(SDClickLogger::send)
     }
 
+    fun openStoreCreateKeepingTab() {
+        binding.navHostFragment.findNavController().navigate(
+            R.id.navigation_write,
+            bundleOf(ARGUMENT_KEEPS_SELECTED_TAB to true),
+        )
+        showBottomNavigation(false)
+    }
+
     fun selectWriteTab() {
         selectTabWithoutClickLog(MainTabDestination.StoreCreate)
     }
@@ -423,6 +432,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
     private fun tabShownAt(destinationId: Int, arguments: Bundle?): MainTab? = when (destinationId) {
         R.id.navigation_home -> mainTabs.firstOrNull { it.destination == MainTabDestination.Home }
         R.id.navigation_write -> mainTabs.firstOrNull { it.destination == MainTabDestination.StoreCreate }
+            ?.takeIf { arguments?.getBoolean(ARGUMENT_KEEPS_SELECTED_TAB) != true }
         R.id.navigation_vote -> mainTabs.firstOrNull { it.destination == MainTabDestination.Community }
         R.id.navigation_mypage -> mainTabs.firstOrNull { it.destination == MainTabDestination.My }
         R.id.navigation_web_tab -> WebTabFragment.tabIdOf(arguments)?.let { id -> mainTabs.firstOrNull { it.id == id } }
@@ -554,6 +564,7 @@ class MainActivity : BaseActivity<ActivityHomeBinding, UserInfoViewModel>({ Acti
 
     companion object {
 
+        private const val ARGUMENT_KEEPS_SELECTED_TAB = "keepsSelectedTab"
         private const val EXTRA_RESUME_LINK = "extra_resume_link"
         private const val TAB_ICON_SIZE_DP = 24
         private const val WEB_TAB_PRELOAD_DELAY_MILLIS = 1500L
