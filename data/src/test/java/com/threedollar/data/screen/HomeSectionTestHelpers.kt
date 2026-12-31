@@ -25,4 +25,5 @@ internal val SDHomeSectionItemModel.serverId: String
         is SDHomeSectionItemModel.AdCard -> card.cardId
         is SDHomeSectionItemModel.Carousel -> carouselId
         is SDHomeSectionItemModel.ContentCard -> cardId
+        is SDHomeSectionItemModel.ActionCard -> cardId
     }

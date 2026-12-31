@@ -25,6 +25,7 @@ import com.zion830.threedollars.GlobalApplication.Companion.eventTracker
 import com.zion830.threedollars.R
 import com.zion830.threedollars.UserInfoViewModel
 import com.zion830.threedollars.databinding.FragmentMypageSettingBinding
+import com.zion830.threedollars.ui.interestarea.ui.InterestAreaListActivity
 import com.zion830.threedollars.ui.login.social.SocialSessionCleaner
 import com.zion830.threedollars.ui.mypage.model.SocialAccountLabel
 import com.zion830.threedollars.ui.splash.ui.SplashActivity
@@ -129,6 +130,9 @@ class MyPageSettingFragment :
         binding.layoutTeamIntroduce.setOnClickListener {
             val browserIntent = Intent(requireContext(), MyPageTeamActivity::class.java)
             startActivity(browserIntent)
+        }
+        binding.layoutInterestArea.setOnClickListener {
+            startActivity(InterestAreaListActivity.getIntent(requireContext()))
         }
         binding.layoutAsk.setOnClickListener {
             addAskFragment()

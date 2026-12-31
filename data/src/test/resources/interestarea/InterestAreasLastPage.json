@@ -1,0 +1,22 @@
+{
+  "contents": [
+    {
+      "interestAreaId": "6b35dc99292f117476996a14",
+      "address": "경상남도 창원시 성산구 용호동",
+      "location": {
+        "latitude": 35.2279,
+        "longitude": 128.6811
+      },
+      "radiusMeters": 1000,
+      "targets": [
+        {
+          "categoryIds": [],
+          "type": "STORE"
+        }
+      ]
+    }
+  ],
+  "cursor": {
+    "hasMore": false
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "contents": [
+    {
+      "interestAreaId": "6b35dc99292f117476996a14",
+      "address": "경상남도 창원시 성산구 용호동",
+      "location": {
+        "latitude": 35.2279,
+        "longitude": 128.6811
+      },
+      "radiusMeters": 1000,
+      "targets": [
+        {
+          "categoryIds": [],
+          "type": "STORE"
+        }
+      ]
+    },
+    {
+      "interestAreaId": "6b35dc96292f117476996a13",
+      "name": "집",
+      "address": "경상북도 안동시 명륜동",
+      "location": {
+        "latitude": 36.5684,
+        "longitude": 128.7294
+      },
+      "radiusMeters": 1000,
+      "targets": [
+        {
+          "categoryIds": [
+            "FUTURE"
+          ],
+          "type": "FUTURE_TARGET"
+        },
+        {
+          "categoryIds": [
+            "BUNGEOPPANG"
+          ],
+          "type": "STORE"
+        }
+      ]
+    },
+    {
+      "interestAreaId": "6b35dc96292f117476996a12",
+      "address": "경기도 군포시 산본동",
+      "location": {
+        "latitude": 37.36,
+        "longitude": 126.93
+      },
+      "radiusMeters": 1000,
+      "targets": [
+        {
+          "type": "FUTURE_TARGET"
+        }
+      ]
+    }
+  ],
+  "cursor": {
+    "nextCursor": "6b35dc96292f117476996a12",
+    "hasMore": true
+  }
+}

@@ -203,6 +203,8 @@ data class SDButtonResponse(
     val customAction: SDCustomActionResponse? = null,
     @SerializedName("style")
     val style: SDSurfaceStyleResponse? = null,
+    @SerializedName("clickLog")
+    val clickLog: SDClickLogResponse? = null,
 )
 
 data class SDLinkResponse(

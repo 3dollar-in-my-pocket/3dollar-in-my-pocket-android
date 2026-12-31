@@ -8,6 +8,7 @@ import com.threedollar.common.utils.SharedPrefUtils
 import com.threedollar.network.BuildConfig
 import com.threedollar.network.api.AddressApi
 import com.threedollar.network.api.FeedApi
+import com.threedollar.network.api.InterestAreaApi
 import com.threedollar.network.api.KakaoLoginApi
 import com.threedollar.network.api.LoginApi
 import com.threedollar.network.api.ServerApi
@@ -31,7 +32,6 @@ import retrofit2.converter.moshi.MoshiConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
-
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -126,6 +126,16 @@ object NetworkModule {
             .client(okHttpClient)
             .build()
             .create(AddressApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideInterestAreaApi(@OkhttpClient okHttpClient: OkHttpClient): InterestAreaApi =
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .client(okHttpClient)
+            .build()
+            .create(InterestAreaApi::class.java)
 
     @Provides
     @Singleton

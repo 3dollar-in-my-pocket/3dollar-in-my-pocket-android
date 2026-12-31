@@ -58,6 +58,7 @@ import com.threedollar.domain.screen.repository.ScreenRepository
 import com.threedollar.domain.store.repository.StoreRepository
 import com.zion830.threedollars.datasource.model.v2.response.StoreEmptyResponse
 import com.zion830.threedollars.ui.dialog.category.StoreCategoryItem
+import com.zion830.threedollars.ui.home.data.HomeActionCardEvent
 import com.zion830.threedollars.ui.home.data.HomeAroundStoreRequestParamsBuilder
 import com.zion830.threedollars.ui.home.data.ChipAction
 import com.zion830.threedollars.ui.home.data.HomeFilterCellType
@@ -83,6 +84,7 @@ import com.zion830.threedollars.ui.home.data.HomeListFavoriteRequestGate
 import com.zion830.threedollars.ui.home.data.PendingSectionImpression
 import com.zion830.threedollars.ui.home.data.storePreviewStoreIdOrNull
 import com.zion830.threedollars.ui.home.data.toFallbackStorePreviewScreen
+import com.zion830.threedollars.ui.home.data.withoutInterestAreaAlertCard
 import com.zion830.threedollars.utils.NaverMapUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -163,6 +165,8 @@ class HomeViewModel @Inject constructor(
     val curationState: StateFlow<HomeCurationUiState> = _curationState.asStateFlow()
     private val _curationLink = MutableSharedFlow<SDLink>(extraBufferCapacity = 1)
     val curationLink: SharedFlow<SDLink> = _curationLink.asSharedFlow()
+    private val _actionCardEvent = MutableSharedFlow<HomeActionCardEvent>(extraBufferCapacity = 1)
+    internal val actionCardEvent: SharedFlow<HomeActionCardEvent> = _actionCardEvent.asSharedFlow()
     private var curationSectionJob: Job? = null
     private val curationCarousels = HomeCarouselController(
         scope = viewModelScope,
@@ -516,6 +520,21 @@ class HomeViewModel @Inject constructor(
         val link = action.link?.takeIf { !it.link.isNullOrBlank() } ?: return
         SDLogSender.sendClick(action.clickLog)
         _curationLink.tryEmit(link)
+    }
+
+    fun clickActionCardButton(action: SDActionEvent) {
+        SDLogSender.sendClick(action.clickLog)
+        HomeActionCardEvent.from(
+            actionType = action.customAction?.actionType,
+            listLocation = _nearbyCarousels.value.location,
+        )?.let(_actionCardEvent::tryEmit)
+    }
+
+    fun removeInterestAreaAlertCard() {
+        _homeListSection.update { it.copy(cards = it.cards.withoutInterestAreaAlertCard()) }
+        _curationState.update { state ->
+            state.copy(section = state.section?.let { it.copy(items = it.items.withoutInterestAreaAlertCard()) })
+        }
     }
 
     fun fetchNextHomeListSection() {

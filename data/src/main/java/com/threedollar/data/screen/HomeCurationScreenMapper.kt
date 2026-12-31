@@ -84,6 +84,19 @@ internal fun HomeSectionItemResponse.asHomeContentCardOrNull(): SDHomeSectionIte
     )
 }
 
+internal fun HomeSectionItemResponse.asHomeActionCardOrNull(): SDHomeSectionItemModel.ActionCard? {
+    val id = cardId?.takeIf { it.isNotBlank() } ?: return null
+    return SDHomeSectionItemModel.ActionCard(
+        cardId = id,
+        image = image?.asSduiImageOrNull(),
+        title = title?.asSduiModel(),
+        description = description?.asSduiModel(),
+        button = button?.asSduiModel(),
+        style = style?.asSduiModel(),
+        impressionLog = impressionLog?.asSduiLogModel(),
+    )
+}
+
 private fun HomeNewsBodyBlockResponse.asNewsBodyBlockModel(): SDHomeNewsBodyBlockModel = SDHomeNewsBodyBlockModel(
     heading = heading?.let { heading ->
         SDHomeNewsBodyHeadingModel(
@@ -242,6 +255,7 @@ private fun SDButtonResponse.asSduiModel(): SDButtonModel = SDButtonModel(
             extraParams = action.extraParams?.mapValues { it.value.asSduiValue() },
         )
     },
+    clickLog = clickLog?.asSduiLogModel(),
     style = style?.asSduiModel(),
 )
 

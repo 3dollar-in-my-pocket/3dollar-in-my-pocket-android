@@ -301,20 +301,23 @@ private const val WRITE_ADDRESS_MAP_ZOOM = 17.0
 fun NaverMapSection(
     modifier: Modifier,
     selectedLocation: LatLng?,
-    onCameraIdle: (LatLng, Double) -> Unit
+    onCameraIdle: (LatLng, Double) -> Unit,
+    tracksMyLocation: Boolean = true,
+    zoom: Double = WRITE_ADDRESS_MAP_ZOOM,
+    onCameraMoveStart: () -> Unit = {},
 ) {
     val defaultLocation = LatLng(37.5666, 126.9784)
 
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition(
             selectedLocation ?: defaultLocation,
-            WRITE_ADDRESS_MAP_ZOOM
+            zoom
         )
     }
 
     LaunchedEffect(selectedLocation) {
         selectedLocation?.takeIf { it != cameraPositionState.position.target }?.let { location ->
-            cameraPositionState.position = CameraPosition(location, WRITE_ADDRESS_MAP_ZOOM)
+            cameraPositionState.position = CameraPosition(location, zoom)
         }
     }
 
@@ -334,6 +337,8 @@ fun NaverMapSection(
                         DEFAULT_DISTANCE_M
                     }
                     onCameraIdle(target, distance)
+                } else {
+                    onCameraMoveStart()
                 }
             }
     }
@@ -344,7 +349,7 @@ fun NaverMapSection(
             locationSource = rememberFusedLocationSource(),
             cameraPositionState = cameraPositionState,
             properties = MapProperties(
-                locationTrackingMode = LocationTrackingMode.Follow,
+                locationTrackingMode = if (tracksMyLocation) LocationTrackingMode.Follow else LocationTrackingMode.NoFollow,
             ),
             uiSettings = MapUiSettings(
                 isLocationButtonEnabled = true,

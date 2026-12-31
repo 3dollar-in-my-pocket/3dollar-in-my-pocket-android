@@ -5,13 +5,15 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import base.compose.ColorWhite
+import base.compose.Gray10
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.LoadAdError
 import com.threedollar.common.sdui.model.component.ImagePreviewCardModel
@@ -38,18 +41,21 @@ import com.threedollar.common.sdui.model.section.home.SDHomeCurationCategoryFilt
 import com.threedollar.common.sdui.model.section.home.SDHomeSectionItemModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 import com.zion830.threedollars.BuildConfig
+import com.zion830.threedollars.core.ui.sdui.component.card.SDActionCard
 import com.zion830.threedollars.core.ui.sdui.component.card.SDAdListCard
 import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationCarousel
 import com.zion830.threedollars.core.ui.sdui.section.home.SDHomeCurationDefaults
 import com.zion830.threedollars.ui.ads.AdMobUnitId
 import com.zion830.threedollars.ui.ads.SduiAdMobSlot
 import com.zion830.threedollars.ui.feed.ui.FeedCard
+import com.zion830.threedollars.ui.home.data.HomeActionCardPlacement
 import com.zion830.threedollars.ui.home.data.HomeCarouselsUiState
 import com.zion830.threedollars.ui.home.data.HomeCurationAdPolicy
 import com.zion830.threedollars.ui.home.data.HomeListVisibleCardTracker
 import com.threedollar.common.R as CommonR
 
 private const val HomeSectionAdMobTag = "HomeSectionAdMob"
+private val ACTION_CARD_HORIZONTAL_PADDING = 16.dp
 
 @Stable
 internal data class HomeSectionItemActions(
@@ -65,6 +71,7 @@ internal data class HomeSectionItemActions(
     val onAdMobClick: (SDAdMobCardModel) -> Unit = {},
     val onAdMobLoadFailed: (SDAdMobCardModel) -> Unit = {},
     val onAdCardClick: (SDAdCardModel) -> Unit = {},
+    val onActionCardButtonClick: (SDActionEvent) -> Unit = {},
     val onItemVisible: (SDHomeSectionItemModel) -> Unit = {},
 ) {
     fun withAdMobLoadFailed(onFailed: (SDAdMobCardModel) -> Unit): HomeSectionItemActions = copy(
@@ -133,11 +140,11 @@ internal fun LazyListScope.homeSectionItems(
     hiddenItemKeys: Set<String> = emptySet(),
 ) {
     val visibleItems = if (hiddenItemKeys.isEmpty()) items else items.filterNot { it.key in hiddenItemKeys }
-    items(
+    itemsIndexed(
         items = visibleItems,
-        key = { it.key },
-        contentType = { it::class.simpleName },
-    ) { item ->
+        key = { _, item -> item.key },
+        contentType = { _, item -> item::class.simpleName },
+    ) { index, item ->
         when (item) {
             is SDHomeSectionItemModel.BasicCard -> HomeListBasicCard(
                 card = item.card,
@@ -169,7 +176,33 @@ internal fun LazyListScope.homeSectionItems(
                 onImageClick = { blockIndex, imageIndex -> actions.onContentImageClick(item, blockIndex, imageIndex) },
                 modifier = Modifier.padding(style.contentCardPadding),
             )
+            is SDHomeSectionItemModel.ActionCard -> HomeSectionActionCard(
+                card = item,
+                placement = HomeActionCardPlacement.of(items = visibleItems, index = index),
+                onButtonClick = actions.onActionCardButtonClick,
+            )
         }
+    }
+}
+
+@Composable
+private fun HomeSectionActionCard(
+    card: SDHomeSectionItemModel.ActionCard,
+    placement: HomeActionCardPlacement,
+    onButtonClick: (SDActionEvent) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SDActionCard(
+            model = card,
+            onButtonClick = onButtonClick,
+            modifier = Modifier.padding(
+                start = ACTION_CARD_HORIZONTAL_PADDING,
+                end = ACTION_CARD_HORIZONTAL_PADDING,
+                top = placement.topPaddingDp.dp,
+                bottom = placement.bottomPaddingDp.dp,
+            ),
+        )
+        if (placement.showsDivider) HorizontalDivider(thickness = 1.dp, color = Gray10)
     }
 }
 

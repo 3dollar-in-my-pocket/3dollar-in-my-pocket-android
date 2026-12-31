@@ -123,6 +123,9 @@ object StoreDetailActionResolver {
             SDCustomActionType.STORE_REVIEW_SECTION_CANCEL_LIKE ->
                 action.param(REVIEW_ID)?.let { Resolution.LikeReview(storeId, it, stickerId = null) }
 
+            SDCustomActionType.HOME_LIST_SECTION_OPEN_INTEREST_AREA_ALERT,
+            SDCustomActionType.HOME_LIST_SECTION_OPEN_STORE_CREATE -> null
+
             null -> action.param(POST_ID)?.let {
                 Resolution.LikePost(storeId, it, action.param(STICKER_ID) ?: DEFAULT_STICKER_ID)
             }
