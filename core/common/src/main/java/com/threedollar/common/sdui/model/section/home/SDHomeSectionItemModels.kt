@@ -4,9 +4,12 @@ import com.threedollar.common.sdui.model.component.SDAdCardModel
 import com.threedollar.common.sdui.model.component.SDAdMobCardModel
 import com.threedollar.common.sdui.model.component.SDCardModel
 import com.threedollar.common.sdui.model.component.SDHeaderModel
+import com.threedollar.common.sdui.model.element.SDButtonModel
 import com.threedollar.common.sdui.model.element.SDChipModel
+import com.threedollar.common.sdui.model.element.SDImageModel
 import com.threedollar.common.sdui.model.element.SDLink
 import com.threedollar.common.sdui.model.element.SDLogModel
+import com.threedollar.common.sdui.model.element.SDSurfaceStyleModel
 import com.threedollar.common.sdui.model.element.SDTextModel
 import com.threedollar.common.serverdriven.model.HomeListCardModel
 
@@ -51,6 +54,18 @@ sealed interface SDHomeSectionItemModel {
         val impressionLog: SDLogModel? = null,
     ) : SDHomeSectionItemModel {
         override val key: String get() = "content:$cardId"
+    }
+
+    data class ActionCard(
+        val cardId: String,
+        val image: SDImageModel?,
+        val title: SDTextModel?,
+        val description: SDTextModel?,
+        val button: SDButtonModel?,
+        val style: SDSurfaceStyleModel?,
+        val impressionLog: SDLogModel? = null,
+    ) : SDHomeSectionItemModel {
+        override val key: String get() = "action:$cardId"
     }
 }
 

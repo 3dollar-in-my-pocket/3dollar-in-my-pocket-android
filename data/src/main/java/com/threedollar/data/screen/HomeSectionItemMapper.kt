@@ -11,6 +11,7 @@ internal fun HomeSectionItemResponse.asHomeSectionItemOrNull(): SDHomeSectionIte
         "AD_CARD" -> SDHomeSectionItemModel.AdCard(asHomeAdCard())
         "CAROUSEL" -> asHomeCarouselOrNull()
         "CONTENT_CARD" -> asHomeContentCardOrNull()
+        "ACTION_CARD" -> asHomeActionCardOrNull()
         else -> if (hasBasicCardShape()) asHomeBasicCardOrNull()?.let(SDHomeSectionItemModel::BasicCard) else null
     }
 

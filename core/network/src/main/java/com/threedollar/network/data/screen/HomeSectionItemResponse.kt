@@ -28,6 +28,8 @@ data class HomeSectionItemResponse(
     @SerializedName("defaultCategoryId") val defaultCategoryId: String? = null,
     @SerializedName("categoryFilters") val categoryFilters: List<HomeCurationCategoryFilterResponse>? = emptyList(),
     @SerializedName("cards") val cards: List<HomeCurationCardResponse>? = emptyList(),
+    @SerializedName("description") val description: SDTextResponse? = null,
+    @SerializedName("button") val button: SDButtonResponse? = null,
     @SerializedName("bodyBlocks") val bodyBlocks: List<HomeNewsBodyBlockResponse>? = emptyList(),
 ) {
     fun <T> headerAs(type: Class<T>): T? {
